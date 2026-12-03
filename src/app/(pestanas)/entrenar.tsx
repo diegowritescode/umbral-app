@@ -2,10 +2,18 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { BarraRespuesta, Boton, Encabezado, Texto } from '@/shared/ui';
+import { BarraRespuesta, Boton, Encabezado, Tarjeta, Texto } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
 import { EsqueletoPregunta } from '@/shared/ui/Esqueleto';
-import { AREAS, NIVEL_POR_DEFECTO, NOMBRE_AREA, type Area, type Dificultad } from '@/shared/model/ingles';
+import {
+  AREAS,
+  NIVELES,
+  NIVEL_POR_DEFECTO,
+  NOMBRE_AREA,
+  NOMBRE_CORTO_AREA,
+  type Area,
+  type Dificultad,
+} from '@/shared/model/ingles';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useExamen } from '@/features/examen/hooks/useExamen';
 import { PantallaExamen } from '@/features/examen/components/PantallaExamen';
@@ -93,7 +101,7 @@ export default function RutaEntrenar() {
   useEffect(() => {
     if ((AREAS as readonly string[]).includes(areaPedida ?? '')) setArea(areaPedida as Area);
   }, [areaPedida]);
-  const [dificultad] = useState<Dificultad>(NIVEL_POR_DEFECTO);
+  const [dificultad, setDificultad] = useState<Dificultad>(NIVEL_POR_DEFECTO);
   const [cantidad, setCantidad] = useState<number>(5);
 
   if (cargando) return null;
@@ -119,12 +127,29 @@ export default function RutaEntrenar() {
         <View className="gap-2">
           <Texto estilo="titulo-grande">Entrenar</Texto>
           <Texto estilo="cuerpo" className="text-texto-apagado">
+            Hablar es lo que abre las apps. Las preguntas afinan lo que se te escapa al hablar.
+          </Texto>
+        </View>
+
+        {/* The first door. Speaking is the toll and the point; the
+            questions below are the drill for what the call exposes. */}
+        <Tarjeta variante="acento" className="gap-3">
+          <View className="gap-1">
+            <Texto estilo="titulo">Hablar con el coach</Texto>
+            <Texto estilo="apoyo">Tres minutos de conversación en inglés, con lo que dices escrito en vivo.</Texto>
+          </View>
+          <Boton alTocar={() => router.push('/voz')}>Empezar a hablar</Boton>
+        </Tarjeta>
+
+        <View className="gap-1">
+          <Encabezado rotulo="Preguntas" />
+          <Texto estilo="apoyo">
             Sabes al instante si acertaste, y puedes hablar con el tutor cuando no.
           </Texto>
         </View>
 
         <View className="gap-3">
-          <Encabezado rotulo="Área" />
+          <Texto estilo="rotulo">Habilidad</Texto>
           <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
             <Ficha
               elegida={area === 'MIXTO'}
@@ -135,15 +160,25 @@ export default function RutaEntrenar() {
               <Ficha
                 key={a}
                 elegida={area === a}
-                etiqueta={NOMBRE_AREA[a]}
+                etiqueta={NOMBRE_CORTO_AREA[a]}
                 alTocar={() => setArea(a)}
               />
+            ))}
+          </View>
+          {area !== 'MIXTO' ? <Texto estilo="apoyo">{NOMBRE_AREA[area]}</Texto> : null}
+        </View>
+
+        <View className="gap-3">
+          <Texto estilo="rotulo">Nivel</Texto>
+          <View className="flex-row gap-2" accessibilityRole="radiogroup">
+            {NIVELES.map((n) => (
+              <Ficha key={n} estira elegida={dificultad === n} etiqueta={n} alTocar={() => setDificultad(n)} />
             ))}
           </View>
         </View>
 
         <View className="gap-3">
-          <Encabezado rotulo="Cuántas preguntas" />
+          <Texto estilo="rotulo">Cuántas preguntas</Texto>
           <View className="flex-row gap-2" accessibilityRole="radiogroup">
             {CANTIDADES.map((n) => (
               <Ficha

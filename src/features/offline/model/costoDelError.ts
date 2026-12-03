@@ -30,8 +30,10 @@
  * in adolescents; a block that can be failed would be worse.
  */
 
-/** Questions a block asks when every answer is right. */
-export const BASE = 5;
+/** Questions a block asks when every answer is right. Ten: the
+    question door is the alternative to three minutes of speaking, and
+    five answers were cheaper than the call it replaces. */
+export const BASE = 10;
 
 /**
  * Extra questions a wrong answer buys.
@@ -46,10 +48,10 @@ export const RECARGO_POR_FALLO = 1;
  *
  * Without a ceiling, a learner who knows nothing today answers
  * forever — the barrier they cannot pass that `puedeEmpezar` already
- * refuses to create. Eight is five plus three mistakes, which is a
+ * refuses to create. Fourteen is ten plus four mistakes, which is a
  * bad run rather than a wall.
  */
-export const TECHO = 8;
+export const TECHO = 14;
 
 /** Seconds the explanation holds the button after a wrong answer. */
 export const SEGUNDOS_DE_LECTURA = 4;

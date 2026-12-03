@@ -95,15 +95,18 @@ describe('entrenar abre en la materia que le dijeron', () => {
   });
 
   it('quien manda el área la manda bien', () => {
-    for (const pantalla of [
-      join(RAIZ, 'app', '(pestanas)', 'inicio.tsx'),
-      join(RAIZ, 'app', 'materias.tsx'),
-    ]) {
+    /* Home stopped naming a subject (its hero card is today's toll),
+       so the only screen that offers «practise this skill» is the
+       skills list, and it must say which. */
+    for (const pantalla of [join(RAIZ, 'app', 'materias.tsx')]) {
       const fuente = readFileSync(pantalla, 'utf8');
       expect(
         /\/entrenar\?area=/.test(fuente),
         `${pantalla} ofrece practicar una materia y no dice cuál`,
       ).toBe(true);
     }
+    /* And a screen that names no subject sends nobody to a subject. */
+    const inicio = readFileSync(join(RAIZ, 'app', '(pestanas)', 'inicio.tsx'), 'utf8');
+    expect(/NOMBRE_AREA|areaMasFloja/.test(inicio)).toBe(false);
   });
 });

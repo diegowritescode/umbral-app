@@ -90,7 +90,7 @@ export const TEXTOS_DEL_ESCUDO = {
     /* No scolding and no cheerleading. A learner who feels judged by
        the shield uninstalls rather than answering five questions, and
        one who feels patronised does the same. */
-    text: 'Cinco preguntas y entras.',
+    text: 'Tres minutos de inglés y entras.',
     color: color.textoApagado,
   },
 

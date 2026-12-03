@@ -201,6 +201,21 @@ export async function intercambiarSdp(
   return { ok: true, datos: conTerminador(sdp.data) };
 }
 
+/** What the home screen shows: today's tolls, seconds spoken, the streak. */
+export const resumenDeHoy = z.object({
+  fecha: z.string(),
+  peajes: z.number(),
+  aprobados: z.number(),
+  segundosHablados: z.number(),
+  rachaDias: z.number(),
+  ultimaAprobadaEn: z.string().nullable(),
+});
+export type ResumenDeHoy = z.infer<typeof resumenDeHoy>;
+
+export function leerHoy() {
+  return pedir({ ruta: '/api/voz/hoy', metodo: 'GET', esquema: resumenDeHoy });
+}
+
 export function cerrarSesion(
   sesionId: string,
   cierre: { motivo: MotivoDeCierre; segundosDeVozCliente: number },

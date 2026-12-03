@@ -114,7 +114,7 @@ function Opciones() {
         <View className="gap-2">
           <Texto estilo="titulo-grande">Esa app está en pausa</Texto>
           <Texto estilo="apoyo">
-            Cinco preguntas y la abres por {MINUTOS_DESBLOQUEO} minutos de uso.
+            Tres minutos hablando, o diez preguntas, y la abres por {MINUTOS_DESBLOQUEO} minutos de uso.
           </Texto>
         </View>
 
