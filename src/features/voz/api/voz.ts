@@ -75,8 +75,19 @@ export type DetalleDeSesion = z.infer<typeof detalleDeSesion>;
 
 /* An SDP body always opens with its version line. Anything else —
    an HTML error page from a proxy, an empty body — is not an answer
-   the peer connection could apply, and it fails here with a name. */
-const respuestaSdp = z.string().trim().startsWith('v=');
+   the peer connection could apply, and it fails here with a name.
+
+   Checked, never transformed. Every SDP line ends in CRLF by spec, and
+   the parser on Android reads lines up to their terminator: a final
+   line without one is dropped. The answer ends in `a=ice-pwd`, which
+   is not optional, so a `.trim()` here turned the whole answer into
+   «SessionDescription is NULL.» on a real phone. */
+const respuestaSdp = z.string().refine((t) => t.trimStart().startsWith('v='), 'No es SDP');
+
+/** The answer with its last line terminated, whatever the server sent. */
+export function conTerminador(sdp: string): string {
+  return sdp.endsWith('\n') ? sdp : `${sdp}\r\n`;
+}
 
 /* The JSON envelope an error comes in, when the server sent one. */
 const errorDelApi = z.object({
@@ -160,7 +171,7 @@ export async function intercambiarSdp(
   const sdp = respuestaSdp.safeParse(texto);
   if (!sdp.success) return resultadoFallido('respuesta_invalida');
 
-  return { ok: true, datos: sdp.data };
+  return { ok: true, datos: conTerminador(sdp.data) };
 }
 
 export function cerrarSesion(

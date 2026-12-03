@@ -15,7 +15,7 @@ vi.mock('@/core/almacenamiento/sesion', () => ({
   almacenSesion: { leer: () => leer(), guardar: vi.fn(), borrar: vi.fn() },
 }));
 
-const { crearSesion, intercambiarSdp } = await import('./voz');
+const { conTerminador, crearSesion, intercambiarSdp } = await import('./voz');
 
 const OFERTA = 'v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n';
 const RESPUESTA = 'v=0\r\no=- 2 2 IN IP4 0.0.0.0\r\ns=-\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n';
@@ -43,7 +43,9 @@ describe('intercambiarSdp', () => {
     const r = await intercambiarSdp('ses_1', OFERTA);
 
     expect(r.ok).toBe(true);
-    if (r.ok) expect(r.datos).toBe(RESPUESTA.trim());
+    /* Byte for byte, final CRLF included. Trimming it dropped the last
+       line on Android: `a=ice-pwd`, and with it the whole answer. */
+    if (r.ok) expect(r.datos).toBe(RESPUESTA);
 
     expect(fetchFalso).toHaveBeenCalledTimes(1);
     const [url, opciones] = fetchFalso.mock.calls[0] as unknown as [string, RequestInit];
@@ -87,6 +89,12 @@ describe('intercambiarSdp', () => {
 
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.fallo.codigo).toBe('sin_cuota');
+  });
+
+  it('una respuesta sin salto final lo recibe, y una con él no cambia', async () => {
+    expect(conTerminador(RESPUESTA)).toBe(RESPUESTA);
+    expect(conTerminador(RESPUESTA.trimEnd())).toBe(`${RESPUESTA.trimEnd()}\r\n`);
+    expect(conTerminador('v=0\no=- 1 1 IN IP4 0.0.0.0\n')).toBe('v=0\no=- 1 1 IN IP4 0.0.0.0\n');
   });
 
   it('un 200 que no es SDP se detiene en la frontera', async () => {
