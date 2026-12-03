@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { BackHandler } from 'react-native';
+import { AppState, BackHandler } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useLote } from '@/features/offline/hooks/useLote';
@@ -11,6 +11,7 @@ import { TECHO } from '@/features/offline/model/costoDelError';
 import { MINUTOS_DE_EMERGENCIA, textoDelBoton } from '@/features/offline/model/emergencia';
 import { MINUTOS_DESBLOQUEO } from '@/features/offline/model/peaje';
 import { useBloqueo } from '@/features/bloqueo/hooks/useBloqueo';
+import { alCambiarEstadoDeApp } from '@/features/bloqueo/model/respiro';
 import { PeajePorVoz } from '@/features/voz/components/PeajePorVoz';
 import { useModoDelPeaje } from '@/features/voz/hooks/useModoDelPeaje';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
@@ -95,7 +96,22 @@ function Bloque() {
 
   useEffect(() => {
     void nativo.respiro();
+
+    /* The breathing room follows the screen, not the component. Going
+       to the launcher does not unmount this route, so the cleanup
+       below never ran and the thirty unspent seconds of use were a
+       free pass into the blocked app — reported from a real phone:
+       reach the toll, leave, open Instagram, no shield. Revoked when
+       the app leaves the foreground unpaid, granted again when it
+       returns, because the next arrival from the shield needs it. */
+    const suscripcion = AppState.addEventListener('change', (estado) => {
+      const accion = alCambiarEstadoDeApp(estado, concedido.current);
+      if (accion === 'revocar') void nativo.terminarRespiro();
+      if (accion === 'conceder') void nativo.respiro();
+    });
+
     return () => {
+      suscripcion.remove();
       /* Only when they left without earning anything.
 
          `relock` ends *every* active grant, breathing room and
