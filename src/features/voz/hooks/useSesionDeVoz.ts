@@ -4,6 +4,7 @@ import {
   crearSesion,
   intercambiarSdp,
   type MotivoDeCierre,
+  type OrigenDeSesion,
   type SesionDeVoz,
   type Veredicto,
 } from '../api/voz';
@@ -32,6 +33,9 @@ export type FaseDeLaSesion = 'preparando' | 'en-llamada' | 'cerrando' | 'termina
 
 export interface EstadoDeLaSesionDeVoz {
   readonly fase: FaseDeLaSesion;
+  /** True once the call was up at least once. A failure after that is
+      a dropped call; a failure before it is a call that never began. */
+  readonly huboLlamada: boolean;
   readonly sesion: SesionDeVoz | null;
   readonly motor: EstadoDelMotor;
   readonly segundos: number;
@@ -44,6 +48,7 @@ export interface EstadoDeLaSesionDeVoz {
 
 const INICIAL: EstadoDeLaSesionDeVoz = {
   fase: 'preparando',
+  huboLlamada: false,
   sesion: null,
   motor: 'inactivo',
   segundos: 0,
@@ -55,13 +60,24 @@ const INICIAL: EstadoDeLaSesionDeVoz = {
 
 const crearMotorWebRtc = (): MotorDeVoz => new MotorWebRtc();
 
-export function useSesionDeVoz(crearMotor: () => MotorDeVoz = crearMotorWebRtc) {
+export interface OpcionesDeLaSesionDeVoz {
+  /** Why this call exists. `peaje` is the one the server records as a
+      blocking event; `libre` is practice. */
+  readonly origen?: OrigenDeSesion;
+  readonly crearMotor?: () => MotorDeVoz;
+}
+
+export function useSesionDeVoz({
+  origen = 'libre',
+  crearMotor = crearMotorWebRtc,
+}: OpcionesDeLaSesionDeVoz = {}) {
   const [estado, setEstado] = useState<EstadoDeLaSesionDeVoz>(INICIAL);
 
-  /* The factory is read once. Taking it as an effect dependency would
-     re-run the effect — and abandon the call — whenever a parent
-     passed a new arrow function. */
+  /* The factory and the origin are read once. Taking them as effect
+     dependencies would re-run the effect — and abandon the call —
+     whenever a parent passed a new arrow function. */
   const fabrica = useRef(crearMotor);
+  const origenDeEsta = useRef(origen);
   const motor = useRef<MotorDeVoz | null>(null);
   const sesion = useRef<SesionDeVoz | null>(null);
   const segundos = useRef(0);
@@ -113,14 +129,16 @@ export function useSesionDeVoz(crearMotor: () => MotorDeVoz = crearMotorWebRtc) 
 
     const bajas = [
       m.escuchar('estado', (motorEstado) =>
-        setEstado((e) => ({
-          ...e,
-          motor: motorEstado,
-          fase:
-            e.fase === 'preparando' && (motorEstado === 'escuchando' || motorEstado === 'hablando')
-              ? 'en-llamada'
-              : e.fase,
-        })),
+        setEstado((e) => {
+          const arranca =
+            e.fase === 'preparando' && (motorEstado === 'escuchando' || motorEstado === 'hablando');
+          return {
+            ...e,
+            motor: motorEstado,
+            fase: arranca ? 'en-llamada' : e.fase,
+            huboLlamada: e.huboLlamada || arranca,
+          };
+        }),
       ),
 
       m.escuchar('vozUsuario', ({ segundosAcumulados, hablando }) => {
@@ -146,7 +164,7 @@ export function useSesionDeVoz(crearMotor: () => MotorDeVoz = crearMotorWebRtc) 
     ];
 
     void (async () => {
-      const creada = await crearSesion('libre');
+      const creada = await crearSesion(origenDeEsta.current);
 
       if (!activo) {
         /* Unmounted while waiting. Close what was opened, if anything. */
@@ -207,5 +225,10 @@ export function useSesionDeVoz(crearMotor: () => MotorDeVoz = crearMotorWebRtc) 
 
   const colgar = useCallback(() => terminar('abandonada'), [terminar]);
 
-  return { ...estado, colgar };
+  /* The counted exit. Closed with its own reason so the server records
+     an emergency and not an abandoned call: the two are different
+     facts about the learner's week. */
+  const porEmergencia = useCallback(() => terminar('emergencia'), [terminar]);
+
+  return { ...estado, colgar, porEmergencia };
 }

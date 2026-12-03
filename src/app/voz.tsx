@@ -38,7 +38,8 @@ function Llamada() {
       fallo={voz.fallo}
       ultimaDelUsuario={voz.ultimaDelUsuario}
       alColgar={() => void voz.colgar()}
-      alSalir={() => router.back()}
+      alSalir={{ texto: 'Volver', alTocar: () => router.back() }}
+      alReintentar={null}
     />
   );
 }

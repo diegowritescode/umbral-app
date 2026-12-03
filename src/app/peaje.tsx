@@ -5,11 +5,14 @@ import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useLote } from '@/features/offline/hooks/useLote';
 import { useCola } from '@/features/offline/hooks/useCola';
 import { useBloqueoPersistido } from '@/features/offline/hooks/useBloqueoPersistido';
+import { useEmergencias } from '@/features/offline/hooks/useEmergencias';
 import { PantallaPeaje } from '@/features/offline/components/PantallaPeaje';
 import { TECHO } from '@/features/offline/model/costoDelError';
 import { MINUTOS_DE_EMERGENCIA, textoDelBoton } from '@/features/offline/model/emergencia';
 import { MINUTOS_DESBLOQUEO } from '@/features/offline/model/peaje';
 import { useBloqueo } from '@/features/bloqueo/hooks/useBloqueo';
+import { PeajePorVoz } from '@/features/voz/components/PeajePorVoz';
+import { useModoDelPeaje } from '@/features/voz/hooks/useModoDelPeaje';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
 import type { IntentoDelPeaje } from '@/features/offline/model/peaje';
 
@@ -17,39 +20,40 @@ import type { IntentoDelPeaje } from '@/features/offline/model/peaje';
  * The toll, as a route.
  *
  * Opened by the native shield when a blocked app is launched, and
- * reachable directly for validating the mechanic with learners.
+ * reachable directly for validating the mechanic.
  *
- * Everything it needs is on the device: the questions come from the
- * offline pool and the answers go into the queue. It works with the
- * radio off, which is the only way it can work at all.
+ * It has two doors. With a network, the toll is three minutes of
+ * English spoken to a live interlocutor; the server listens, counts
+ * and decides. Without one, it is the question block that works with
+ * the radio off. Which door opens is decided once per visit, in
+ * `Bloque`, and a voice call that cannot even start falls back to the
+ * questions on its own.
  */
 export default function RutaPeaje() {
   const { cargando, autenticado } = useSesion();
 
   /* The block is drawn inside `Bloque`, which only mounts once the
-     session is known. Drawing it here would consume five questions
-     from the pool before we know whether this person is signed in. */
+     session is known. Drawing it here would open a billed call, or
+     consume five questions from the pool, before we know whether this
+     person is signed in. */
   if (cargando) return null;
   if (!autenticado) return <Redirect href="/entrar" />;
 
   return <Bloque />;
 }
 
+/**
+ * What both doors share: the native grant, the breathing room, the
+ * counted emergency and the way back to the app that was blocked.
+ */
 function Bloque() {
   const router = useRouter();
-  const lote = useLote();
-  const cola = useCola();
-
-  /* Held in a ref so the hook can call it exactly once, on the mount
-     where there is nothing to resume. Calling it on every render
-     would eat the pool several questions at a time for one block. */
-  /* Drawn up to the ceiling, not the base: a wrong answer lengthens
-     the block, and questions that were never taken from the pool
-     cannot be asked. Unused ones are not wasted — the pool is a
-     local cache and they are still there next time. */
-  const tomar = useRef(() => lote.tomarBloque(TECHO));
-  const bloqueo = useBloqueoPersistido(() => tomar.current());
   const nativo = useBloqueo();
+  const { modo, caerAPreguntas } = useModoDelPeaje();
+  /* One count for both doors: an emergency is an emergency whichever
+     toll was open. Owned here and not inside each toll, or the two
+     would hold stale copies of the same number. */
+  const emergencias = useEmergencias();
 
   /**
    * Back does not leave.
@@ -59,9 +63,9 @@ function Bloque() {
    * blocked app showed it again from the start — so the way past was
    * to press back twice.
    *
-   * The exits that remain are deliberate: clearing the block, spending
-   * an emergency, or an empty pool. Android's own navigation out of
-   * the app still works, and should: this is a study aid, not a kiosk.
+   * The exits that remain are deliberate: paying, spending an
+   * emergency, or an empty pool. Android's own navigation out of the
+   * app still works, and should: this is a study aid, not a kiosk.
    */
   useEffect(() => {
     const suscripcion = BackHandler.addEventListener('hardwareBackPress', () => true);
@@ -85,12 +89,15 @@ function Bloque() {
      not to take them back. A ref and not state: the cleanup runs
      during unmount and would read a stale value from a closure. */
   const concedido = useRef(false);
+  /* The grant in flight, so whoever opens the app next can wait for
+     it. Opening before it lands would meet the shield again. */
+  const concesion = useRef<Promise<unknown>>(Promise.resolve());
 
   useEffect(() => {
     void nativo.respiro();
     return () => {
       /* Only when they left without earning anything.
-      
+
          `relock` ends *every* active grant, breathing room and
          reward alike. Calling it unconditionally undid the fifteen
          minutes a moment after they were given: answer eight
@@ -112,6 +119,111 @@ function Bloque() {
   }, [router]);
 
   /**
+   * The one place minutes are granted.
+   *
+   * Minutes of use, not of clock: the native budget only runs down
+   * while a blocked app is in the foreground. The flag is set before
+   * the call and not after it: unmounting runs the cleanup that calls
+   * `relock`, and a grant still in flight would be cancelled by it —
+   * the learner would pay the toll and get nothing.
+   */
+  const conceder = useCallback(
+    async (minutos: number): Promise<void> => {
+      concedido.current = true;
+      concesion.current = nativo.conceder(minutos);
+      await concesion.current;
+    },
+    [nativo],
+  );
+
+  /* Back to the app they were reaching for, if the platform lets us.
+     It said "Abrir la app" and went to Inicio, which is a label that
+     lies — and after paying a toll, lying is the last thing this
+     screen should do. Where it cannot, the learner switches apps
+     themselves; the minutes are already granted either way. */
+  const abrirLaAppYSalir = useCallback(async () => {
+    await concesion.current;
+    const handle = await almacenPeaje.leerAppBloqueada();
+    if (handle) await nativo.abrirApp(handle);
+    salir();
+  }, [nativo, salir]);
+
+  /**
+   * The counted way out. Returns whether one was spent, so the voice
+   * toll can close its call for that reason and not as abandoned.
+   *
+   * Shorter than a paid toll, and that gap is the argument for
+   * paying. The half-finished question block, if any, is kept: five
+   * minutes later the same questions are still waiting. Clearing it
+   * would make the emergency a free reset of work already done.
+   */
+  const usarEmergencia = useCallback((): boolean => {
+    if (!emergencias.gastar()) return false;
+    void conceder(MINUTOS_DE_EMERGENCIA).then(() => salir());
+    return true;
+  }, [emergencias, conceder, salir]);
+
+  const emergencia = {
+    texto: textoDelBoton(emergencias.restantes),
+    disponible: emergencias.puedeUsar,
+  };
+
+  if (modo === 'esperando' || emergencias.cargando) return null;
+
+  if (modo === 'voz') {
+    return (
+      <PeajePorVoz
+        emergencia={{ ...emergencia, usar: usarEmergencia }}
+        minutosDeEmergencia={MINUTOS_DE_EMERGENCIA}
+        alAprobar={(minutos) => void conceder(minutos)}
+        alAbrirLaApp={() => void abrirLaAppYSalir()}
+        alCaerAPreguntas={caerAPreguntas}
+      />
+    );
+  }
+
+  return (
+    <PeajePorPreguntas
+      emergencia={{ ...emergencia, usar: () => void usarEmergencia() }}
+      conceder={conceder}
+      alAbrirLaApp={() => void abrirLaAppYSalir()}
+      alSalir={salir}
+    />
+  );
+}
+
+/**
+ * The toll paid with questions: the door that needs no network.
+ *
+ * Everything it needs is on the device: the questions come from the
+ * offline pool and the answers go into the queue.
+ */
+function PeajePorPreguntas({
+  emergencia,
+  conceder,
+  alAbrirLaApp,
+  alSalir,
+}: {
+  emergencia: { readonly texto: string; readonly disponible: boolean; readonly usar: () => void };
+  conceder: (minutos: number) => Promise<void>;
+  alAbrirLaApp: () => void;
+  alSalir: () => void;
+}) {
+  const router = useRouter();
+  const lote = useLote();
+  const cola = useCola();
+
+  /* Held in a ref so the hook can call it exactly once, on the mount
+     where there is nothing to resume. Calling it on every render
+     would eat the pool several questions at a time for one block. */
+  /* Drawn up to the ceiling, not the base: a wrong answer lengthens
+     the block, and questions that were never taken from the pool
+     cannot be asked. Unused ones are not wasted — the pool is a
+     local cache and they are still there next time. */
+  const tomar = useRef(() => lote.tomarBloque(TECHO));
+  const bloqueo = useBloqueoPersistido(() => tomar.current());
+
+  /**
    * Clearing the block: queue the work, then grant the minutes.
    *
    * Both buttons on the paid screen come through here, because the
@@ -129,7 +241,7 @@ function Bloque() {
         const porId = new Map(preguntas.map((p) => [p.id, p]));
         const total = intentos.reduce((s, i) => s + i.tiempoMs, 0);
 
-        /* Queued rather than sent. There is no network while the toll
+        /* Queued rather than sent. There is no network while this toll
            runs — that is the premise — so the work waits and the queue
            drains when a connection appears. */
         cola.añadir({
@@ -163,39 +275,17 @@ function Bloque() {
       /* The reason the exercises were answered at all. Granted after
          the answers are queued, so a learner who earned their minutes
          keeps them even if the queue write fails — the opposite order
-         would take the time away over a bookkeeping error.
-
-         Minutes of use, not of clock: the native budget only runs
-         down while a blocked app is in the foreground.
-
-         Awaited, unlike the breathing room: unmounting runs the
-         cleanup that calls `relock`, and a grant still in flight
-         would be cancelled by it — the learner would answer five
-         questions and get nothing. */
-      concedido.current = true;
-      void nativo.conceder(MINUTOS_DESBLOQUEO).then(async () => {
+         would take the time away over a bookkeeping error. */
+      void conceder(MINUTOS_DESBLOQUEO).then(async () => {
         await destino();
       });
-      return;
     },
-    [cola, bloqueo, nativo],
+    [cola, bloqueo, conceder],
   );
 
   const cobrarYAbrir = useCallback(
-    (intentos: readonly IntentoDelPeaje[]) =>
-      pagar(intentos, async () => {
-        /* Back to the app they were reaching for, if the platform
-           lets us. It said "Abrir la app" and went to Inicio, which
-           is a label that lies — and after eight questions, lying is
-           the last thing this screen should do.
-
-           Where it cannot, the learner switches apps themselves; the
-           minutes are already granted either way. */
-        const handle = await almacenPeaje.leerAppBloqueada();
-        if (handle) await nativo.abrirApp(handle);
-        salir();
-      }),
-    [pagar, nativo, salir],
+    (intentos: readonly IntentoDelPeaje[]) => pagar(intentos, alAbrirLaApp),
+    [pagar, alAbrirLaApp],
   );
 
   /* The drill rather than Inicio: a learner who taps "Seguir
@@ -207,22 +297,6 @@ function Bloque() {
     [pagar, router],
   );
 
-  const usarEmergencia = useCallback(() => {
-    /* The half-finished block is kept on purpose: five minutes later
-       the same questions are still waiting. Clearing it would make
-       the emergency a free reset of work already done. */
-    if (!bloqueo.gastarEmergencia()) return;
-    /* Shorter than a cleared block, and that gap is the argument for
-       doing the exercises.
-
-       Sequenced for the same reason as paying: leaving the screen
-       runs the cleanup that calls `relock`, and a grant still in
-       flight would be cancelled by it — the learner would spend one
-       of two daily emergencies and get no minutes. */
-    concedido.current = true;
-    void nativo.conceder(MINUTOS_DE_EMERGENCIA).then(() => salir());
-  }, [bloqueo, nativo, salir]);
-
   if (bloqueo.cargando) return null;
 
   return (
@@ -231,17 +305,13 @@ function Bloque() {
       intentos={bloqueo.sesion?.intentos ?? []}
       avanzadas={bloqueo.sesion?.avanzadas ?? 0}
       retomada={bloqueo.retomada}
-      emergencia={{
-        texto: textoDelBoton(bloqueo.emergenciasRestantes),
-        disponible: bloqueo.puedeUsarEmergencia,
-        usar: usarEmergencia,
-      }}
+      emergencia={emergencia}
       minutosDeEmergencia={MINUTOS_DE_EMERGENCIA}
       alResponder={bloqueo.responder}
       alAvanzar={bloqueo.avanzar}
       alPagar={cobrarYAbrir}
       alSeguirPracticando={seguirPracticando}
-      alSaltar={salir}
+      alSaltar={alSalir}
     />
   );
 }

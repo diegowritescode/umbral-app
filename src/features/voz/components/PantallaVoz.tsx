@@ -1,9 +1,23 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton, Chip, Cifra, Encabezado, Texto } from '@/shared/ui';
 import type { Veredicto } from '../api/voz';
 import type { FaseDeLaSesion } from '../hooks/useSesionDeVoz';
 import type { EstadoDelMotor } from '../model/MotorDeVoz';
+import { motivoLegible } from '../model/peaje-por-voz';
+
+/** A button offered once the call is over, named by what it does. */
+export interface SalidaDeLaPantalla {
+  readonly texto: string;
+  readonly alTocar: () => void;
+}
+
+/** The counted way out, same shape as on the question toll. */
+export interface EmergenciaEnPantalla {
+  readonly texto: string;
+  readonly disponible: boolean;
+  readonly usar: () => void;
+}
 
 /**
  * The call, on screen.
@@ -33,6 +47,10 @@ export function PantallaVoz({
   ultimaDelUsuario,
   alColgar,
   alSalir,
+  alReintentar,
+  alternativa,
+  emergencia,
+  minutosDeEmergencia,
 }: {
   fase: FaseDeLaSesion;
   motor: EstadoDelMotor;
@@ -45,10 +63,19 @@ export function PantallaVoz({
   fallo: string | null;
   ultimaDelUsuario: string | null;
   alColgar: () => void;
-  alSalir: () => void;
+  /** The way on, once closed. Absent on a toll that was not paid:
+      there the only moves are trying again or the emergency. */
+  alSalir: SalidaDeLaPantalla | null;
+  /** A fresh call, offered when this one did not pass. */
+  alReintentar?: SalidaDeLaPantalla | null;
+  /** A second route after a failure, such as the question toll. */
+  alternativa?: SalidaDeLaPantalla | null;
+  emergencia?: EmergenciaEnPantalla | null;
+  minutosDeEmergencia?: number;
 }) {
   const cumplido = objetivo !== null && segundos >= objetivo;
   const cerrada = fase === 'terminada' || fase === 'fallo';
+  const aprobada = veredicto?.aprobada === true;
 
   return (
     <SafeAreaView className="flex-1 bg-fondo" edges={['top', 'bottom']}>
@@ -91,18 +118,63 @@ export function PantallaVoz({
           ) : null}
         </View>
 
-        {cerrada ? (
-          <Boton alTocar={alSalir}>Volver</Boton>
-        ) : (
-          <Boton
-            variante="contorno"
-            alTocar={alColgar}
-            cargando={fase === 'cerrando'}
-            etiqueta="Colgar la llamada"
-          >
-            Colgar
-          </Boton>
-        )}
+        <View className="gap-3">
+          {cerrada ? (
+            <>
+              {alSalir ? (
+                <Boton variante={aprobada ? 'ganado' : 'principal'} alTocar={alSalir.alTocar}>
+                  {alSalir.texto}
+                </Boton>
+              ) : null}
+              {!aprobada && alReintentar ? (
+                <Boton variante={alSalir ? 'contorno' : 'principal'} alTocar={alReintentar.alTocar}>
+                  {alReintentar.texto}
+                </Boton>
+              ) : null}
+              {!aprobada && alternativa ? (
+                <Boton variante="contorno" alTocar={alternativa.alTocar}>
+                  {alternativa.texto}
+                </Boton>
+              ) : null}
+            </>
+          ) : (
+            <Boton
+              variante="contorno"
+              alTocar={alColgar}
+              cargando={fase === 'cerrando'}
+              etiqueta="Colgar la llamada"
+            >
+              Colgar
+            </Boton>
+          )}
+
+          {/* The way out when there is a real reason, below everything
+              else and never while the toll is already paid. It names
+              what it costs before the tap, as on the question toll. */}
+          {emergencia && !aprobada ? (
+            <View className="gap-1.5 border-t border-linea pt-4">
+              <Pressable
+                onPress={emergencia.disponible ? emergencia.usar : undefined}
+                disabled={!emergencia.disponible}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !emergencia.disponible }}
+                className="min-h-toque justify-center"
+              >
+                <Texto
+                  estilo="apoyo"
+                  className={`text-center ${emergencia.disponible ? '' : 'opacity-40'}`}
+                >
+                  {emergencia.texto}
+                </Texto>
+              </Pressable>
+              {emergencia.disponible && minutosDeEmergencia ? (
+                <Texto estilo="apoyo" className="text-center">
+                  {minutosDeEmergencia} minutos, sin hablar. Se cuenta.
+                </Texto>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -144,7 +216,11 @@ function Resumen({ veredicto }: { veredicto: Veredicto }) {
         <Texto estilo="apoyo" className="text-ganado">
           Vale por {veredicto.minutosLiberados} minutos
         </Texto>
-      ) : null}
+      ) : (
+        <Texto estilo="apoyo" className="text-center">
+          {motivoLegible(veredicto.motivo)}
+        </Texto>
+      )}
     </View>
   );
 }

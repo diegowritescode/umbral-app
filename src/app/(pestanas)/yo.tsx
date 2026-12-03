@@ -188,11 +188,17 @@ export default function RutaYo() {
             <GrupoDeFilas>
               <FilaEnlace
                 primera
-                ultima
                 icono="bandera"
                 titulo="Hablar (prueba de voz)"
                 detalle="Tres minutos de inglés con el interlocutor"
                 alTocar={() => router.push('/voz')}
+              />
+              <FilaEnlace
+                ultima
+                icono="bandera"
+                titulo="Peaje (prueba)"
+                detalle="La pantalla que abre el escudo, sin bloquear nada"
+                alTocar={() => router.push('/peaje')}
               />
             </GrupoDeFilas>
           </View>
