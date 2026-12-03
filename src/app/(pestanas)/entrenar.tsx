@@ -2,14 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  BarraRespuesta,
-  Boton,
-  Chip,
-  Encabezado,
-  Tarjeta,
-  Texto,
-} from '@/shared/ui';
+import { BarraRespuesta, Boton, Encabezado, Texto } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
 import { EsqueletoPregunta } from '@/shared/ui/Esqueleto';
 import { NOMBRE_AREA, type Area, type Dificultad } from '@/shared/model/icfes';
@@ -31,70 +24,6 @@ const AREAS: readonly Area[] = ['MAT', 'LC', 'CN', 'SOC', 'ING'];
 /** Null means "all five, mixed", at the exam's own proportions. */
 type Seleccion = Area | 'MIXTO';
 const CANTIDADES = [5, 10, 15] as const;
-
-/**
- * The other way to study, which is not this drill.
- *
- * Only the simulacro now. Contrarreloj used to sit above it and moved
- * to Jugar: you answer against a clock there, not against a syllabus,
- * and a learner looking for a timed run was looking in the wrong
- * place for the duel beside it. What is left here is study — pick an
- * area, answer, find out — and the simulacro is the long version of
- * exactly that.
- *
- * It carries the fact that decides whether you want it today — how
- * long — rather than a pitch.
- */
-const MODOS = [
-  {
-    ruta: '/simulacro',
-    titulo: 'Simulacro',
-    dato: '25 a 254 preguntas',
-    descripcion:
-      'El examen completo, con su nota al final. Puedes saltar preguntas y volver atrás, y no sabes si acertaste hasta entregar.',
-  },
-] as const;
-
-/**
- * One mode, as a card you can read before you tap.
- *
- * Same shape as the rungs in contrarreloj and the lengths in
- * simulacro: title with the fact beside it, one line of what it is,
- * and the way in. `contorno` and not `principal` — «Empezar» at the
- * bottom of this screen already spends the accent.
- */
-function TarjetaModo({
-  titulo,
-  dato,
-  descripcion,
-  etiquetaBoton,
-  alTocar,
-}: {
-  titulo: string;
-  dato: string;
-  descripcion: string;
-  etiquetaBoton: string;
-  alTocar: () => void;
-}) {
-  return (
-    <Tarjeta className="gap-2">
-      <View className="flex-row items-baseline justify-between gap-3">
-        <Texto estilo="cuerpo" style={{ fontFamily: 'Nunito_800ExtraBold' }}>
-          {titulo}
-        </Texto>
-        <Chip>{dato}</Chip>
-      </View>
-      <Texto estilo="cuerpo" className="text-texto-apagado">
-        {descripcion}
-      </Texto>
-      <View className="mt-1">
-        <Boton variante="contorno" alTocar={alTocar} etiqueta={`${etiquetaBoton}: ${titulo}`}>
-          {etiquetaBoton}
-        </Boton>
-      </View>
-    </Tarjeta>
-  );
-}
 
 /**
  * One choice in a row of them.
@@ -227,23 +156,6 @@ export default function RutaEntrenar() {
               />
             ))}
           </View>
-        </View>
-
-        <View className="gap-3">
-          <Encabezado rotulo="La versión larga" />
-          {MODOS.map((m) => (
-            <TarjetaModo
-              key={m.ruta}
-              titulo={m.titulo}
-              dato={m.dato}
-              descripcion={m.descripcion}
-              etiquetaBoton="Abrir"
-              /* `push` and not `replace`: these are places the learner
-                 goes and comes back from, and the back gesture should
-                 land on Entrenar rather than walk out of the app. */
-              alTocar={() => router.push(m.ruta)}
-            />
-          ))}
         </View>
 
         {/* Blocking apps used to sit here under its own heading. It

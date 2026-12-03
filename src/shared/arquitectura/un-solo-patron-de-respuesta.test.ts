@@ -14,11 +14,6 @@ import { describe, expect, it } from 'vitest';
  * `TarjetaErrorDelDia` says why: «Letting them keep trying until the
  * border turns green teaches the border, not the question.»
  *
- * **Scored screens never resolve.** A duel cannot say whether the
- * first player was right while the second is still answering, and a
- * mock exam showing `correcta` would leak the answer key into a
- * sitting. Both are documented at their own call sites.
- *
  * Entrenar was the exception, with a «Responder» step that nothing
  * justified — while the screen that launches it promised «Sabes al
  * instante si acertaste». `docs/SISTEMA.md` presented the confirm
@@ -40,12 +35,6 @@ const RESUELVEN_AL_TOCAR = [
   'features/offline/components/PantallaPeaje.tsx',
   'features/repaso/components/PantallaRepaso.tsx',
   'features/panel/components/TarjetaErrorDelDia.tsx',
-] as const;
-
-/** Scored: no verdict on this screen, by design. */
-const NUNCA_REVELAN = [
-  'features/duelos/components/PantallaRondaDeDuelo.tsx',
-  'features/simulacro/components/PantallaSimulacro.tsx',
 ] as const;
 
 describe('las pantallas de estudio resuelven al tocar', () => {
@@ -87,17 +76,4 @@ describe('las pantallas de estudio resuelven al tocar', () => {
       ).toBe(true);
     }
   });
-});
-
-describe('las pantallas calificadas no dan veredicto', () => {
-  for (const ruta of NUNCA_REVELAN) {
-    it(`${ruta.split('/').pop()} no pinta la correcta`, () => {
-      const fuente = leer(ruta);
-      /* `correcta` and `fallada` are the resolved states of `Opcion`.
-         On a duel they would hand the answer to the player who went
-         first; on a sitting they are the answer key. */
-      expect(fuente).not.toMatch(/'correcta'/);
-      expect(fuente).not.toMatch(/'fallada'/);
-    });
-  }
 });

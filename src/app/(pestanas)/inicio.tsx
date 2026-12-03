@@ -2,15 +2,12 @@ import { useEffect } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
-import { Atajo, Avatar, Boton, Tarjeta, Texto } from '@/shared/ui';
+import { Atajo, Boton, Tarjeta, Texto } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
 import { AvisoConexion } from '@/shared/conexion/AvisoConexion';
 import { EsqueletoPanel } from '@/shared/ui/Esqueleto';
 import { useConexion } from '@/shared/conexion/useConexion';
-import { AvisoDeDenuncias } from '@/features/moderacion/components/AvisoDeDenuncias';
-import { AvisoDeDuelos } from '@/features/duelos/components/AvisoDeDuelos';
 import { AvisoDeTiempo } from '@/features/bloqueo/components/AvisoDeTiempo';
-import { useMisDuelos } from '@/features/duelos/hooks/useDuelos';
 import { useLote } from '@/features/offline/hooks/useLote';
 import { useCola } from '@/features/offline/hooks/useCola';
 import { NOMBRE_AREA } from '@/shared/model/icfes';
@@ -39,10 +36,8 @@ import { areaMasFloja, misionesPendientes, muestraRacha } from '@/features/panel
  *   2. **Today's goal.** The day's challenges as a single progress
  *      line, not three cards. The detail is a tap away in «Retos»;
  *      what belongs here is whether there is anything left to do.
- *   3. **Quick practice.** Four tiles for the four ways to study.
- *      Before this, three of the four were reachable only through
- *      another tab, and «Simulacro» had no entry point at all on the
- *      screen people open first.
+ *   3. **Quick practice.** One tile per way to study, where a thumb
+ *      reaches it.
  *
  * The streak is back in the corner, as a chip and nothing more. It
  * was moved to «Yo» for a good reason — a dashboard that scores you
@@ -58,9 +53,6 @@ export default function RutaInicio() {
   const { panel, cargando, fallo, recargar } = usePanel();
   const { pregunta } = useErrorDelDia();
   const conexion = useConexion();
-  /* The same query `AvisoDeDuelos` reads, so naming the one duel
-     that is waiting costs no extra request. */
-  const duelos = useMisDuelos();
   const lote = useLote();
   const cola = useCola();
 
@@ -98,16 +90,6 @@ export default function RutaInicio() {
     return local.charAt(0).toUpperCase() + local.slice(1);
   })();
 
-  /* One duel, named, and only when somebody is actually waiting on
-     this learner: a challenge to accept, or a round they have not
-     played. `AvisoDeDuelos` keeps the rest. The two never render
-     together. */
-  const esperando = [
-    ...duelos.porAceptar,
-    ...duelos.enCurso.filter((d) => !d.miMarcador),
-  ];
-  const dueloUnico = esperando.length === 1 ? esperando[0]! : null;
-
   return (
     <SafeAreaView className="flex-1 bg-fondo">
       <ScrollView
@@ -141,11 +123,6 @@ export default function RutaInicio() {
             </View>
           ) : null}
         </View>
-
-        {/* Above everything, and only on a phone holding a moderation
-            token. Reports are the one thing here with somebody else
-            waiting on the other end. */}
-        <AvisoDeDenuncias />
 
         {/* Before the error, because with no network the network is
             the explanation — and a message about the server is
@@ -204,67 +181,13 @@ export default function RutaInicio() {
           />
         ) : null}
 
-        {/* Somebody sent a challenge at noon and it was invisible
-            until the learner happened to open the duels screen —
-            which, for somebody who did not know a duel existed, is
-            never. There is nowhere else this can reach them:
-            reminders here are local notifications, so nothing can be
-            pushed while the app is closed. */}
-        {dueloUnico ? (
-          /* `plana` rather than raised: somebody else's move on you
-             is context for the day, not the day's work. */
-          <Tarjeta variante="plana" className="flex-row items-center gap-3">
-            {dueloUnico.contra?.alias ? (
-              <Avatar
-                nombre={dueloUnico.contra.alias}
-                tamano="chico"
-                figura={dueloUnico.contra.avatar}
-                color={dueloUnico.contra.avatarColor}
-              />
-            ) : null}
-            <View className="flex-1 gap-0.5">
-              {/* Named rather than counted. «Camilo» is a person; «1
-                  duelo pendiente» is a chore. */}
-              <Texto estilo="cuerpo" style={{ fontFamily: 'Inter_600SemiBold' }}>
-                {dueloUnico.contra?.alias ?? 'Te retaron'}
-              </Texto>
-              {/* Five questions is the server's round size. The
-                  subject is deliberately absent: a duel carries no
-                  area in its payload, and naming one here would be a
-                  guess the learner catches when the round opens. */}
-              <Texto estilo="apoyo">5 preguntas</Texto>
-            </View>
-            <Boton
-              variante="contorno"
-              ancho={false}
-              /* Straight to the duels list, not to Jugar: this card
-                 already names the rival and the round. */
-              alTocar={() => router.push('/duelos')}
-              etiqueta={
-                dueloUnico.contra?.alias
-                  ? `Jugar tu duelo contra ${dueloUnico.contra.alias}`
-                  : 'Jugar tu duelo'
-              }
-            >
-              Jugar
-            </Boton>
-          </Tarjeta>
-        ) : (
-          <AvisoDeDuelos />
-        )}
-
         {/* 2. Today's goal. One mission, one bar, and a link to the
             rest — not the three stacked cards that «Yo» used to
             carry. What belongs on a dashboard is whether anything is
             left, not the full list. */}
         {retoPrincipal ? (
           <View className="gap-3">
-            <View className="flex-row items-baseline justify-between gap-3">
-              <Texto estilo="rotulo">Reto de hoy</Texto>
-              <Boton variante="plano" ancho={false} alTocar={() => router.push('/retos')}>
-                {misiones.length > 1 ? `Ver los ${misiones.length}` : 'Ver todos'}
-              </Boton>
-            </View>
+            <Texto estilo="rotulo">Reto de hoy</Texto>
             <Tarjeta className="gap-2">
               <View className="flex-row items-baseline justify-between gap-3">
                 <Texto
@@ -295,10 +218,8 @@ export default function RutaInicio() {
           </View>
         ) : null}
 
-        {/* 3. Quick practice. The four ways to study, where a thumb
-            reaches them. Three of these were behind another tab and
-            «Simulacro» had no entry point at all on the screen people
-            open first. */}
+        {/* 3. Quick practice. The ways to study, where a thumb reaches
+            them. */}
         <View className="gap-3">
           <Texto estilo="rotulo">Práctica rápida</Texto>
           <View className="flex-row flex-wrap gap-3">
@@ -307,25 +228,6 @@ export default function RutaInicio() {
               tono="acento"
               nombre="Entrenar"
               alTocar={() => router.push('/entrenar')}
-            />
-            <Atajo
-              icono="espadas"
-              tono="fallo"
-              nombre="Duelo"
-              etiqueta="Retar a alguien a un duelo"
-              alTocar={() => router.push('/jugar')}
-            />
-            <Atajo
-              icono="reloj"
-              tono="ganado"
-              nombre="Contrarreloj"
-              alTocar={() => router.push('/contrarreloj')}
-            />
-            <Atajo
-              icono="examen"
-              tono="neutro"
-              nombre="Simulacro"
-              alTocar={() => router.push('/simulacro')}
             />
           </View>
         </View>

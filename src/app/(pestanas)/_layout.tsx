@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { PESTANAS, PestanaBoton } from '@/shared/ui';
 
 /**
- * The five tabs, and the bar that does not blink.
+ * The four tabs, and the bar that does not blink.
  *
  * Before this layout existed, every tab screen drew its own copy of
  * the bar and switched with `router.replace`. Two faults came out of

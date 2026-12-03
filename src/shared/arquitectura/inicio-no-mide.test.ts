@@ -50,7 +50,6 @@ function leer(...partes: string[]): string {
 const INICIO = leer('app', '(pestanas)', 'inicio.tsx');
 const YO = leer('app', '(pestanas)', 'yo.tsx');
 const MATERIAS = leer('app', 'materias.tsx');
-const RETOS = leer('app', 'retos.tsx');
 const LOGROS = leer('app', 'logros.tsx');
 
 /** Source with comments stripped: the comments here name the numbers. */
@@ -139,7 +138,7 @@ describe('yo enlaza en vez de apilar', () => {
   it('enlaza a cada una de esas pantallas', () => {
     const c = codigo(YO);
 
-    for (const ruta of ['/materias', '/retos', '/logros', '/informe', '/amigos']) {
+    for (const ruta of ['/materias', '/logros', '/informe']) {
       expect(c.includes(ruta), `«Yo» ya no lleva a ${ruta}`).toBe(true);
     }
   });
@@ -155,16 +154,6 @@ describe('yo enlaza en vez de apilar', () => {
       /'\/bloqueo'/.test(c),
       'el bloqueo de apps volvió a «Yo»: está en Ajustes',
     ).toBe(false);
-  });
-
-  it('muestra quién es el estudiante, que es lo que le faltaba', () => {
-    const c = codigo(YO);
-
-    /* The complaint that started this: «yo no veo mi perfil, dónde
-       está pues». The alias and the avatar were behind the Jugar tab
-       and this screen showed an email. */
-    expect(/CabeceraDePerfil/.test(c), 'no hay perfil en la pantalla del perfil').toBe(true);
-    expect(c.includes('/perfil-publico'), 'no hay forma de editar el perfil').toBe(true);
   });
 
   it('no muestra el correo', () => {
@@ -199,16 +188,6 @@ describe('nada se borró al repartir', () => {
     expect(/filasDeArea/.test(c)).toBe(true);
     expect(/porcentaje=/.test(c)).toBe(true);
     expect(/DesgloseXp/.test(c), 'el desglose de XP se perdió al mover').toBe(true);
-  });
-
-  it('los retos están en /retos, y ahora todos', () => {
-    const c = codigo(RETOS);
-
-    expect(/misionesPendientes/.test(c)).toBe(true);
-    expect(
-      /\.slice\(0,\s*3\)/.test(c),
-      'la pantalla propia no debería recortar a tres: ese tope existía por falta de espacio',
-    ).toBe(false);
   });
 
   it('los logros están en /logros', () => {

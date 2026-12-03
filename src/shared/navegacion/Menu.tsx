@@ -1,7 +1,6 @@
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ENTRADAS, entradasDeModeracion, entradaActiva } from './model/menu';
-import { useHayTokenDeModeracion } from './useHayTokenDeModeracion';
+import { ENTRADAS, entradaActiva } from './model/menu';
 
 /**
  * The menu, as a sheet over the screen.
@@ -24,7 +23,6 @@ export function Menu({
   onIr,
   onSalir,
   email,
-  esModerador = false,
 }: {
   abierto: boolean;
   rutaActual: string;
@@ -32,11 +30,7 @@ export function Menu({
   onIr: (ruta: string) => void;
   onSalir: () => void;
   email?: string;
-  /* Passed in rather than read here: the profile that carries it
-     lives in `features`, and `shared` must not import from there. */
-  esModerador?: boolean;
 }) {
-  const hayToken = useHayTokenDeModeracion(esModerador);
   const activa = entradaActiva(rutaActual);
 
   return (
@@ -67,10 +61,7 @@ export function Menu({
           </View>
 
           <ScrollView contentContainerClassName="gap-2 px-5 pb-4">
-            {[
-              ...ENTRADAS,
-              ...entradasDeModeracion(hayToken),
-            ].map((entrada) => {
+            {ENTRADAS.map((entrada) => {
               const aqui = activa?.ruta === entrada.ruta;
               return (
                 <Pressable

@@ -45,13 +45,12 @@ function primerTitulo(fuente: string): string | null {
 }
 
 describe('las pestañas usan un solo tamaño de título', () => {
-  it('hay cinco pantallas con pestaña', () => {
-    /* If a sixth appears, it has to be considered here rather than
+  it('hay cuatro pantallas con pestaña', () => {
+    /* If a fifth appears, it has to be considered here rather than
        silently skipped. */
     expect(pantallas()).toEqual([
       'entrenar.tsx',
       'inicio.tsx',
-      'jugar.tsx',
       'repaso.tsx',
       'yo.tsx',
     ]);

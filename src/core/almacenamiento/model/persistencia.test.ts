@@ -38,13 +38,6 @@ describe('lo que NO puede tocar el disco', () => {
     expect(debePersistir(['sesion'])).toBe(false);
   });
 
-  it('un simulacro en curso jamás', () => {
-    // Its clock is the server's. A persisted copy lets a learner
-    // resume a sitting whose time ran out.
-    expect(debePersistir(['simulacro'])).toBe(false);
-    expect(debePersistir(['simulacro', 'abc123'])).toBe(false);
-  });
-
   it('una conversación con el tutor jamás', () => {
     expect(debePersistir(['tutoria', 'item-1'])).toBe(false);
   });

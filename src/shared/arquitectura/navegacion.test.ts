@@ -116,7 +116,7 @@ describe('las pantallas de entrada llevan a alguna parte', () => {
    * The tab bar's destinations, which the check above cannot see.
    *
    * That check scans for a literal path next to the call —
-   * `router.push('/repaso')`. `BarraPestanas` holds its five routes in
+   * `router.push('/repaso')`. `BarraPestanas` holds its four routes in
    * an array and calls `router.replace(p.ruta as never)`, so every one
    * of them is invisible to it. The bar shipped with a fifth tab
    * pointing at `/yo`, a route that did not exist: a dead tab passed
@@ -137,7 +137,7 @@ describe('las pantallas de entrada llevan a alguna parte', () => {
 
     /* An empty list would make the loop below assert nothing, which
        is exactly the failure this test exists to correct. */
-    expect(rutas.length, 'no se leyó ninguna ruta de BarraPestanas').toBe(5);
+    expect(rutas.length, 'no se leyó ninguna ruta de BarraPestanas').toBe(4);
 
     const archivos = rutasQueExisten();
 
@@ -272,8 +272,8 @@ describe('las pantallas de entrada llevan a alguna parte', () => {
       /* A layout is a template wrapping its siblings, not a page
          anyone navigates to. True of `_layout` in any group. */
       if (p.endsWith('/_layout')) return false;
-      /* A dynamic route is named by its directory: `/simulacro/[id]`
-         is reached as `/simulacro/${id}`, so match the stem. */
+      /* A dynamic route is named by its directory: `/plan/[sessionId]`
+         is reached as `/plan/${sessionId}`, so match the stem. */
       const raiz = p.replace(/\/\[[^\]]+\].*$/, '');
       return !citado.includes(`'${p}'`) && !citado.includes(`'${raiz}`) &&
         !citado.includes(`"${p}"`) && !citado.includes(`"${raiz}`) &&

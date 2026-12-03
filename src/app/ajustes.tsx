@@ -3,7 +3,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { Boton, FilaEnlace, GrupoDeFilas, Texto } from '@/shared/ui';
 import { useAccionesSesion, useSesion } from '@/features/sesion/hooks/useSesion';
-import { usePerfilDeDuelos } from '@/features/duelos/hooks/useDuelos';
 import { useRecordatorio } from '@/features/recordatorio/hooks/useRecordatorio';
 import { usePanel } from '@/features/panel/hooks/usePanel';
 import { temaMasFlojo } from '@/features/recordatorio/model/mensaje';
@@ -14,10 +13,7 @@ import { temaMasFlojo } from '@/features/recordatorio/model/mensaje';
  * They were a section at the bottom of «Yo», under the streak, the
  * level, the XP breakdown, the missions and the achievements — which
  * meant the one part of that screen made of decisions rather than
- * numbers was the part you had to scroll furthest to reach. Worse,
- * the duel settings were somewhere else entirely, behind a button on
- * the Jugar tab, so «my name in the app» and «who can find me» lived
- * in a different place from «block apps» and «remind me».
+ * numbers was the part you had to scroll furthest to reach.
  *
  * This is the one place. Reached by the gear in «Yo», which is where
  * a gear belongs: on the screen about you, not in the tab bar — a
@@ -32,7 +28,6 @@ export default function RutaAjustes() {
   const router = useRouter();
   const { sesion, cargando: cargandoSesion, autenticado } = useSesion();
   const { salir } = useAccionesSesion();
-  const perfilDuelos = usePerfilDeDuelos();
   const { panel } = usePanel();
   /* Read for one thing: whether the reminder row says «activo» or
      «apagado». The hook needs the weak topic to word its message. */
@@ -40,8 +35,6 @@ export default function RutaAjustes() {
 
   if (cargandoSesion) return null;
   if (!autenticado) return <Redirect href="/entrar" />;
-
-  const perfil = perfilDuelos.perfil;
 
   return (
     <SafeAreaView className="flex-1 bg-fondo" edges={['top', 'bottom']}>
@@ -53,49 +46,16 @@ export default function RutaAjustes() {
           </Boton>
         </View>
 
-        {/* First, because it is the only group where something can be
-            wrong without the learner knowing: an account with no
-            alias or no guardian authorisation silently cannot be
-            found, and nothing else says so. */}
         <View className="gap-3">
           <Texto estilo="rotulo">Mi cuenta</Texto>
           <GrupoDeFilas>
             <FilaEnlace
               primera
-              icono="gente"
-              titulo="Mi nombre y mi descripción"
-              detalle="Cómo te encuentran y lo que ven de ti"
-              /* «—» while the profile has not arrived, not «sin
-                 nombre». The row's value exists so somebody knows
-                 whether a door is worth opening, and asserting
-                 «sin nombre» over a request that failed tells a
-                 learner their alias is gone. */
-              valor={perfil ? (perfil.alias ?? 'sin nombre') : '—'}
-              alTocar={() => router.push('/perfil-publico')}
-            />
-            <FilaEnlace
-              icono="candado"
-              tono={perfil?.visible ? 'ganado' : 'neutro'}
-              titulo="Privacidad"
-              detalle="Quién te encuentra y qué puede ver"
-              /* The server's own word for it, not a guess assembled
-                 from three booleans. Three things have to be true at
-                 once — alias, switch, guardian — and a screen that
-                 recomputes that will eventually disagree with the
-                 search.
-
-                 «—» until it has answered: «oculto» is a claim about
-                 the account, and a failed request is not evidence
-                 for it. */
-              valor={perfil ? (perfil.visible ? 'visible' : 'oculto') : '—'}
-              alTocar={() => router.push('/privacidad')}
-            />
-            <FilaEnlace
               ultima
-              icono="escudo"
-              titulo="Bloqueados"
-              detalle="Personas que no pueden encontrarte ni retarte"
-              alTocar={() => router.push('/bloqueados')}
+              icono="candado"
+              titulo="Privacidad"
+              detalle="Qué guarda la app y qué no sale del teléfono"
+              alTocar={() => router.push('/privacidad')}
             />
           </GrupoDeFilas>
         </View>
@@ -128,24 +88,6 @@ export default function RutaAjustes() {
             />
           </GrupoDeFilas>
         </View>
-
-        {/* Only on a phone whose account actually moderates. */}
-        {perfil?.esModerador ? (
-          <View className="gap-3">
-            <Texto estilo="rotulo">Moderación</Texto>
-            <GrupoDeFilas>
-              <FilaEnlace
-                primera
-                ultima
-                icono="bandera"
-                tono="alerta"
-                titulo="Denuncias"
-                detalle="La cola de reportes por revisar"
-                alTocar={() => router.push('/moderacion')}
-              />
-            </GrupoDeFilas>
-          </View>
-        ) : null}
 
         <View className="gap-3">
           <Texto estilo="rotulo">Sesión</Texto>

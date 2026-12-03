@@ -1,6 +1,5 @@
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { Boton, Chip, Tarjeta, Texto } from '@/shared/ui';
+import { Chip, Tarjeta, Texto } from '@/shared/ui';
 import { NOMBRE_AREA } from '@/shared/model/icfes';
 import { useInformeSemanal } from '../hooks/useInformeSemanal';
 import type {
@@ -19,9 +18,8 @@ import type {
  * out of `resumen` here would give back exactly what that rule was
  * protecting.
  *
- * The plan is the part that does something. Each action carries an
- * area and a topic the item bank can answer, so «practicar esto»
- * opens a drill on that topic instead of a general one.
+ * The plan names what to do. Each action carries an area and a topic,
+ * which is how next week's report can say whether it was done.
  */
 
 /** What each kind of mistake means, in words a sixteen-year-old uses. */
@@ -160,42 +158,20 @@ function FilaTema({ tema }: { tema: TemaDebil }) {
 }
 
 /**
- * One action, and the way to start it.
+ * One action of the plan.
  *
- * Both the area AND the topic travel, which is what makes the plan
- * worth its keys. The topic used to stop here: it reached the request
- * and died in `ItemBankService.draw`, which filtered on area and
- * difficulty only and answers before the generator — so «practicar
- * ángulos» served mixed Matemáticas while every layer in between
- * looked correct.
- *
- * Aimed at contrarreloj rather than at entrenar. A plan action is one
- * specific topic, and five questions against the clock is a round the
- * learner finishes; entrenar is the long form and the place to go
- * when they choose their own subject.
+ * It used to end in a «Practicar» button that opened a timed round on
+ * exactly this topic. That mode is gone, and a button whose destination
+ * no longer exists is worse than none: the action is read here, and
+ * practised from Entrenar.
  */
 function FilaDelPlan({ accion }: { accion: AccionDelPlan }) {
-  const router = useRouter();
-
   return (
-    <Tarjeta className="gap-2">
+    <Tarjeta className="gap-1">
       <Texto estilo="cuerpo" style={{ fontFamily: 'Inter_600SemiBold' }}>
         {accion.titulo}
       </Texto>
       <Texto estilo="apoyo">{accion.detalle}</Texto>
-      <View className="mt-1">
-        <Boton
-          variante="contorno"
-          alTocar={() =>
-            router.push(
-              `/contrarreloj?area=${accion.area}&tema=${encodeURIComponent(accion.tema)}`,
-            )
-          }
-          etiqueta={`Practicar ${accion.tema.replace(/-/g, ' ')}`}
-        >
-          Practicar
-        </Boton>
-      </View>
     </Tarjeta>
   );
 }

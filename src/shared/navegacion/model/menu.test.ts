@@ -41,10 +41,9 @@ describe('saber dónde estás', () => {
   });
 
   it('una ruta con parámetros sigue siendo la suya', () => {
-    /* `/simulacro/abc123` is still the simulacro entry, or the menu
-       would stop marking where the learner is the moment they open
-       one. */
-    expect(entradaActiva('/simulacro/abc123')?.ruta).toBe('/simulacro');
+    /* `/repaso/abc123` is still the repaso entry, or the menu would
+       stop marking where the learner is the moment they open one. */
+    expect(entradaActiva('/repaso/abc123')?.ruta).toBe('/repaso');
   });
 
   it('una ruta ajena no marca nada', () => {

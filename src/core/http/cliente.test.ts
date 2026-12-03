@@ -204,20 +204,20 @@ describe('data: null es una respuesta, no una ausencia', () => {
 
 describe('cabeceras extra', () => {
   it('llegan al servidor', async () => {
-    /* The moderation queue authenticates with a server-side secret
-       rather than a learner's session (ADR 33), so the client needs a
-       way to send one header that is not `Authorization`. */
+    /* An endpoint may authenticate with a server-side secret rather
+       than a learner's session, so the client needs a way to send one
+       header that is not `Authorization`. */
     const fetchFalso = vi.fn().mockReturnValue(responder({ ok: true, data: { id: 'a', total: 1 } }));
     vi.stubGlobal('fetch', fetchFalso);
 
     await pedir({
-      ruta: '/api/moderacion/pendientes',
+      ruta: '/api/privado/pendientes',
       esquema,
-      cabecerasExtra: { 'x-moderacion-token': 'secreto' },
+      cabecerasExtra: { 'x-token-extra': 'secreto' },
     });
 
     const cabeceras = fetchFalso.mock.calls[0]![1].headers as Record<string, string>;
-    expect(cabeceras['x-moderacion-token']).toBe('secreto');
+    expect(cabeceras['x-token-extra']).toBe('secreto');
   });
 
   it('no pueden reemplazar la sesión del estudiante', async () => {
