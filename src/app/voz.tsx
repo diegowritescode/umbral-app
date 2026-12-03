@@ -27,8 +27,9 @@ export default function RutaVoz() {
 
 function Laboratorio() {
   const router = useRouter();
-  const [voz, setVoz] = useState<Voz>('marin');
-  const [modelo, setModelo] = useState<Modelo>('gpt-realtime-2.1-mini');
+  /* The production defaults, chosen by ear on 2026-12-03 (ADR 0046). */
+  const [voz, setVoz] = useState<Voz>('cedar');
+  const [modelo, setModelo] = useState<Modelo>('gpt-realtime-2.1');
   /* Each call is a mount; coming back to the picker unmounts it and
      closes whatever was open. */
   const [enLlamada, setEnLlamada] = useState(0);
@@ -55,7 +56,7 @@ function Laboratorio() {
               <Opcion key={v} texto={v} elegida={v === voz} alTocar={() => setVoz(v)} />
             ))}
           </View>
-          <Texto estilo="apoyo">El proveedor recomienda marin o cedar.</Texto>
+          <Texto estilo="apoyo">cedar es la de producción; el proveedor recomienda marin o cedar.</Texto>
         </View>
 
         <View className="gap-3">
