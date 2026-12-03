@@ -36,6 +36,12 @@
             "DEFAULT"
           ]
         }
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ]
     },
     "web": {
@@ -81,10 +87,63 @@
         "android": {
           "features": [
             "blocking",
+            "usageReports",
+            "blocking",
             "usageReports"
           ],
           "accessibilityEngine": false
         }
+      },
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ShieldConfigurationExtension",
+                  "bundleIdentifier": "xyz.deviego.languagelock.shield-config",
+                  "entitlements": {
+                    "com.apple.developer.family-controls": true,
+                    "com.apple.security.application-groups": [
+                      "group.xyz.deviego.languagelock"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "ShieldActionExtension",
+                  "bundleIdentifier": "xyz.deviego.languagelock.shield-action",
+                  "entitlements": {
+                    "com.apple.developer.family-controls": true,
+                    "com.apple.security.application-groups": [
+                      "group.xyz.deviego.languagelock"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "DeviceActivityMonitorExtension",
+                  "bundleIdentifier": "xyz.deviego.languagelock.device-activity-monitor",
+                  "entitlements": {
+                    "com.apple.developer.family-controls": true,
+                    "com.apple.security.application-groups": [
+                      "group.xyz.deviego.languagelock"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "DeviceActivityReportExtension",
+                  "bundleIdentifier": "xyz.deviego.languagelock.device-activity-report",
+                  "entitlements": {
+                    "com.apple.developer.family-controls": true,
+                    "com.apple.security.application-groups": [
+                      "group.xyz.deviego.languagelock"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "6e166ae6-e059-4c07-8db8-7f2879668fbe"
       }
     }
   }
