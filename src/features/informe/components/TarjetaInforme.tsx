@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Chip, Tarjeta, Texto } from '@/shared/ui';
-import { NOMBRE_AREA } from '@/shared/model/icfes';
+import { NOMBRE_AREA } from '@/shared/model/ingles';
 import { useInformeSemanal } from '../hooks/useInformeSemanal';
 import type {
   AccionDelPlan,

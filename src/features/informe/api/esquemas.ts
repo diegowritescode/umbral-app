@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { area } from '@/shared/model/icfes';
+import { area } from '@/shared/model/ingles';
 
 /**
  * The weekly report.

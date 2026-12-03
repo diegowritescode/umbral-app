@@ -19,8 +19,8 @@ import type { ItemGenerado } from '../api/esquemas';
 
 const item: ItemGenerado = {
   id: 'i1',
-  area: 'MAT',
-  dificultad: 'media',
+  area: 'GRAM',
+  dificultad: 'B1',
   plantilla: 'x',
   contexto: 'Un triángulo de base 4 y altura 3.',
   pregunta: '¿Cuál es el área?',
@@ -36,8 +36,8 @@ const item: ItemGenerado = {
 function respuesta(extra: Partial<RespuestaDada> = {}): RespuestaDada {
   return {
     questionIndex: 0,
-    area: 'MAT',
-    dificultad: 'media',
+    area: 'GRAM',
+    dificultad: 'B1',
     selectedAnswer: 'A',
     isCorrect: true,
     answeredAt: '2026-11-22T10:00:00.000Z',
@@ -98,15 +98,15 @@ describe('resumir el examen', () => {
   it('agrupa por área para el perfil de debilidades', () => {
     const resumen = resumirExamen(
       [
-        respuesta({ area: 'MAT', isCorrect: true }),
-        respuesta({ area: 'MAT', isCorrect: false, questionIndex: 1 }),
-        respuesta({ area: 'LC', isCorrect: false, questionIndex: 2 }),
+        respuesta({ area: 'GRAM', isCorrect: true }),
+        respuesta({ area: 'GRAM', isCorrect: false, questionIndex: 1 }),
+        respuesta({ area: 'FUNC', isCorrect: false, questionIndex: 2 }),
       ],
       new Date(),
     );
     expect(resumen.porArea).toEqual({
-      MAT: { correct: 1, total: 2 },
-      LC: { correct: 0, total: 1 },
+      GRAM: { correct: 1, total: 2 },
+      FUNC: { correct: 0, total: 1 },
     });
   });
 
@@ -125,20 +125,20 @@ describe('resumir el examen', () => {
 describe('qué estudiar después', () => {
   it('lo más flojo primero', () => {
     const orden = areasMasFlojas({
-      MAT: { correct: 8, total: 10 },
-      LC: { correct: 2, total: 10 },
-      CN: { correct: 5, total: 10 },
+      GRAM: { correct: 8, total: 10 },
+      FUNC: { correct: 2, total: 10 },
+      VOC: { correct: 5, total: 10 },
     }).map((a) => a.area);
-    expect(orden).toEqual(['LC', 'CN', 'MAT']);
+    expect(orden).toEqual(['FUNC', 'VOC', 'GRAM']);
   });
 
   it('un área sin preguntas no aparece como floja', () => {
     // Unmeasured is not weak: this is the dashboard bug, prevented.
     const areas = areasMasFlojas({
-      ING: { correct: 0, total: 0 },
-      LC: { correct: 2, total: 10 },
+      ENTREV: { correct: 0, total: 0 },
+      FUNC: { correct: 2, total: 10 },
     });
-    expect(areas.map((a) => a.area)).toEqual(['LC']);
+    expect(areas.map((a) => a.area)).toEqual(['FUNC']);
   });
 });
 

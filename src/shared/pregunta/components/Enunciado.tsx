@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { NOMBRE_AREA } from '@/shared/model/icfes';
+import { NOMBRE_AREA } from '@/shared/model/ingles';
 import type { ItemGenerado } from '../api/esquemas';
 
 /**

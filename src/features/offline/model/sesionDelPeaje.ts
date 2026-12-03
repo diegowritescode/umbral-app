@@ -1,4 +1,4 @@
-import type { Letra } from '@/shared/model/icfes';
+import type { Letra } from '@/shared/model/ingles';
 import type { PreguntaDelLote } from '../api/esquemas';
 import type { IntentoDelPeaje } from './peaje';
 

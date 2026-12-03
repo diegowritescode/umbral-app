@@ -12,7 +12,7 @@ import { areaDeSesion } from './areaDeSesion';
  */
 
 describe('un área concreta se respeta', () => {
-  it.each(['MAT', 'LC', 'CN', 'SOC', 'ING'] as const)('%s pasa tal cual', (area) => {
+  it.each(['GRAM', 'FUNC', 'VOC', 'CALCO', 'ENTREV'] as const)('%s pasa tal cual', (area) => {
     expect(areaDeSesion(area)).toBe(area);
   });
 });
@@ -20,30 +20,30 @@ describe('un área concreta se respeta', () => {
 describe('una sesión mixta se archiva bajo la más usada', () => {
   it('la que más preguntas aportó', () => {
     const repartidas = [
-      { area: 'MAT' as const },
-      { area: 'MAT' as const },
-      { area: 'MAT' as const },
-      { area: 'LC' as const },
+      { area: 'GRAM' as const },
+      { area: 'GRAM' as const },
+      { area: 'GRAM' as const },
+      { area: 'FUNC' as const },
     ];
-    expect(areaDeSesion('MIXTO', repartidas)).toBe('MAT');
+    expect(areaDeSesion('MIXTO', repartidas)).toBe('GRAM');
   });
 
   it('nunca devuelve MIXTO, que es lo que el servidor rechaza', () => {
     /* The whole point. Any value here must be one of the five the
        schema lists, or the session is never created. */
-    const validas = ['MAT', 'LC', 'CN', 'SOC', 'ING'];
-    expect(validas).toContain(areaDeSesion('MIXTO', [{ area: 'ING' }]));
+    const validas = ['GRAM', 'FUNC', 'VOC', 'CALCO', 'ENTREV'];
+    expect(validas).toContain(areaDeSesion('MIXTO', [{ area: 'ENTREV' }]));
     expect(validas).toContain(areaDeSesion('MIXTO', []));
     expect(validas).toContain(areaDeSesion('MIXTO'));
   });
 
   it('sin nada que contar, cae en MAT', () => {
     // The largest block of the real exam, so the least wrong default.
-    expect(areaDeSesion('MIXTO', [])).toBe('MAT');
+    expect(areaDeSesion('MIXTO', [])).toBe('GRAM');
   });
 
   it('con empate, elige una de las empatadas', () => {
-    const r = areaDeSesion('MIXTO', [{ area: 'LC' }, { area: 'CN' }]);
-    expect(['LC', 'CN']).toContain(r);
+    const r = areaDeSesion('MIXTO', [{ area: 'FUNC' }, { area: 'VOC' }]);
+    expect(['FUNC', 'VOC']).toContain(r);
   });
 });

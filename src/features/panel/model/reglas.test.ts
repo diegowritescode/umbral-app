@@ -30,20 +30,20 @@ describe('áreas', () => {
     const filas = filasDeArea(
       panel({
         areaProgress: [
-          { area: 'MAT', accuracy: 0, questions: 0 },
-          { area: 'ING', accuracy: 0, questions: 1 },
-          { area: 'LC', accuracy: 80, questions: 5 },
+          { area: 'GRAM', accuracy: 0, questions: 0 },
+          { area: 'ENTREV', accuracy: 0, questions: 1 },
+          { area: 'FUNC', accuracy: 80, questions: 5 },
         ],
       }),
     );
-    expect(filas.map((f) => f.area)).toEqual(['ING', 'LC', 'MAT']);
-    expect(filas[0]).toMatchObject({ area: 'ING', medida: true, porcentaje: 0 });
-    expect(filas[2]).toMatchObject({ area: 'MAT', medida: false });
+    expect(filas.map((f) => f.area)).toEqual(['ENTREV', 'FUNC', 'GRAM']);
+    expect(filas[0]).toMatchObject({ area: 'ENTREV', medida: true, porcentaje: 0 });
+    expect(filas[2]).toMatchObject({ area: 'GRAM', medida: false });
   });
 
   it('cuenta los aciertos a partir del porcentaje', () => {
     const filas = filasDeArea(
-      panel({ areaProgress: [{ area: 'MAT', accuracy: 60, questions: 5 }] }),
+      panel({ areaProgress: [{ area: 'GRAM', accuracy: 60, questions: 5 }] }),
     );
     expect(filas[0]).toMatchObject({ aciertos: 3, preguntas: 5 });
   });
@@ -99,13 +99,13 @@ describe('el área más floja', () => {
     const floja = areaMasFloja(
       panel({
         areaProgress: [
-          { area: 'MAT', accuracy: 40, questions: 10 },
-          { area: 'LC', accuracy: 80, questions: 10 },
+          { area: 'GRAM', accuracy: 40, questions: 10 },
+          { area: 'FUNC', accuracy: 80, questions: 10 },
         ],
       }),
     );
 
-    expect(floja?.area).toBe('MAT');
+    expect(floja?.area).toBe('GRAM');
     expect(floja?.porcentaje).toBe(40);
   });
 
@@ -117,18 +117,18 @@ describe('el área más floja', () => {
     const floja = areaMasFloja(
       panel({
         areaProgress: [
-          { area: 'MAT', accuracy: 0, questions: 0 },
-          { area: 'LC', accuracy: 70, questions: 10 },
+          { area: 'GRAM', accuracy: 0, questions: 0 },
+          { area: 'FUNC', accuracy: 70, questions: 10 },
         ],
       }),
     );
 
-    expect(floja?.area).toBe('LC');
+    expect(floja?.area).toBe('FUNC');
   });
 
   it('sin nada medido no nombra nada', () => {
     const floja = areaMasFloja(
-      panel({ areaProgress: [{ area: 'MAT', accuracy: 0, questions: 0 }] }),
+      panel({ areaProgress: [{ area: 'GRAM', accuracy: 0, questions: 0 }] }),
     );
 
     expect(floja).toBe(null);
@@ -145,8 +145,8 @@ describe('el área más floja', () => {
     const floja = areaMasFloja(
       panel({
         areaProgress: [
-          { area: 'MAT', accuracy: 88, questions: 20 },
-          { area: 'LC', accuracy: 92, questions: 20 },
+          { area: 'GRAM', accuracy: 88, questions: 20 },
+          { area: 'FUNC', accuracy: 92, questions: 20 },
         ],
       }),
     );
@@ -156,9 +156,9 @@ describe('el área más floja', () => {
 
   it('justo por debajo del umbral sí se nombra', () => {
     const floja = areaMasFloja(
-      panel({ areaProgress: [{ area: 'CN', accuracy: 84, questions: 20 }] }),
+      panel({ areaProgress: [{ area: 'VOC', accuracy: 84, questions: 20 }] }),
     );
 
-    expect(floja?.area).toBe('CN');
+    expect(floja?.area).toBe('VOC');
   });
 });

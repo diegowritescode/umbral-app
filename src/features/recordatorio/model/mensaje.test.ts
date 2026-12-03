@@ -21,7 +21,7 @@ import {
 
 describe('habla del contenido, no de la racha', () => {
   it('nombra el tema que toca', () => {
-    const r = recordatorioDeHoy({ tema: 'logaritmos', area: 'MAT', falladas: 3 });
+    const r = recordatorioDeHoy({ tema: 'logaritmos', area: 'GRAM', falladas: 3 });
     expect(r.titulo).toContain('logaritmos');
   });
 
@@ -29,8 +29,8 @@ describe('habla del contenido, no de la racha', () => {
     /* The whole point. If this test fails, someone added streak
        pressure — read ADR 10 before deciding that is an improvement. */
     const casos = [
-      recordatorioDeHoy({ tema: 'funciones', area: 'MAT', falladas: 5 }),
-      recordatorioDeHoy({ tema: 'inferencia', area: 'LC', falladas: 1 }),
+      recordatorioDeHoy({ tema: 'funciones', area: 'GRAM', falladas: 5 }),
+      recordatorioDeHoy({ tema: 'inferencia', area: 'FUNC', falladas: 1 }),
       recordatorioDeHoy(null, 20),
       recordatorioDeHoy(null, 0),
     ];
@@ -43,14 +43,14 @@ describe('habla del contenido, no de la racha', () => {
   });
 
   it('da la razón cuando hay un patrón', () => {
-    const r = recordatorioDeHoy({ tema: 'logaritmos', area: 'MAT', falladas: 4 });
+    const r = recordatorioDeHoy({ tema: 'logaritmos', area: 'GRAM', falladas: 4 });
     expect(r.cuerpo).toContain('4 veces');
   });
 
   it('no regaña por un solo fallo', () => {
     /* One wrong answer is not a pattern. "Que fallaste 1 vez" reads
        like being told off for a single mistake. */
-    const r = recordatorioDeHoy({ tema: 'logaritmos', area: 'MAT', falladas: 1 });
+    const r = recordatorioDeHoy({ tema: 'logaritmos', area: 'GRAM', falladas: 1 });
     expect(r.cuerpo).not.toContain('1 vez');
     expect(r.cuerpo).not.toContain('fallado');
   });
@@ -120,30 +120,30 @@ describe('la hora', () => {
 describe('elegir el tema más flojo del panel', () => {
   it('toma el área con menos acierto', () => {
     const tema = temaMasFlojo([
-      { area: 'MAT', accuracy: 40, questions: 10 },
-      { area: 'LC', accuracy: 90, questions: 10 },
+      { area: 'GRAM', accuracy: 40, questions: 10 },
+      { area: 'FUNC', accuracy: 90, questions: 10 },
     ]);
-    expect(tema?.tema).toBe('MAT');
+    expect(tema?.tema).toBe('GRAM');
   });
 
   it('`accuracy` es un porcentaje, no una fracción', () => {
     /* Verified against `dashboard-math.ts:71`, which does
        `round((correct/total) * 100)`. Treating it as a fraction gives
        a negative count — this test is why that bug did not ship. */
-    const tema = temaMasFlojo([{ area: 'MAT', accuracy: 40, questions: 10 }]);
+    const tema = temaMasFlojo([{ area: 'GRAM', accuracy: 40, questions: 10 }]);
     expect(tema?.falladas).toBe(6);
   });
 
   it('con acierto perfecto, cero fallos y nunca negativo', () => {
-    const tema = temaMasFlojo([{ area: 'MAT', accuracy: 100, questions: 8 }]);
+    const tema = temaMasFlojo([{ area: 'GRAM', accuracy: 100, questions: 8 }]);
     expect(tema?.falladas).toBe(0);
   });
 
   it('por debajo de cuatro respuestas no opina', () => {
     /* The same floor the backend uses. Naming an area on three
        answers sends the learner to practise noise. */
-    expect(temaMasFlojo([{ area: 'MAT', accuracy: 0, questions: 3 }])).toBeNull();
-    expect(temaMasFlojo([{ area: 'MAT', accuracy: 0, questions: 4 }])).not.toBeNull();
+    expect(temaMasFlojo([{ area: 'GRAM', accuracy: 0, questions: 3 }])).toBeNull();
+    expect(temaMasFlojo([{ area: 'GRAM', accuracy: 0, questions: 4 }])).not.toBeNull();
   });
 
   it('un panel vacío no inventa un tema', () => {
@@ -154,10 +154,10 @@ describe('elegir el tema más flojo del panel', () => {
     // It comes from react-query's cache; sorting in place would
     // mutate cached data.
     const filas = [
-      { area: 'MAT', accuracy: 90, questions: 10 },
-      { area: 'LC', accuracy: 20, questions: 10 },
+      { area: 'GRAM', accuracy: 90, questions: 10 },
+      { area: 'FUNC', accuracy: 20, questions: 10 },
     ];
     temaMasFlojo(filas);
-    expect(filas[0]!.area).toBe('MAT');
+    expect(filas[0]!.area).toBe('GRAM');
   });
 });

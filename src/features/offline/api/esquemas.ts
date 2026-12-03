@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { area, dificultad, letra } from '@/shared/model/icfes';
+import { area, dificultad, letra } from '@/shared/model/ingles';
 
 /**
  * A question kept on the device.

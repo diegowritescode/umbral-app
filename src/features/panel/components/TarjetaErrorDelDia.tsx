@@ -7,7 +7,7 @@ import {
   recordarLetra,
   repeticionesSeguidas,
 } from '@/shared/pregunta/model/memoriaLetras';
-import type { Letra } from '@/shared/model/icfes';
+import type { Letra } from '@/shared/model/ingles';
 import type { ErrorDelDia } from '../api/esquemas';
 import { estadoDeOpcion, explicacionAMostrar, letrasDisponibles } from '../model/errorDelDia';
 

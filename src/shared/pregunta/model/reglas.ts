@@ -1,4 +1,4 @@
-import type { Area, Dificultad, Letra } from '@/shared/model/icfes';
+import type { Area, Dificultad, Letra } from '@/shared/model/ingles';
 import type { ItemGenerado } from '../api/esquemas';
 
 /**

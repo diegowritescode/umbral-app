@@ -14,7 +14,7 @@ import {
   type EstadoOpcion,
 } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
-import { NOMBRE_AREA, type Letra } from '@/shared/model/icfes';
+import { NOMBRE_AREA, type Letra } from '@/shared/model/ingles';
 import { ModalTutoria } from '@/features/tutoria/components/ModalTutoria';
 import { useExamen } from '../hooks/useExamen';
 import { debeAbrirTutoria, esCorrecta, explicacionDe } from '@/shared/pregunta/model/reglas';

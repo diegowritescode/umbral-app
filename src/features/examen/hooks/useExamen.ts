@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { Fallo } from '@/core/http/cliente';
-import type { Area, Dificultad, Letra } from '@/shared/model/icfes';
+import type { Area, Dificultad, Letra } from '@/shared/model/ingles';
 import {
   completarSesionEstudio,
   generarItems,

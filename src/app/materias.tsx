@@ -8,7 +8,7 @@ import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useDesgloseXp, usePanel } from '@/features/panel/hooks/usePanel';
 import { DesgloseXp } from '@/features/panel/components/DesgloseXp';
 import { areaMasFloja, filasDeArea } from '@/features/panel/model/reglas';
-import { NOMBRE_AREA } from '@/shared/model/icfes';
+import { NOMBRE_AREA } from '@/shared/model/ingles';
 
 /**
  * The five subjects, and where the XP came from.

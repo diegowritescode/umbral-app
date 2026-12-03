@@ -4,7 +4,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton, color, Texto } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
-import { NOMBRE_AREA, type Letra } from '@/shared/model/icfes';
+import { NOMBRE_AREA, type Letra } from '@/shared/model/ingles';
 import type { ItemGenerado } from '@/shared/pregunta/api/esquemas';
 import { useTutoria } from '../hooks/useTutoria';
 

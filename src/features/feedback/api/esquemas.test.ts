@@ -27,7 +27,7 @@ const RESPUESTA_REAL = {
     'El desempeño en la sección de matemáticas no se ha evaluado debido a que no se han respondido preguntas.',
   strengths: [],
   weaknesses: [
-    { area: 'MAT', note: 'No se han respondido preguntas, lo que indica una falta de práctica.' },
+    { area: 'GRAM', note: 'No se han respondido preguntas, lo que indica una falta de práctica.' },
   ],
   plan: [
     {
@@ -72,7 +72,7 @@ describe('un punto se lee como una línea', () => {
     /* The heading above the list already says these are weak
        points, and «MAT» on every row of a single-subject session
        repeats the subject four times. */
-    expect(textoDePunto({ area: 'MAT', note: 'Te falta práctica.' })).toBe('Te falta práctica.');
+    expect(textoDePunto({ area: 'GRAM', note: 'Te falta práctica.' })).toBe('Te falta práctica.');
   });
 
   it('un paso del plan junta título y detalle', () => {

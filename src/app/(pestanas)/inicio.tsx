@@ -10,7 +10,7 @@ import { useConexion } from '@/shared/conexion/useConexion';
 import { AvisoDeTiempo } from '@/features/bloqueo/components/AvisoDeTiempo';
 import { useLote } from '@/features/offline/hooks/useLote';
 import { useCola } from '@/features/offline/hooks/useCola';
-import { NOMBRE_AREA } from '@/shared/model/icfes';
+import { NOMBRE_AREA } from '@/shared/model/ingles';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useErrorDelDia, usePanel } from '@/features/panel/hooks/usePanel';
 import { ResumenErrorDelDia } from '@/features/panel/components/ResumenErrorDelDia';

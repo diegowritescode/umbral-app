@@ -14,27 +14,29 @@ const suma = (partes: Array<{ n: number }>) => partes.reduce((s, p) => s + p.n, 
 describe('repartir una práctica mixta', () => {
   it('las partes suman el total pedido', () => {
     for (const total of [5, 7, 10, 13, 20, 50]) {
-      expect(suma(repartirMixto(total, 'media'))).toBe(total);
+      expect(suma(repartirMixto(total, 'B1'))).toBe(total);
     }
   });
 
   it('ninguna área queda fuera', () => {
     // A "mixed" run missing a subject is not mixed.
-    const partes = repartirMixto(5, 'media');
+    const partes = repartirMixto(5, 'B1');
     expect(partes).toHaveLength(5);
     expect(partes.every((p) => p.n >= 1)).toBe(true);
   });
 
-  it('respeta los pesos del examen real', () => {
-    // CN is the largest section of the real exam and LC the smallest,
-    // so a long run must reflect that.
-    const partes = repartirMixto(50, 'media');
+  it('carga la mano hacia los puntos flojos documentados', () => {
+    // Grammar in context and Spanish calques are where the fossilised
+    // errors live; interview phrases are few, so a long run must
+    // reflect that.
+    const partes = repartirMixto(50, 'B1');
     const porArea = Object.fromEntries(partes.map((p) => [p.area, p.n]));
-    expect(porArea.CN!).toBeGreaterThan(porArea.LC!);
-    expect(porArea.ING!).toBeGreaterThan(porArea.LC!);
+    expect(porArea.GRAM!).toBeGreaterThan(porArea.VOC!);
+    expect(porArea.CALCO!).toBeGreaterThan(porArea.FUNC!);
+    expect(porArea.ENTREV!).toBeLessThan(porArea.GRAM!);
   });
 
   it('lleva la dificultad pedida a cada parte', () => {
-    expect(repartirMixto(10, 'alta').every((p) => p.dificultad === 'alta')).toBe(true);
+    expect(repartirMixto(10, 'B2').every((p) => p.dificultad === 'B2')).toBe(true);
   });
 });

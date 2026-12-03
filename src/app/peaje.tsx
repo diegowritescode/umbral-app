@@ -16,6 +16,7 @@ import { PeajePorVoz } from '@/features/voz/components/PeajePorVoz';
 import { useModoDelPeaje } from '@/features/voz/hooks/useModoDelPeaje';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
 import type { IntentoDelPeaje } from '@/features/offline/model/peaje';
+import { NIVEL_POR_DEFECTO } from '@/shared/model/ingles';
 
 /**
  * The toll, as a route.
@@ -274,8 +275,8 @@ function PeajePorPreguntas({
             return {
               itemId: i.itemId,
               questionIndex: indice,
-              area: p?.area ?? 'MAT',
-              dificultad: p?.dificultad ?? 'media',
+              area: p?.area ?? 'GRAM',
+              dificultad: p?.dificultad ?? NIVEL_POR_DEFECTO,
               elegida: i.elegida,
               correcta: i.correcta,
               tiempoMs: i.tiempoMs,

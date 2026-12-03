@@ -11,8 +11,8 @@ import { z } from 'zod';
  * declared all three as `string[]`; the server sends objects, and
  * always has:
  *
- *   strengths  [{ area: 'MAT', note: '…' }]
- *   weaknesses [{ area: 'MAT', note: '…' }]
+ *   strengths  [{ area: 'GRAM', note: '…' }]
+ *   weaknesses [{ area: 'GRAM', note: '…' }]
  *   plan       [{ title: '…',  detail: '…' }]
  *
  * Zod rejected the response, `pedir` turned that into
@@ -86,7 +86,7 @@ export type Retroalimentacion = z.infer<typeof retroalimentacion>;
  * three times in JSX — and can be tested without a renderer.
  *
  * `area` is dropped on purpose: the heading above the list already
- * says what kind of item these are, and «MAT: no has respondido» on
+ * says what kind of item these are, and «GRAM: no has respondido» on
  * every row of a single-subject session repeats the subject four
  * times.
  */

@@ -1,5 +1,5 @@
 import type { EstadoOpcion } from '@/shared/ui';
-import type { Letra } from '@/shared/model/icfes';
+import type { Letra } from '@/shared/model/ingles';
 
 /**
  * What the card shows after an attempt.

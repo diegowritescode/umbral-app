@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { area, dificultad, letra } from '@/shared/model/icfes';
+import { area, dificultad, letra } from '@/shared/model/ingles';
 
 /**
  * The shapes the training path sends, read from the running server.

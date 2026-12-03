@@ -14,7 +14,7 @@ import type { ErrorPendiente } from '../api/esquemas';
 function error(id: string): ErrorPendiente {
   return {
     itemId: id,
-    area: 'MAT',
+    area: 'GRAM',
     pregunta: `¿${id}?`,
     contexto: null,
     opciones: { A: 'a', B: 'b', C: 'c', D: 'd' },

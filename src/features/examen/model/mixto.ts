@@ -1,4 +1,4 @@
-import type { Area, Dificultad } from '@/shared/model/icfes';
+import type { Area, Dificultad } from '@/shared/model/ingles';
 
 /**
  * How many of each area a mixed run asks for.
@@ -12,12 +12,15 @@ export function repartirMixto(
   total: number,
   dificultad: Dificultad,
 ): Array<{ area: Area; dificultad: Dificultad; n: number }> {
+  /* Weighted towards the learner's documented weak points: grammar
+     in context and Spanish calques are where the fossilised errors
+     live; interview phrases are few and reusable. */
   const PESOS: Array<[Area, number]> = [
-    ['LC', 41],
-    ['MAT', 50],
-    ['SOC', 50],
-    ['CN', 58],
-    ['ING', 55],
+    ['GRAM', 30],
+    ['CALCO', 25],
+    ['VOC', 20],
+    ['FUNC', 15],
+    ['ENTREV', 10],
   ];
   const suma = PESOS.reduce((s, [, p]) => s + p, 0);
 

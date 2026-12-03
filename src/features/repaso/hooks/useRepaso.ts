@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Fallo } from '@/core/http/cliente';
-import type { Area } from '@/shared/model/icfes';
+import type { Area } from '@/shared/model/ingles';
 import { leerRepaso } from '../api/peticiones';
 
 /**

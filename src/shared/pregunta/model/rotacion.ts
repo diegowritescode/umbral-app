@@ -1,4 +1,4 @@
-import type { Letra } from '@/shared/model/icfes';
+import type { Letra } from '@/shared/model/ingles';
 
 /**
  * Shuffling the options so a repeat cannot be answered from memory.
