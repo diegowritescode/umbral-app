@@ -176,6 +176,27 @@ export default function RutaYo() {
           </GrupoDeFilas>
         </View>
 
+        {/* Only in a bundle served by Metro. The voice toll is being
+            built behind this door: it opens a live call that bills a
+            model by the minute, against a backend running on the Mac.
+            `__DEV__` rather than `esDePrueba` on purpose — a preview
+            APK handed to a tester must not carry this door until the
+            call is the toll itself. */}
+        {__DEV__ ? (
+          <View className="gap-3">
+            <Texto estilo="rotulo">Pruebas</Texto>
+            <GrupoDeFilas>
+              <FilaEnlace
+                primera
+                ultima
+                icono="bandera"
+                titulo="Hablar (prueba de voz)"
+                detalle="Tres minutos de inglés con el interlocutor"
+                alTocar={() => router.push('/voz')}
+              />
+            </GrupoDeFilas>
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

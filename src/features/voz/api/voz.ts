@@ -1,0 +1,192 @@
+import { z } from 'zod';
+import { entorno } from '@/core/config/entorno';
+import {
+  cabecerasConSesion,
+  codigoPorEstado,
+  pedir,
+  resultadoFallido,
+  type Resultado,
+} from '@/core/http/cliente';
+import { limiteDe } from '@/core/http/model/limite';
+import { renovarSesion } from '@/core/http/renovacion';
+
+/**
+ * The voice session's contract with the backend.
+ *
+ * Four calls. Three are ordinary JSON through `pedir`. The fourth —
+ * the SDP exchange — is not: WebRTC's offer and answer are plain
+ * text, the request carries `application/sdp` and so does a good
+ * answer, so it fetches on its own and borrows the client's token
+ * logic rather than copying it.
+ *
+ * The phone never holds a provider key. It sends its offer to our
+ * backend, the backend talks to the provider with its own key, and the
+ * phone gets back only the answer it needs to open the media path.
+ */
+
+/* Spelled as the contract spells it, without the `/api` prefix the
+   rest of the API uses. One constant, so if the backend ends up
+   mounting it under `/api` the change is one line. */
+const RAIZ = '/voz/sesiones';
+
+export const origenDeSesion = z.enum(['peaje', 'libre']);
+export type OrigenDeSesion = z.infer<typeof origenDeSesion>;
+
+export const sesionDeVoz = z.object({
+  sesionId: z.string().min(1),
+  tipo: z.literal('libre'),
+  /** What to talk about. Shown as a short label; may be in English. */
+  tema: z.string(),
+  /* Numbers rather than the literals 180 and 600 the backend sends
+     today: the point of sending them is that the client never has to
+     hard-code the goal. */
+  segundosObjetivo: z.number().int().positive(),
+  maxSegundos: z.number().int().positive(),
+  modelo: z.string(),
+});
+export type SesionDeVoz = z.infer<typeof sesionDeVoz>;
+
+export const motivoDeCierre = z.enum(['completada', 'abandonada', 'emergencia', 'error']);
+export type MotivoDeCierre = z.infer<typeof motivoDeCierre>;
+
+export const veredicto = z.object({
+  aprobada: z.boolean(),
+  segundosDeVoz: z.number(),
+  palabrasDistintas: z.number(),
+  turnosUsuario: z.number(),
+  minutosLiberados: z.number(),
+  motivo: z.string(),
+});
+export type Veredicto = z.infer<typeof veredicto>;
+
+export const turno = z.object({
+  autor: z.enum(['usuario', 'interlocutor']),
+  texto: z.string(),
+  orden: z.number(),
+});
+
+export const detalleDeSesion = z.object({
+  estado: z.string(),
+  aprobada: z.boolean().nullable(),
+  segundosDeVoz: z.number(),
+  turnos: z.array(turno),
+});
+export type DetalleDeSesion = z.infer<typeof detalleDeSesion>;
+
+/* An SDP body always opens with its version line. Anything else —
+   an HTML error page from a proxy, an empty body — is not an answer
+   the peer connection could apply, and it fails here with a name. */
+const respuestaSdp = z.string().trim().startsWith('v=');
+
+/* The JSON envelope an error comes in, when the server sent one. */
+const errorDelApi = z.object({
+  ok: z.literal(false).optional(),
+  error: z.object({ code: z.string().optional(), message: z.string().optional() }),
+});
+
+export function crearSesion(origen: OrigenDeSesion) {
+  return pedir({
+    ruta: RAIZ,
+    metodo: 'POST',
+    cuerpo: { origen },
+    esquema: sesionDeVoz,
+  });
+}
+
+/**
+ * Our offer for the provider's answer.
+ *
+ * The 401 handling mirrors `pedir`: renew once and repeat, then
+ * report. A session that aged out while the learner was tapping
+ * «Hablar» must not read as «no se pudo abrir la llamada».
+ */
+export async function intercambiarSdp(
+  sesionId: string,
+  ofertaSdp: string,
+  yaReintentado = false,
+): Promise<Resultado<string>> {
+  const ruta = `${RAIZ}/${sesionId}/llamada`;
+
+  const cabeceras: Record<string, string> = {
+    ...(await cabecerasConSesion()),
+    'Content-Type': 'application/sdp',
+    Accept: 'application/sdp',
+  };
+
+  const abortador = new AbortController();
+  const temporizador = setTimeout(() => abortador.abort(), limiteDe(ruta));
+
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${entorno.apiUrl}${ruta}`, {
+      method: 'POST',
+      headers: cabeceras,
+      body: ofertaSdp,
+      signal: abortador.signal,
+    });
+  } catch (error) {
+    const agotado = error instanceof Error && error.name === 'AbortError';
+    const detalle = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    return resultadoFallido(agotado ? 'tiempo_agotado' : 'sin_red', undefined, undefined, `${detalle} (${ruta})`);
+  } finally {
+    clearTimeout(temporizador);
+  }
+
+  let texto: string;
+  try {
+    texto = await respuesta.text();
+  } catch {
+    return resultadoFallido(respuesta.ok ? 'respuesta_invalida' : codigoPorEstado(respuesta.status));
+  }
+
+  if (!respuesta.ok) {
+    const codigo = codigoPorEstado(respuesta.status);
+
+    if (codigo === 'sin_sesion' && !yaReintentado && (await renovarSesion())) {
+      return intercambiarSdp(sesionId, ofertaSdp, true);
+    }
+
+    /* Errors do come as JSON, in the API's usual envelope — only the
+       happy path is SDP. `SESION_NO_ENCONTRADA` and
+       `LLAMADA_RECHAZADA` arrive here. */
+    const sobre = errorDelApi.safeParse(comoJson(texto));
+    return resultadoFallido(
+      codigo,
+      sobre.success ? sobre.data.error.message : undefined,
+      sobre.success ? sobre.data.error.code : undefined,
+    );
+  }
+
+  const sdp = respuestaSdp.safeParse(texto);
+  if (!sdp.success) return resultadoFallido('respuesta_invalida');
+
+  return { ok: true, datos: sdp.data };
+}
+
+export function cerrarSesion(
+  sesionId: string,
+  cierre: { motivo: MotivoDeCierre; segundosDeVozCliente: number },
+) {
+  return pedir({
+    ruta: `${RAIZ}/${sesionId}/cerrar`,
+    metodo: 'POST',
+    cuerpo: cierre,
+    esquema: veredicto,
+  });
+}
+
+export function verSesion(sesionId: string) {
+  return pedir({
+    ruta: `${RAIZ}/${sesionId}`,
+    esquema: detalleDeSesion,
+  });
+}
+
+/** Parsed JSON, or undefined for a body that is not JSON. */
+function comoJson(texto: string): unknown {
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return undefined;
+  }
+}

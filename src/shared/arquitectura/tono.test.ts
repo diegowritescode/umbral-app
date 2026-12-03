@@ -42,6 +42,9 @@ const VIGILADAS = [
   /* Written in «tú» from the first line, so it joins the watched set
      now rather than after somebody notices a «usted» in it. */
   'features/informe',
+  /* The voice call, same reason. */
+  'features/voz',
+  'app/voz.tsx',
 ];
 
 /* Forms that only exist in the formal register. `su` is absent on
