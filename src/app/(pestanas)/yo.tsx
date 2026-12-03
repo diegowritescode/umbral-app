@@ -13,7 +13,11 @@ import {
 import { EsqueletoPanel } from '@/shared/ui/Esqueleto';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useLogros, usePanel } from '@/features/panel/hooks/usePanel';
-import { avanceDeNivel, muestraRacha } from '@/features/panel/model/reglas';
+import {
+  avanceDeNivel,
+  misionesPendientes,
+  muestraRacha,
+} from '@/features/panel/model/reglas';
 
 /**
  * This learner, as a profile rather than a dashboard.
@@ -46,14 +50,16 @@ export default function RutaYo() {
   if (cargandoSesion) return null;
   if (!autenticado) return <Redirect href="/entrar" />;
 
-  /* The count below is `null` when its source has not answered, and
-     the row renders «—» for it.
+  /* Every count below is `null` when its source has not answered,
+     and the rows render «—» for it.
 
      This matters more than it looks. A row's value is there so a
-     learner knows whether the door is worth opening, and it degrades
-     to a confident zero: no achievements means «0 de 0». That is a
-     statement about the learner, and a request that failed is not
-     evidence for it. */
+     learner knows whether the door is worth opening, and each of
+     these degrades to a confident zero: no panel means «al día» on
+     the challenges, no achievements means «0 de 0». Both are
+     statements about the learner, and a request that failed is not
+     evidence for either. */
+  const misiones = panel ? misionesPendientes(panel) : null;
   const ganados = logros ? logros.filter((l) => l.achieved).length : null;
 
   return (
@@ -136,6 +142,22 @@ export default function RutaYo() {
               titulo="Mis materias"
               detalle="Cómo vas en cada una de las cinco"
               alTocar={() => router.push('/materias')}
+            />
+            <FilaEnlace
+              icono="rayo"
+              tono={misiones && misiones.length > 0 ? 'fallo' : 'neutro'}
+              titulo="Retos de hoy"
+              /* The count is this row's whole job. Before, the
+                 missions rendered in full here whether there were
+                 three or none. */
+              valor={
+                misiones === null
+                  ? '—'
+                  : misiones.length > 0
+                    ? `${misiones.length}`
+                    : 'al día'
+              }
+              alTocar={() => router.push('/retos')}
             />
             <FilaEnlace
               icono="medalla"

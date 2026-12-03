@@ -187,7 +187,12 @@ export default function RutaInicio() {
             left, not the full list. */}
         {retoPrincipal ? (
           <View className="gap-3">
-            <Texto estilo="rotulo">Reto de hoy</Texto>
+            <View className="flex-row items-baseline justify-between gap-3">
+              <Texto estilo="rotulo">Reto de hoy</Texto>
+              <Boton variante="plano" ancho={false} alTocar={() => router.push('/retos')}>
+                {misiones.length > 1 ? `Ver los ${misiones.length}` : 'Ver todos'}
+              </Boton>
+            </View>
             <Tarjeta className="gap-2">
               <View className="flex-row items-baseline justify-between gap-3">
                 <Texto

@@ -50,6 +50,7 @@ function leer(...partes: string[]): string {
 const INICIO = leer('app', '(pestanas)', 'inicio.tsx');
 const YO = leer('app', '(pestanas)', 'yo.tsx');
 const MATERIAS = leer('app', 'materias.tsx');
+const RETOS = leer('app', 'retos.tsx');
 const LOGROS = leer('app', 'logros.tsx');
 
 /** Source with comments stripped: the comments here name the numbers. */
@@ -138,7 +139,7 @@ describe('yo enlaza en vez de apilar', () => {
   it('enlaza a cada una de esas pantallas', () => {
     const c = codigo(YO);
 
-    for (const ruta of ['/materias', '/logros', '/informe']) {
+    for (const ruta of ['/materias', '/retos', '/logros', '/informe']) {
       expect(c.includes(ruta), `«Yo» ya no lleva a ${ruta}`).toBe(true);
     }
   });
@@ -188,6 +189,16 @@ describe('nada se borró al repartir', () => {
     expect(/filasDeArea/.test(c)).toBe(true);
     expect(/porcentaje=/.test(c)).toBe(true);
     expect(/DesgloseXp/.test(c), 'el desglose de XP se perdió al mover').toBe(true);
+  });
+
+  it('los retos están en /retos, y ahora todos', () => {
+    const c = codigo(RETOS);
+
+    expect(/misionesPendientes/.test(c)).toBe(true);
+    expect(
+      /\.slice\(0,\s*3\)/.test(c),
+      'la pantalla propia no debería recortar a tres: ese tope existía por falta de espacio',
+    ).toBe(false);
   });
 
   it('los logros están en /logros', () => {

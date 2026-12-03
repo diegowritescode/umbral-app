@@ -39,7 +39,10 @@ function codigo(fuente: string): string {
 
 describe('las pantallas nuevas distinguen vacío de fallo', () => {
   it('los estados vacíos esperan a tener datos, no solo a dejar de cargar', () => {
-    for (const [archivo, centinela] of [['materias.tsx', 'panel']] as const) {
+    for (const [archivo, centinela] of [
+      ['retos.tsx', 'panel'],
+      ['materias.tsx', 'panel'],
+    ] as const) {
       const c = codigo(leer('app', archivo));
 
       /* `!cargando &&` alone is the bug: `isLoading` is false after a
