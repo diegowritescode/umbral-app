@@ -56,11 +56,8 @@ const estadoTutoria = z.object({
 });
 
 const inventarioBanco = z.object({
-  porArea: z.array(
-    z.object({ area: z.string(), verificados: z.number(), paraExamenCompleto: z.number() }),
-  ),
+  porArea: z.array(z.object({ area: z.string(), verificados: z.number() })),
   total: z.number(),
-  simulacroMaximo: z.number(),
 });
 
 const panel = z.object({
