@@ -39,6 +39,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3",
     "vitest": "^5.1.1"
   },
@@ -49,7 +51,8 @@
     "web": "expo start --web --port 8083",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verificar:api": "node scripts/verificar-contra-produccion.mjs"
+    "verificar:api": "node scripts/verificar-contra-produccion.mjs",
+    "lint": "expo lint"
   },
   "private": true
 }
