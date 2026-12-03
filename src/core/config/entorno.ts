@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { resolverApiUrl } from './model/origen';
 
 /**
  * Where the app points, resolved once.
@@ -11,6 +12,11 @@ import Constants from 'expo-constants';
  * It fails loudly when missing. A build that silently points at
  * localhost ships to a phone and fails there, where nobody can see the
  * console.
+ *
+ * Which source wins is decided in `model/origen.ts`, where it can be
+ * tested: in a Metro bundle a `.env` on the Mac beats `app.json`, so
+ * the development client can talk to a backend on the same Wi-Fi; in
+ * a build `app.json` stays first.
  */
 
 function requerido(valor: string | undefined, nombre: string): string {
@@ -39,7 +45,13 @@ const perfil = extra.perfilDeBuild ?? process.env.EXPO_PUBLIC_PERFIL_BUILD ?? 'l
 
 export const entorno = {
   apiUrl: requerido(
-    extra.apiUrl ?? process.env.EXPO_PUBLIC_API_URL,
+    resolverApiUrl({
+      enDesarrollo: __DEV__,
+      deConfig: extra.apiUrl,
+      /* Spelled out in full: Expo inlines `EXPO_PUBLIC_*` only when
+         the variable is read as a static property of `process.env`. */
+      deEntorno: process.env.EXPO_PUBLIC_API_URL,
+    }),
     'apiUrl',
   ).replace(/\/+$/, ''),
   esProduccion: process.env.NODE_ENV === 'production',
