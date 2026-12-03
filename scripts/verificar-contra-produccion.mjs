@@ -6,66 +6,15 @@
  * getting it wrong is how `expiresIn: z.number()` nearly shipped
  * against a field that holds "7d".
  *
- * Runs the whole sitting: start, read, answer, flag, grade.
+ * Runs the panel and the bank inventory, and with
+ * VERIFICAR_ENTRENAMIENTO=1 the training path too.
  */
 import { z } from 'zod';
 
-const API = 'https://aicfes-backend.deviego.xyz';
+const API = 'https://languagelock-backend.deviego.xyz';
 
 const area = z.enum(['MAT', 'LC', 'CN', 'SOC', 'ING']);
 const letra = z.enum(['A', 'B', 'C', 'D']);
-const estadoSimulacro = z.enum(['en_curso', 'terminado', 'abandonado']);
-
-const preguntaSimulacro = z.object({
-  orden: z.number().int().min(0),
-  area,
-  itemId: z.string(),
-  contexto: z.string(),
-  pregunta: z.string(),
-  opciones: z.record(z.string(), z.string()),
-  tieneFigura: z.boolean(),
-  respuesta: letra.nullable(),
-  marcada: z.boolean(),
-});
-
-const resultadosSimulacro = z.object({
-  correctas: z.number(),
-  total: z.number(),
-  porcentaje: z.number(),
-  areas: z.array(
-    z.object({
-      area: z.string(),
-      correctas: z.number(),
-      total: z.number(),
-      porcentaje: z.number(),
-    }),
-  ),
-  recomendacion: z.array(z.string()),
-});
-
-const simulacroEnCurso = z.object({
-  id: z.string(),
-  status: estadoSimulacro,
-  totalPreguntas: z.number(),
-  minutos: z.number(),
-  startedAt: z.string(),
-  segundosRestantes: z.number(),
-  resultados: resultadosSimulacro.nullable(),
-  preguntas: z.array(preguntaSimulacro),
-  expirado: z.boolean(),
-});
-
-const simulacroIniciado = z.object({
-  id: z.string(),
-  totalPreguntas: z.number(),
-  minutos: z.number(),
-  startedAt: z.string(),
-  status: estadoSimulacro,
-});
-
-const respuestaRegistrada = z.object({ orden: z.number(), registrada: z.boolean() });
-const marcaRegistrada = z.object({ orden: z.number(), marcada: z.boolean() });
-
 const itemGenerado = z.object({
   id: z.string(),
   area,
@@ -107,11 +56,8 @@ const estadoTutoria = z.object({
 });
 
 const inventarioBanco = z.object({
-  porArea: z.array(
-    z.object({ area: z.string(), verificados: z.number(), paraExamenCompleto: z.number() }),
-  ),
+  porArea: z.array(z.object({ area: z.string(), verificados: z.number() })),
   total: z.number(),
-  simulacroMaximo: z.number(),
 });
 
 const panel = z.object({
@@ -147,19 +93,6 @@ const panel = z.object({
     .object({ title: z.string(), description: z.string(), xpReward: z.number() })
     .nullable()
     .optional(),
-});
-
-const modoContrarreloj = z.object({
-  id: z.string(),
-  title: z.string(),
-  description: z.string(),
-  timeLimitSeconds: z.number(),
-  questions: z.number(),
-  area: area.nullable(),
-  dificultad: z.enum(['facil', 'media', 'alta']).nullable().optional(),
-  nivel: z.number(),
-  segundosPorPregunta: z.number(),
-  enabled: z.boolean(),
 });
 
 const errorDelDia = z
@@ -208,7 +141,7 @@ async function llamar(ruta, token, opciones = {}) {
   return cuerpo;
 }
 
-const email = `verif-fase1-${Date.now()}@aicfes.dev`;
+const email = `verif-fase1-${Date.now()}@languagelock.dev`;
 const password = `Verif${Math.random().toString(36).slice(2, 10)}Aa1!`;
 
 console.log('\n— sesión —');
@@ -225,60 +158,6 @@ comprobar('inventarioBanco', inventarioBanco, await llamar('/api/items/bank/stat
 console.log('\n— panel —');
 comprobar('panel', panel, await llamar('/api/dashboard', token));
 comprobar('errorDelDia', errorDelDia, await llamar('/api/error-del-dia', token));
-comprobar('modoContrarreloj', z.array(modoContrarreloj), await llamar('/api/time-trial/modes', token));
-
-console.log('\n— simulacro —');
-const iniciado = comprobar(
-  'simulacroIniciado',
-  simulacroIniciado,
-  await llamar('/api/simulacro/start', token, {
-    metodo: 'POST',
-    cuerpo: { totalPreguntas: 5 },
-  }),
-);
-
-if (iniciado) {
-  const id = iniciado.id;
-  const estado = comprobar('simulacroEnCurso', simulacroEnCurso, await llamar(`/api/simulacro/${id}`, token));
-
-  if (estado) {
-    const texto = JSON.stringify(estado);
-    const filtra =
-      !/respuesta_correcta/.test(texto) &&
-      !/justificacion/.test(texto) &&
-      !/explicaciones/.test(texto);
-    console.log(
-      filtra
-        ? '  ✓ la respuesta correcta no viaja al dispositivo'
-        : '  ✗ FUGA: el payload lleva la respuesta correcta',
-    );
-    if (!filtra) fallos += 1;
-  }
-
-  comprobar(
-    'respuestaRegistrada',
-    respuestaRegistrada,
-    await llamar(`/api/simulacro/${id}/answer`, token, {
-      metodo: 'POST',
-      cuerpo: { orden: 0, respuesta: 'A' },
-    }),
-  );
-
-  comprobar(
-    'marcaRegistrada',
-    marcaRegistrada,
-    await llamar(`/api/simulacro/${id}/marcar`, token, {
-      metodo: 'POST',
-      cuerpo: { orden: 1, marcada: true },
-    }),
-  );
-
-  const calificado = await llamar(`/api/simulacro/${id}/finish`, token, {
-    metodo: 'POST',
-    cuerpo: {},
-  });
-  comprobar('resultadosSimulacro', resultadosSimulacro, calificado?.resultados);
-}
 
 /* The training path: generating an item, recording a session, saving
    answers, and opening a tutoring thread. Costs a generation, so it

@@ -39,10 +39,6 @@ const PROHIBIDAS: readonly string[] = [
      AsyncStorage and readable by anything with filesystem access on a
      rooted device. */
   'sesion',
-  /* An in-progress sitting is authoritative on the server, including
-     its clock. A persisted copy would let a learner resume a sitting
-     whose time ran out, or answer from a stale question list. */
-  'simulacro',
   /* A tutoring thread is a conversation. Resuming a stale one would
      have the tutor reply to something the learner no longer said. */
   'tutoria',

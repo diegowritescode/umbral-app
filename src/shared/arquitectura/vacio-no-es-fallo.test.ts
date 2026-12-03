@@ -38,22 +38,6 @@ function codigo(fuente: string): string {
 }
 
 describe('las pantallas nuevas distinguen vacío de fallo', () => {
-  it('privacidad no afirma nada sin el perfil', () => {
-    const c = codigo(leer('app', 'privacidad.tsx'));
-
-    /* The strongest case. Every sentence on that screen is false by
-       default, so it refuses to render any of them without the
-       profile rather than guarding them one by one. */
-    expect(
-      /if \(!perfil\)/.test(c),
-      'privacidad volvió a renderizar su contenido con el perfil ausente',
-    ).toBe(true);
-    expect(
-      /tutorAutorizoEn/.test(c) && /const autorizado = Boolean\(perfil\.tutorAutorizoEn\)/.test(c),
-      'la autorización se está leyendo con `?.`, que la da por ausente si falla la carga',
-    ).toBe(true);
-  });
-
   it('los estados vacíos esperan a tener datos, no solo a dejar de cargar', () => {
     for (const [archivo, centinela] of [
       ['retos.tsx', 'panel'],
@@ -74,8 +58,8 @@ describe('las pantallas nuevas distinguen vacío de fallo', () => {
     }
   });
 
-  it('bloqueados y logros muestran el fallo antes que el vacío', () => {
-    for (const archivo of ['bloqueados.tsx', 'logros.tsx']) {
+  it('logros muestra el fallo antes que el vacío', () => {
+    for (const archivo of ['logros.tsx']) {
       const c = codigo(leer('app', archivo));
 
       expect(
@@ -88,14 +72,10 @@ describe('las pantallas nuevas distinguen vacío de fallo', () => {
   it('«Yo» pone — en vez de cero cuando no sabe', () => {
     const c = codigo(leer('app', '(pestanas)', 'yo.tsx'));
 
-    /* Three counts, three sources that each default to empty. A row
-       that says «0 de 0» or «al día» over a failed request is a
-       statement about the learner that nothing supports. */
+    /* A count whose source defaults to empty. A row that says «0 de
+       0» over a failed request is a statement about the learner that
+       nothing supports. */
     expect(/'—'/.test(c), 'se perdió el marcador de «no sé» en las filas').toBe(true);
-    expect(
-      /amigos\.fallo/.test(c),
-      '«Yo» cuenta amigos sin mirar si la consulta falló: isLoading es false tras un error',
-    ).toBe(true);
   });
 });
 

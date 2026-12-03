@@ -39,39 +39,11 @@ export const ENTRADAS: readonly EntradaDeMenu[] = [
     descripcion: 'Lo que fallaste y sigue sin salirte.',
   },
   {
-    ruta: '/jugar',
-    titulo: 'Jugar',
-    descripcion: 'Contra alguien o contra el reloj.',
-  },
-  {
-    ruta: '/simulacro',
-    titulo: 'Simulacro',
-    descripcion: 'El examen completo, con su nota al final.',
-  },
-  {
     ruta: '/bloqueo',
     titulo: 'Bloquear apps',
     descripcion: 'Cinco preguntas antes de abrir Instagram.',
   },
 ];
-
-/**
- * The moderation queue.
- *
- * Shown only when this device holds a moderation token, which a
- * learner never has. Not gated on the build profile: the person who
- * moderates uses the same app as everyone else, so it has to work in
- * the store build.
- */
-const MODERACION: EntradaDeMenu = {
-  ruta: '/moderacion',
-  titulo: 'Denuncias',
-  descripcion: 'Leer y atender lo que los estudiantes reportan.',
-};
-
-export function entradasDeModeracion(tieneToken: boolean): readonly EntradaDeMenu[] {
-  return tieneToken ? [MODERACION] : [];
-}
 
 export function esDelMenu(ruta: string): boolean {
   return ENTRADAS.some((e) => ruta.startsWith(e.ruta));
@@ -79,8 +51,8 @@ export function esDelMenu(ruta: string): boolean {
 
 /** The entry matching a path, so the drawer can mark where you are. */
 export function entradaActiva(ruta: string): EntradaDeMenu | null {
-  /* Longest match first: `/simulacro/abc` must match `/simulacro` and
-     not something shorter that happens to be a prefix. */
+  /* Longest match first: `/repaso/abc` must match `/repaso` and not
+     something shorter that happens to be a prefix. */
   return (
     [...ENTRADAS]
       .sort((a, b) => b.ruta.length - a.ruta.length)

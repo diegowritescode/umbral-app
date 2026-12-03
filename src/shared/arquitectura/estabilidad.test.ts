@@ -16,24 +16,18 @@ import { describe, expect, it } from 'vitest';
  * The rule: a screen that shows a question holds it in its own state
  * for as long as the learner is answering it. The list behind may
  * change; what is on screen may not.
- *
- * The simulacro is the named exception, and it is checked below
- * rather than ignored.
  */
 
 function leer(ruta: string): string {
   return readFileSync(new URL(`../../${ruta}`, import.meta.url), 'utf8');
 }
 
-/* Screens that show options and must hold them. The simulacro is
-   absent on purpose; see its own test. */
+/* Screens that show options and must hold them. */
 const PANTALLAS = [
   'features/repaso/components/PantallaRepaso.tsx',
   'features/panel/components/TarjetaErrorDelDia.tsx',
   'features/offline/components/PantallaPeaje.tsx',
   'features/examen/components/PantallaExamen.tsx',
-  'app/contrarreloj.tsx',
-  'features/duelos/components/PantallaRondaDeDuelo.tsx',
 ];
 
 describe('una pregunta en pantalla no se recarga sola', () => {
@@ -51,32 +45,6 @@ describe('una pregunta en pantalla no se recarga sola', () => {
        anyway. */
     const fuente = leer('features/repaso/components/PantallaRepaso.tsx');
     expect(fuente).toMatch(/useState<readonly ErrorPendiente\[\]>\(\(\) => errores\)/);
-  });
-
-  it('la ronda de duelo congela sus preguntas y no las vuelve a pedir', () => {
-    /* A duel is the worst place for this defect: both players are
-       scored on the same five questions, so a question that changes
-       mid-round costs the duel for a reason the learner cannot see.
-
-       The screen gets its questions from a hook, so the freeze has to
-       be asserted there — the screen passing the `useQuery` check is
-       not enough on its own. */
-    const fuente = leer('features/duelos/hooks/useRondaDeDuelo.ts');
-    /* `llegaron.preguntas` and not `llegaron`: the round's response
-       grew from a bare array into an object carrying the rival's mark
-       alongside the questions. The freeze is the same, the expression
-       it freezes is one field deeper. */
-    expect(fuente).toMatch(/setCongeladas\(llegaron\.preguntas\)/);
-    /* The mark is frozen with them. It cannot change mid-round — the
-       rival either played before this opened or they did not — and
-       reading it live would make the line above the question flicker. */
-    expect(fuente).toMatch(/setMarca\(llegaron\.marcaDelRival\)/);
-    /* And the query itself must not refetch underneath the freeze: a
-       refetch that lands between mount and freeze would seed the
-       round from a different list. */
-    expect(fuente).toMatch(/staleTime:\s*Infinity/);
-    expect(fuente).toMatch(/refetchOnMount:\s*false/);
-    expect(fuente).toMatch(/refetchOnWindowFocus:\s*false/);
   });
 
   it('el peaje guarda cada respuesta, no solo al final', () => {
@@ -335,80 +303,6 @@ describe('una pregunta en pantalla no se recarga sola', () => {
     expect(selector).toMatch(/style=\{\{ flex: 1 \}\}/);
   });
 
-  it('hay una forma de llegar a moderación la primera vez', () => {
-    /* The drawer entry for Denuncias appears once the device holds a
-       token, and the screen that takes the token was behind that
-       entry: a door whose key is inside the room. Whoever moderates
-       could never get in.
-
-       The way in is a line in the duel settings screen. Pinned here
-       because the gating above is the kind of rule that gets
-       tightened without noticing it closed the last door. */
-    const ajustes = leer('features/duelos/components/PantallaAjustesDeDuelos.tsx');
-    expect(ajustes).toMatch(/router\.push\('\/moderacion'\)/);
-
-    /* And the second way in, which arrived when settings became a
-       screen of their own: there it is gated on `esModerador`, so
-       whoever already holds the role reaches the queue without
-       going through the duels tab. Both doors are asserted because
-       the first one is the only one that works before the role is
-       granted. */
-    const pantalla = leer('app/ajustes.tsx');
-    expect(pantalla).toMatch(/router\.push\('\/moderacion'\)/);
-  });
-
-  it('la moderación no se asoma a un estudiante cualquiera', () => {
-    /* Three places could tell a learner that a report queue exists:
-       the home notice, the drawer entry and the screen itself. Each
-       is gated on holding the role or a token, and each gate is
-       asserted here because the failure is invisible in testing —
-       whoever develops this has one, so they would never see the
-       leaked version.
-
-       Updated when the role landed (ADR 34): the condition widened
-       from "has a token" to "moderates, or has a token", and the
-       property did not change. */
-    const aviso = leer('features/moderacion/components/AvisoDeDenuncias.tsx');
-    expect(aviso).toMatch(/if \(!token\.tiene \|\| !pendientes\.mensaje\) return null;/);
-
-    const menu = leer('shared/navegacion/model/menu.ts');
-    expect(menu).toMatch(/tieneToken \? \[MODERACION\] : \[\]/);
-
-    const nav = leer('shared/navegacion/useHayTokenDeModeracion.ts');
-    expect(nav).toMatch(/return esModerador \|\| hayToken;/);
-
-    /* And the screen shows the paste box rather than the queue when
-       neither applies. */
-    const pantalla = leer('features/moderacion/components/PantallaModeracion.tsx');
-    expect(pantalla).toMatch(/if \(!puede\) \{/);
-  });
-
-  it('el menú lee el token desde core, no desde features', () => {
-    /* `shared` importing from `features` is a layer violation that
-       `capas.test.ts` catches, and the first version of this did it.
-       Pinned separately because the fix is easy to undo. */
-    const hook = leer('shared/navegacion/useHayTokenDeModeracion.ts');
-    expect(hook).toMatch(/from '@\/core\/almacenamiento\/moderacion'/);
-    /* Only a boolean leaves it: the drawer has no business holding the
-       secret. */
-    expect(hook).toMatch(/: boolean/);
-  });
-
-  it('el duelo no recibe la respuesta correcta', () => {
-    /* Not a stability property but the same kind of defect: something
-       on screen that must not be there. Both players are scored on
-       these questions, so a client that knows the answer decides the
-       duel by reading a response body. The server omits it; this
-       asserts the client never learned to expect it. */
-    const esquemas = leer('features/duelos/api/esquemas.ts');
-    const preguntaDeDuelo = esquemas.slice(
-      esquemas.indexOf('export const preguntaDeDuelo'),
-      esquemas.indexOf('export const preguntasDeDuelo'),
-    );
-    expect(preguntaDeDuelo).not.toMatch(/respuesta_correcta/);
-    expect(preguntaDeDuelo).not.toMatch(/explicaciones/);
-  });
-
   it('la pregunta del día se congela al montar', () => {
     /* Worse consequences than the review: answering makes the server
        return null for the day, so a live read empties the card while
@@ -418,24 +312,7 @@ describe('una pregunta en pantalla no se recarga sola', () => {
   });
 });
 
-describe('el simulacro es la excepción, y está justificada', () => {
-  it('sí lee de una consulta, porque el reloj es del servidor', () => {
-    /* A sitting's remaining time is authoritative on the server and
-       the phone spends most of a sitting in a pocket. Refetching is
-       how someone who was away gets the real time left.
-       
-       Safe because the order is fixed server-side —
-       `unique(simulacroId, orden)` — so a reload returns the same
-       questions in the same places. Verified against production. */
-    const fuente = leer('features/simulacro/hooks/useSimulacro.ts');
-    expect(fuente).toMatch(/\buseQuery\s*\(/);
-    expect(fuente).toMatch(/staleTime: 0/);
-  });
-
-  it('y no baraja opciones, que es lo que haría inestable el refetch', () => {
-    const pantalla = leer('features/simulacro/components/PantallaSimulacro.tsx');
-    expect(pantalla).not.toMatch(/rotarOpciones/);
-  });
+describe('ningún Modal se monta ya abierto', () => {
   /**
    * A `<Modal>` is never mounted already open.
    *
@@ -459,8 +336,6 @@ describe('el simulacro es la excepción, y está justificada', () => {
     const rutas = [
       'app/(pestanas)/repaso.tsx',
       'features/examen/components/PantallaExamen.tsx',
-      'features/duelos/components/PantallaDuelos.tsx',
-      'features/simulacro/components/PantallaSimulacro.tsx',
     ];
 
     const culpables: string[] = [];

@@ -9,7 +9,6 @@
 export { Boton } from './atomos/Boton';
 export { Texto } from './atomos/Texto';
 export { Chip } from './atomos/Chip';
-export { Avatar } from './atomos/Avatar';
 export { Insignia, type EstadoInsignia } from './atomos/Insignia';
 export { Opcion, type EstadoOpcion } from './moleculas/Opcion';
 export { Explicacion } from './moleculas/Explicacion';
@@ -17,7 +16,7 @@ export { Progreso } from './moleculas/Progreso';
 export { Tarjeta } from './moleculas/Tarjeta';
 export { FilaEnlace, GrupoDeFilas, type IconoDeFila, type TonoDeFila } from './moleculas/FilaEnlace';
 export { Atajo, type IconoDeAtajo, type TonoDeAtajo } from './moleculas/Atajo';
-export { CabeceraDePerfil, TiraDeCifras } from './moleculas/CabeceraDePerfil';
+export { TiraDeCifras } from './moleculas/TiraDeCifras';
 export { Cifra } from './moleculas/Cifra';
 export { Contexto } from './moleculas/Contexto';
 export { Encabezado } from './moleculas/Encabezado';

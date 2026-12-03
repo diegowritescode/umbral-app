@@ -37,12 +37,8 @@ const VIGILADAS = [
   'app/(pestanas)/inicio.tsx',
   'app/(pestanas)/yo.tsx',
   'app/(pestanas)/repaso.tsx',
-  'app/duelos.tsx',
-  'app/(pestanas)/jugar.tsx',
   'app/(pestanas)/entrenar.tsx',
-  'app/simulacro',
   'features/repaso',
-  'features/duelos',
   /* Written in «tú» from the first line, so it joins the watched set
      now rather than after somebody notices a «usted» in it. */
   'features/informe',
