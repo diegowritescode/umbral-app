@@ -142,9 +142,14 @@ describe('una pregunta en pantalla no se recarga sola', () => {
        moment before. The cleanup is now conditional. */
     const ruta = leer('app/peaje.tsx');
     expect(ruta).toMatch(/if \(!concedido\.current\) void nativo\.terminarRespiro\(\)/);
-    /* And both paths that grant minutes have to set the flag, or the
-       cleanup takes them back. */
-    expect((ruta.match(/concedido\.current = true/g) ?? []).length).toBe(2);
+    /* Every path that grants minutes — paying with voice, paying with
+       questions, spending an emergency — goes through one `conceder`
+       that sets the flag before calling the native layer. A second
+       call site would be a path that can forget. */
+    expect((ruta.match(/nativo\.conceder\(/g) ?? []).length).toBe(1);
+    const conceder = ruta.slice(ruta.indexOf('const conceder'), ruta.indexOf('const abrirLaAppYSalir'));
+    expect(conceder.indexOf('concedido.current = true')).toBeGreaterThan(-1);
+    expect(conceder.indexOf('concedido.current = true')).toBeLessThan(conceder.indexOf('nativo.conceder('));
   });
 
   it('el peaje cobra por fallar, no solo por tocar', () => {
@@ -187,7 +192,7 @@ describe('una pregunta en pantalla no se recarga sola', () => {
        The other order takes the time away over a bookkeeping error —
        which, from the learner's side, is the app cheating. */
     const ruta = leer('app/peaje.tsx');
-    const pagar = ruta.slice(ruta.indexOf('const pagar'), ruta.indexOf('const usarEmergencia'));
+    const pagar = ruta.slice(ruta.indexOf('const pagar'), ruta.indexOf('const cobrarYAbrir'));
     expect(pagar).toMatch(/conceder\(MINUTOS_DESBLOQUEO\)/);
     expect(pagar.indexOf('cola.añadir')).toBeLessThan(pagar.indexOf('conceder('));
   });

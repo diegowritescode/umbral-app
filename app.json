@@ -42,6 +42,10 @@
         "android.permission.MODIFY_AUDIO_SETTINGS",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ],
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.BLUETOOTH"
       ]
     },
     "web": {
@@ -73,7 +77,13 @@
         }
       ],
       "expo-font",
-      "expo-audio"
+      "expo-audio",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "microphonePermission": "LanguageLock necesita el micrófono para la conversación en inglés."
+        }
+      ]
     ],
     "scheme": "languagelock",
     "extra": {

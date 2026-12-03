@@ -94,11 +94,47 @@ function fallo(
   };
 }
 
-function codigoPorEstado(estado: number): CodigoFallo {
+/**
+ * The same failure, for the one caller that cannot use `pedir`.
+ *
+ * The voice call's SDP exchange sends and receives plain text, so it
+ * fetches on its own — but it must fail in the same shape as every
+ * other request, or the screen would need a second vocabulary of
+ * errors for one route. Exported under a name that will not shadow a
+ * local `fallo` at the call site.
+ */
+export const resultadoFallido = fallo;
+
+export function codigoPorEstado(estado: number): CodigoFallo {
   if (estado === 401 || estado === 403) return 'sin_sesion';
   if (estado === 429) return 'sin_cuota';
   if (estado >= 500) return 'servidor';
   return 'desconocido';
+}
+
+/**
+ * The headers a request carries on the learner's behalf: the client
+ * declaration and, when there is a session, its token.
+ *
+ * Pulled out of `pedir` for the SDP exchange of the voice call, whose
+ * body and answer are `application/sdp` rather than JSON and so cannot
+ * go through `pedir`. It shares the token logic by calling this rather
+ * than by copying it: how a session travels is decided once.
+ */
+export async function cabecerasConSesion(conSesion = true): Promise<Record<string, string>> {
+  const cabeceras: Record<string, string> = {
+    /* Declares that this client has no cookie jar, so the server sends
+       the refresh token in the body instead of in a Set-Cookie a
+       native app would never keep. */
+    ...cabecerasDeCliente(),
+  };
+
+  if (conSesion) {
+    const sesion = await almacenSesion.leer();
+    if (sesion?.token) cabeceras.Authorization = `Bearer ${sesion.token}`;
+  }
+
+  return cabeceras;
 }
 
 export interface OpcionesPeticion<T> {
@@ -132,16 +168,8 @@ export async function pedir<T>({
 }: OpcionesPeticion<T>): Promise<Resultado<T>> {
   const cabeceras: Record<string, string> = {
     'Content-Type': 'application/json',
-    /* Declares that this client has no cookie jar, so the server sends
-       the refresh token in the body instead of in a Set-Cookie a
-       native app would never keep. */
-    ...cabecerasDeCliente(),
+    ...(await cabecerasConSesion(conSesion)),
   };
-
-  if (conSesion) {
-    const sesion = await almacenSesion.leer();
-    if (sesion?.token) cabeceras.Authorization = `Bearer ${sesion.token}`;
-  }
 
   if (cabecerasExtra) {
     for (const [nombre, valor] of Object.entries(cabecerasExtra)) {

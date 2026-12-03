@@ -10,12 +10,6 @@ import {
   sesionUtilizable,
   type SesionGuardada,
 } from '../model/sesionDelPeaje';
-import {
-  puedeUsarEmergencia,
-  quedanHoy,
-  usarEmergencia,
-  type UsoDeEmergencia,
-} from '../model/emergencia';
 
 /**
  * A block that survives leaving the screen.
@@ -30,7 +24,6 @@ import {
  */
 export function useBloqueoPersistido(nuevasPreguntas: () => readonly PreguntaDelLote[]) {
   const [sesion, setSesion] = useState<SesionGuardada | null>(null);
-  const [emergencias, setEmergencias] = useState<UsoDeEmergencia | null>(null);
   const [cargando, setCargando] = useState(true);
   const [retomada, setRetomada] = useState(false);
 
@@ -38,13 +31,8 @@ export function useBloqueoPersistido(nuevasPreguntas: () => readonly PreguntaDel
     let vivo = true;
 
     void (async () => {
-      const [guardada, uso] = await Promise.all([
-        almacenPeaje.leerSesion<SesionGuardada>(),
-        almacenPeaje.leerEmergencias<UsoDeEmergencia>(),
-      ]);
+      const guardada = await almacenPeaje.leerSesion<SesionGuardada>();
       if (!vivo) return;
-
-      setEmergencias(uso);
 
       if (sesionUtilizable(guardada)) {
         setSesion(guardada);
@@ -93,22 +81,6 @@ export function useBloqueoPersistido(nuevasPreguntas: () => readonly PreguntaDel
     void almacenPeaje.borrarSesion();
   }, []);
 
-  /**
-   * Spends one of today's ways out.
-   *
-   * The saved block is kept, not cleared: an emergency buys five
-   * minutes, and when they run out the same half-finished block is
-   * still waiting. Clearing it would make the emergency a free reset
-   * of the work already done.
-   */
-  const gastarEmergencia = useCallback((): boolean => {
-    if (!puedeUsarEmergencia(emergencias)) return false;
-    const siguiente = usarEmergencia(emergencias);
-    setEmergencias(siguiente);
-    void almacenPeaje.guardarEmergencias(siguiente);
-    return true;
-  }, [emergencias]);
-
   return {
     sesion,
     cargando,
@@ -119,8 +91,5 @@ export function useBloqueoPersistido(nuevasPreguntas: () => readonly PreguntaDel
     responder,
     avanzar,
     terminar,
-    emergenciasRestantes: quedanHoy(emergencias),
-    puedeUsarEmergencia: puedeUsarEmergencia(emergencias),
-    gastarEmergencia,
   };
 }
