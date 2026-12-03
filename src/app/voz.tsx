@@ -1,14 +1,17 @@
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
+import { Boton, Encabezado, Texto } from '@/shared/ui';
+import { MODELOS, VOCES, type Ajustes, type Modelo, type Voz } from '@/features/voz/api/voz';
 import { PantallaVoz } from '@/features/voz/components/PantallaVoz';
 import { useSesionDeVoz } from '@/features/voz/hooks/useSesionDeVoz';
 
 /**
- * The voice call, as a route.
- *
- * Reached from «Yo» in a development bundle while the toll is being
- * built. Needs a session like every other screen: the backend opens
- * the call against the learner's quota.
+ * The voice lab: a practice call with the voice and the model chosen
+ * by hand, to compare them by ear. Dev builds only, behind Yo →
+ * Pruebas. The toll never offers these knobs (ADR 0046).
  */
 export default function RutaVoz() {
   const { cargando, autenticado } = useSesion();
@@ -19,12 +22,89 @@ export default function RutaVoz() {
   if (cargando) return null;
   if (!autenticado) return <Redirect href="/entrar" />;
 
-  return <Llamada />;
+  return <Laboratorio />;
 }
 
-function Llamada() {
+function Laboratorio() {
   const router = useRouter();
-  const voz = useSesionDeVoz();
+  const [voz, setVoz] = useState<Voz>('marin');
+  const [modelo, setModelo] = useState<Modelo>('gpt-realtime-2.1-mini');
+  /* Each call is a mount; coming back to the picker unmounts it and
+     closes whatever was open. */
+  const [enLlamada, setEnLlamada] = useState(0);
+
+  if (enLlamada > 0) {
+    return (
+      <Llamada
+        key={enLlamada}
+        ajustes={{ voz, modelo }}
+        alVolver={() => setEnLlamada(0)}
+      />
+    );
+  }
+
+  return (
+    <SafeAreaView className="flex-1 bg-fondo" edges={['top', 'bottom']}>
+      <ScrollView contentContainerClassName="gap-6 px-5 py-5">
+        <Encabezado rotulo="Laboratorio de voz" />
+
+        <View className="gap-3">
+          <Texto estilo="rotulo">Voz</Texto>
+          <View className="flex-row flex-wrap gap-2">
+            {VOCES.map((v) => (
+              <Opcion key={v} texto={v} elegida={v === voz} alTocar={() => setVoz(v)} />
+            ))}
+          </View>
+          <Texto estilo="apoyo">El proveedor recomienda marin o cedar.</Texto>
+        </View>
+
+        <View className="gap-3">
+          <Texto estilo="rotulo">Modelo</Texto>
+          <View className="flex-row flex-wrap gap-2">
+            {MODELOS.map((m) => (
+              <Opcion
+                key={m}
+                texto={m === 'gpt-realtime-2.1' ? '2.1 completo' : '2.1 mini'}
+                elegida={m === modelo}
+                alTocar={() => setModelo(m)}
+              />
+            ))}
+          </View>
+          <Texto estilo="apoyo">El completo cuesta unas tres veces más por sesión.</Texto>
+        </View>
+
+        <View className="gap-3 pt-2">
+          <Boton alTocar={() => setEnLlamada((n) => n + 1)}>Empezar la llamada</Boton>
+          <Boton variante="plano" alTocar={() => router.back()}>
+            Volver
+          </Boton>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+/* A chip that can be chosen. Selection by weight and a border, not by
+   a fill: the accent is kept for the one button that starts the call. */
+function Opcion({ texto, elegida, alTocar }: { texto: string; elegida: boolean; alTocar: () => void }) {
+  return (
+    <Pressable
+      onPress={alTocar}
+      accessibilityRole="button"
+      accessibilityState={{ selected: elegida }}
+      className={`min-h-toque justify-center rounded-pildora border px-4 ${
+        elegida ? 'border-texto bg-capa' : 'border-linea bg-capa-alta'
+      }`}
+    >
+      <Texto estilo={elegida ? 'opcion' : 'cuerpo'} className={elegida ? '' : 'text-texto-apagado'}>
+        {texto}
+      </Texto>
+    </Pressable>
+  );
+}
+
+function Llamada({ ajustes, alVolver }: { ajustes: Ajustes; alVolver: () => void }) {
+  const voz = useSesionDeVoz({ origen: 'libre', ajustes });
 
   return (
     <PantallaVoz
@@ -34,11 +114,12 @@ function Llamada() {
       segundos={voz.segundos}
       objetivo={voz.sesion?.segundosObjetivo ?? null}
       hablando={voz.hablando}
+      turnos={voz.turnos}
       veredicto={voz.veredicto}
       fallo={voz.fallo}
-      ultimaDelUsuario={voz.ultimaDelUsuario}
+      detalle={voz.sesion ? `${voz.sesion.voz ?? ajustes.voz} · ${voz.sesion.modelo}` : null}
       alColgar={() => void voz.colgar()}
-      alSalir={{ texto: 'Volver', alTocar: () => router.back() }}
+      alSalir={{ texto: 'Volver al laboratorio', alTocar: alVolver }}
       alReintentar={null}
     />
   );

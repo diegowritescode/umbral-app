@@ -62,6 +62,10 @@ export class MotorWebRtc implements MotorDeVoz {
   private desfaseMs: number | null = null;
   private tic: ReturnType<typeof setInterval> | null = null;
   private estado: EstadoDelMotor = 'inactivo';
+  /* The sentence each side is in the middle of, built from deltas.
+     Reset when its final event arrives. */
+  private fraseDelInterlocutor = '';
+  private fraseDelUsuario = '';
 
   escuchar<K extends keyof EventosDelMotor>(
     evento: K,
@@ -191,18 +195,44 @@ export class MotorWebRtc implements MotorDeVoz {
         this.emitirVoz(false);
         break;
 
+      case 'conversation.item.input_audio_transcription.delta':
+        if (!evento.delta) break;
+        this.fraseDelUsuario += evento.delta;
+        this.emisor.emitir('transcripcion', {
+          autor: 'usuario',
+          texto: this.fraseDelUsuario,
+          parcial: true,
+        });
+        break;
+
       case 'conversation.item.input_audio_transcription.completed':
-        this.emisor.emitir('transcripcion', { autor: 'usuario', texto: evento.transcript });
+        this.fraseDelUsuario = '';
+        this.emisor.emitir('transcripcion', {
+          autor: 'usuario',
+          texto: evento.transcript,
+          parcial: false,
+        });
         break;
 
       case 'response.output_audio_transcript.delta':
         /* The first fragment of a reply is the moment the interlocutor
            starts talking. Not every delta — only the change. */
         if (this.estado === 'escuchando') this.cambiarEstado('hablando');
+        this.fraseDelInterlocutor += evento.delta;
+        this.emisor.emitir('transcripcion', {
+          autor: 'interlocutor',
+          texto: this.fraseDelInterlocutor,
+          parcial: true,
+        });
         break;
 
       case 'response.output_audio_transcript.done':
-        this.emisor.emitir('transcripcion', { autor: 'interlocutor', texto: evento.transcript });
+        this.fraseDelInterlocutor = '';
+        this.emisor.emitir('transcripcion', {
+          autor: 'interlocutor',
+          texto: evento.transcript,
+          parcial: false,
+        });
         break;
 
       case 'response.done':

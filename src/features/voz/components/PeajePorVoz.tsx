@@ -116,9 +116,9 @@ function Llamada({
       segundos={voz.segundos}
       objetivo={voz.sesion?.segundosObjetivo ?? null}
       hablando={voz.hablando}
+      turnos={voz.turnos}
       veredicto={voz.veredicto}
       fallo={voz.fallo}
-      ultimaDelUsuario={voz.ultimaDelUsuario}
       alColgar={() => void voz.colgar()}
       alSalir={aprobada ? { texto: 'Abrir la app', alTocar: alAbrirLaApp } : null}
       alReintentar={{ texto: 'Intentar de nuevo', alTocar: alReintentar }}

@@ -3,12 +3,14 @@ import {
   cerrarSesion,
   crearSesion,
   intercambiarSdp,
+  type Ajustes,
   type MotivoDeCierre,
   type OrigenDeSesion,
   type SesionDeVoz,
   type Veredicto,
 } from '../api/voz';
 import type { EstadoDelMotor, MotorDeVoz } from '../model/MotorDeVoz';
+import { aplicarTranscripcion, type Turno } from '../model/transcripcion';
 import { MotorWebRtc } from '../motores/webrtc';
 
 /**
@@ -41,7 +43,8 @@ export interface EstadoDeLaSesionDeVoz {
   readonly segundos: number;
   readonly hablando: boolean;
   /** What the learner last said, as the provider heard it. For debugging. */
-  readonly ultimaDelUsuario: string | null;
+  /** The conversation so far, newest last, partials included. */
+  readonly turnos: readonly Turno[];
   readonly veredicto: Veredicto | null;
   readonly fallo: string | null;
 }
@@ -53,7 +56,7 @@ const INICIAL: EstadoDeLaSesionDeVoz = {
   motor: 'inactivo',
   segundos: 0,
   hablando: false,
-  ultimaDelUsuario: null,
+  turnos: [],
   veredicto: null,
   fallo: null,
 };
@@ -64,11 +67,14 @@ export interface OpcionesDeLaSesionDeVoz {
   /** Why this call exists. `peaje` is the one the server records as a
       blocking event; `libre` is practice. */
   readonly origen?: OrigenDeSesion;
+  /** Voice and model for practice. Ignored by the server on a toll. */
+  readonly ajustes?: Ajustes;
   readonly crearMotor?: () => MotorDeVoz;
 }
 
 export function useSesionDeVoz({
   origen = 'libre',
+  ajustes,
   crearMotor = crearMotorWebRtc,
 }: OpcionesDeLaSesionDeVoz = {}) {
   const [estado, setEstado] = useState<EstadoDeLaSesionDeVoz>(INICIAL);
@@ -77,6 +83,7 @@ export function useSesionDeVoz({
      dependencies would re-run the effect — and abandon the call —
      whenever a parent passed a new arrow function. */
   const fabrica = useRef(crearMotor);
+  const ajustesDeEsta = useRef(ajustes);
   const origenDeEsta = useRef(origen);
   const motor = useRef<MotorDeVoz | null>(null);
   const sesion = useRef<SesionDeVoz | null>(null);
@@ -154,7 +161,7 @@ export function useSesionDeVoz({
       }),
 
       m.escuchar('transcripcion', (t) => {
-        if (t.autor === 'usuario') setEstado((e) => ({ ...e, ultimaDelUsuario: t.texto }));
+        setEstado((e) => ({ ...e, turnos: aplicarTranscripcion(e.turnos, t) }));
       }),
 
       m.escuchar('error', ({ mensaje }) => {
@@ -164,7 +171,7 @@ export function useSesionDeVoz({
     ];
 
     void (async () => {
-      const creada = await crearSesion(origenDeEsta.current);
+      const creada = await crearSesion(origenDeEsta.current, ajustesDeEsta.current);
 
       if (!activo) {
         /* Unmounted while waiting. Close what was opened, if anything. */

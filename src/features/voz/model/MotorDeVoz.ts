@@ -16,7 +16,8 @@
  *    matter, and they are from the learner's point of view.
  *  - `vozUsuario`: how much the learner has spoken so far, and whether
  *    they are speaking right now. This is what the toll counts.
- *  - `transcripcion`: a finished sentence, from either side. The
+ *  - `transcripcion`: a sentence from either side, partial while it
+ *    streams and final once closed. The
  *    screen never shows the interlocutor's — reading English off the
  *    screen is not speaking it — but the hook may keep it.
  *  - `error`: something the learner should know about. The engine
@@ -36,6 +37,9 @@ export interface VozDelUsuario {
 export interface Transcripcion {
   readonly autor: Autor;
   readonly texto: string;
+  /** True while the sentence is still growing; the next emission for
+      the same author replaces it. False once the provider closed it. */
+  readonly parcial: boolean;
 }
 
 export interface ErrorDelMotor {

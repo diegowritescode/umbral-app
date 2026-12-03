@@ -1,10 +1,12 @@
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef, type ComponentRef } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Boton, Chip, Cifra, Encabezado, Texto } from '@/shared/ui';
+import { Boton, Chip, Cifra, Encabezado, Progreso, Texto } from '@/shared/ui';
 import type { Veredicto } from '../api/voz';
 import type { FaseDeLaSesion } from '../hooks/useSesionDeVoz';
 import type { EstadoDelMotor } from '../model/MotorDeVoz';
 import { motivoLegible } from '../model/peaje-por-voz';
+import type { Turno } from '../model/transcripcion';
 
 /** A button offered once the call is over, named by what it does. */
 export interface SalidaDeLaPantalla {
@@ -20,21 +22,16 @@ export interface EmergenciaEnPantalla {
 }
 
 /**
- * The call, on screen.
+ * The conversation screen.
  *
- * Three things and a button: where the call is, in words a learner
- * reads in a glance; how many seconds they have spoken against the
- * goal, as the one big number; and the topic, as a short label so
- * they know what to talk about when they go blank.
- *
- * Nothing in English that could be read aloud. The interlocutor's
- * sentences never appear here — reading English off a screen is not
- * speaking it, and a transcript on screen is what a learner would read
- * back to pay the toll without talking. The one exception is behind
- * `__DEV__`: the learner's own last sentence, small and grey, so a
- * developer can see whether the provider heard what was said.
+ * Three bands, top to bottom. The headline is the number: seconds of
+ * the learner's own voice against the goal, with the bar under it,
+ * because talking is the task. Below it the conversation as it
+ * happens, the interlocutor's sentence growing word by word and the
+ * learner's turn appearing as it is understood — two voices told apart
+ * by weight and a small label, never by colour (ADR 0047). At the
+ * bottom, what can be done now: hang up, or once closed, the way on.
  */
-
 export function PantallaVoz({
   fase,
   motor,
@@ -42,26 +39,26 @@ export function PantallaVoz({
   segundos,
   objetivo,
   hablando,
+  turnos,
   veredicto,
   fallo,
-  ultimaDelUsuario,
   alColgar,
   alSalir,
   alReintentar,
   alternativa,
   emergencia,
   minutosDeEmergencia,
+  detalle,
 }: {
   fase: FaseDeLaSesion;
   motor: EstadoDelMotor;
   tema: string | null;
   segundos: number;
-  /** Null until the session answers; the figure then reads «de … segundos». */
   objetivo: number | null;
   hablando: boolean;
+  turnos: readonly Turno[];
   veredicto: Veredicto | null;
   fallo: string | null;
-  ultimaDelUsuario: string | null;
   alColgar: () => void;
   /** The way on, once closed. Absent on a toll that was not paid:
       there the only moves are trying again or the emergency. */
@@ -72,6 +69,8 @@ export function PantallaVoz({
   alternativa?: SalidaDeLaPantalla | null;
   emergencia?: EmergenciaEnPantalla | null;
   minutosDeEmergencia?: number;
+  /** A small line under the header, for the lab: which voice, which model. */
+  detalle?: string | null;
 }) {
   const cumplido = objetivo !== null && segundos >= objetivo;
   const cerrada = fase === 'terminada' || fase === 'fallo';
@@ -79,44 +78,41 @@ export function PantallaVoz({
 
   return (
     <SafeAreaView className="flex-1 bg-fondo" edges={['top', 'bottom']}>
-      <View className="flex-1 gap-6 px-5 py-5">
+      <View className="flex-1 gap-4 px-5 pt-5 pb-4">
         <Encabezado
           rotulo="Conversación"
           derecha={tema ? <Chip tono="acento">{tema}</Chip> : undefined}
         />
 
-        <View className="flex-1 items-center justify-center gap-6">
-          <Texto estilo="titulo-grande" className="text-center">
-            {titular(fase, motor, veredicto)}
-          </Texto>
-
-          <Cifra
-            valor={segundos}
-            unidad={`de ${objetivo ?? '…'} segundos`}
-            tono={cumplido ? 'ganado' : 'texto'}
+        {/* The headline. One large number beside a small grey unit, the
+            bar confirming it: the hierarchy is size, the only colour is
+            the one earned when the goal is reached. */}
+        <View className="gap-2.5">
+          <View className="flex-row items-end justify-between">
+            <Cifra
+              valor={segundos}
+              unidad={`de ${objetivo ?? '…'} s hablando`}
+              tono={cumplido ? 'ganado' : 'texto'}
+            />
+            <Texto estilo="apoyo">{estadoEnUnaLinea(fase, motor, hablando)}</Texto>
+          </View>
+          <Progreso
+            hechas={Math.min(segundos, objetivo ?? segundos)}
+            total={objetivo ?? Math.max(segundos, 1)}
+            dicho={`${segundos} de ${objetivo ?? '…'} segundos hablando`}
           />
-
-          {/* One quiet line under the number: whether the microphone
-              is picking you up right now. It is the feedback that
-              tells a learner the counter is alive. */}
-          {fase === 'en-llamada' ? (
-            <Texto estilo="apoyo">{hablando ? 'Te estoy oyendo' : 'Cuando quieras'}</Texto>
-          ) : null}
-
-          {veredicto ? <Resumen veredicto={veredicto} /> : null}
-
-          {fallo ? (
-            <Texto estilo="apoyo" className="text-center text-alerta">
-              {fallo}
-            </Texto>
-          ) : null}
-
-          {__DEV__ && ultimaDelUsuario ? (
-            <Texto estilo="apoyo" className="text-center">
-              {ultimaDelUsuario}
-            </Texto>
-          ) : null}
+          {detalle ? <Texto estilo="apoyo">{detalle}</Texto> : null}
         </View>
+
+        <Conversacion turnos={turnos} fase={fase} motor={motor} />
+
+        {veredicto ? <Resumen veredicto={veredicto} /> : null}
+
+        {fallo ? (
+          <Texto estilo="apoyo" className="text-center text-alerta">
+            {fallo}
+          </Texto>
+        ) : null}
 
         <View className="gap-3">
           {cerrada ? (
@@ -180,18 +176,71 @@ export function PantallaVoz({
   );
 }
 
-/** The state, in one line a learner reads without thinking. */
-function titular(fase: FaseDeLaSesion, motor: EstadoDelMotor, veredicto: Veredicto | null): string {
-  if (fase === 'fallo') return 'Se cortó';
-  if (fase === 'terminada') return veredicto?.aprobada ? 'Listo' : 'Terminaste';
-  if (fase === 'cerrando') return 'Cerrando…';
-  if (fase === 'preparando' && motor === 'inactivo') return 'Preparando…';
+/**
+ * The transcript, newest at the bottom and kept there as it grows.
+ *
+ * White on the tinted background, which is how a card separates in
+ * this system. The interlocutor's words carry the reading weight; the
+ * learner's are lighter and labelled «Tú», because they are the echo of
+ * what was understood, not the thing to read.
+ */
+function Conversacion({
+  turnos,
+  fase,
+  motor,
+}: {
+  turnos: readonly Turno[];
+  fase: FaseDeLaSesion;
+  motor: EstadoDelMotor;
+}) {
+  const lista = useRef<ComponentRef<typeof ScrollView>>(null);
 
+  useEffect(() => {
+    lista.current?.scrollToEnd({ animated: true });
+  }, [turnos]);
+
+  return (
+    <View className="flex-1 rounded-tarjeta bg-capa px-4 py-3">
+      {turnos.length === 0 ? (
+        <View className="flex-1 items-center justify-center">
+          <Texto estilo="apoyo" className="text-center">
+            {vacioEnUnaLinea(fase, motor)}
+          </Texto>
+        </View>
+      ) : (
+        <ScrollView
+          ref={lista}
+          contentContainerClassName="gap-3 py-1"
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => lista.current?.scrollToEnd({ animated: true })}
+        >
+          {turnos.map((turno, i) => (
+            <View key={`${i}-${turno.autor}`} className="gap-0.5">
+              <Texto estilo="rotulo">{turno.autor === 'usuario' ? 'Tú' : 'Coach'}</Texto>
+              <Texto
+                estilo={turno.autor === 'usuario' ? 'cuerpo' : 'opcion'}
+                className={turno.autor === 'usuario' ? 'text-texto-apagado' : ''}
+              >
+                {turno.texto}
+                {turno.parcial ? '…' : ''}
+              </Texto>
+            </View>
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
+function estadoEnUnaLinea(fase: FaseDeLaSesion, motor: EstadoDelMotor, hablando: boolean): string {
+  if (fase === 'fallo') return 'Se cortó';
+  if (fase === 'terminada') return 'Terminada';
+  if (fase === 'cerrando') return 'Cerrando…';
   switch (motor) {
     case 'conectando':
       return 'Conectando…';
     case 'escuchando':
-      return 'Habla, te escucho';
+      return hablando ? 'Te oigo' : 'Te escucho';
     case 'hablando':
       return 'Escucha';
     case 'error':
@@ -201,13 +250,18 @@ function titular(fase: FaseDeLaSesion, motor: EstadoDelMotor, veredicto: Veredic
   }
 }
 
-/**
- * What the server made of the call. Numbers, not praise: the verdict
- * is the server's and this only reads it back.
- */
+function vacioEnUnaLinea(fase: FaseDeLaSesion, motor: EstadoDelMotor): string {
+  if (fase === 'fallo') return 'La llamada no llegó a empezar.';
+  if (motor === 'escuchando' || motor === 'hablando') return 'Lo que se diga aparece aquí.';
+  return 'Abriendo la llamada…';
+}
+
 function Resumen({ veredicto }: { veredicto: Veredicto }) {
   return (
     <View className="items-center gap-1">
+      <Texto estilo="titulo" className="text-center">
+        {veredicto.aprobada ? 'Listo' : 'Terminaste'}
+      </Texto>
       <Texto estilo="apoyo">
         {veredicto.segundosDeVoz} s de voz · {veredicto.palabrasDistintas} palabras distintas ·{' '}
         {veredicto.turnosUsuario} turnos

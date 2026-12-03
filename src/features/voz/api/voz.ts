@@ -32,6 +32,32 @@ const RAIZ = '/api/voz/sesiones';
 export const origenDeSesion = z.enum(['peaje', 'libre']);
 export type OrigenDeSesion = z.infer<typeof origenDeSesion>;
 
+/* The provider's lists, mirrored for the picker. The server validates;
+   this only decides what the lab offers. Read from the docs 2026-12-03:
+   «for best quality, we recommend using marin or cedar». */
+export const VOCES = [
+  'marin',
+  'cedar',
+  'alloy',
+  'ash',
+  'ballad',
+  'coral',
+  'echo',
+  'sage',
+  'shimmer',
+  'verse',
+] as const;
+export type Voz = (typeof VOCES)[number];
+
+export const MODELOS = ['gpt-realtime-2.1-mini', 'gpt-realtime-2.1'] as const;
+export type Modelo = (typeof MODELOS)[number];
+
+/** What a practice session may ask for. A toll sends none; the server ignores them there anyway. */
+export interface Ajustes {
+  readonly voz?: Voz;
+  readonly modelo?: Modelo;
+}
+
 export const sesionDeVoz = z.object({
   sesionId: z.string().min(1),
   tipo: z.literal('libre'),
@@ -43,6 +69,7 @@ export const sesionDeVoz = z.object({
   segundosObjetivo: z.number().int().positive(),
   maxSegundos: z.number().int().positive(),
   modelo: z.string(),
+  voz: z.string().optional(),
 });
 export type SesionDeVoz = z.infer<typeof sesionDeVoz>;
 
@@ -95,11 +122,11 @@ const errorDelApi = z.object({
   error: z.object({ code: z.string().optional(), message: z.string().optional() }),
 });
 
-export function crearSesion(origen: OrigenDeSesion) {
+export function crearSesion(origen: OrigenDeSesion, ajustes?: Ajustes) {
   return pedir({
     ruta: RAIZ,
     metodo: 'POST',
-    cuerpo: { origen },
+    cuerpo: ajustes ? { origen, ajustes } : { origen },
     esquema: sesionDeVoz,
   });
 }

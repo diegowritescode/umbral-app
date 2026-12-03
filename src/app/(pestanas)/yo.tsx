@@ -189,8 +189,8 @@ export default function RutaYo() {
               <FilaEnlace
                 primera
                 icono="bandera"
-                titulo="Hablar (prueba de voz)"
-                detalle="Tres minutos de inglés con el interlocutor"
+                titulo="Laboratorio de voz"
+                detalle="Elige voz y modelo, y habla tres minutos"
                 alTocar={() => router.push('/voz')}
               />
               <FilaEnlace

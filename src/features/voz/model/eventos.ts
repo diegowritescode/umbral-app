@@ -30,6 +30,12 @@ const hablaParo = z.looseObject({
   item_id: z.string().optional(),
 });
 
+const fragmentoDelUsuario = z.looseObject({
+  type: z.literal('conversation.item.input_audio_transcription.delta'),
+  delta: z.string().optional(),
+  item_id: z.string().optional(),
+});
+
 const transcripcionDelUsuario = z.looseObject({
   type: z.literal('conversation.item.input_audio_transcription.completed'),
   transcript: z.string(),
@@ -70,6 +76,7 @@ const limitesActualizados = z.looseObject({ type: z.literal('rate_limits.updated
 export const eventoConocido = z.discriminatedUnion('type', [
   hablaEmpezo,
   hablaParo,
+  fragmentoDelUsuario,
   transcripcionDelUsuario,
   fragmentoDelInterlocutor,
   transcripcionDelInterlocutor,

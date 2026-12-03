@@ -120,6 +120,26 @@ describe('intercambiarSdp', () => {
 });
 
 describe('crearSesion', () => {
+  it('manda los ajustes solo cuando los hay', async () => {
+    const fetchFalso = vi.fn(() =>
+      texto(
+        JSON.stringify({
+          ok: true,
+          data: { sesionId: 'ses_1', tipo: 'libre', tema: 'x', segundosObjetivo: 180, maxSegundos: 600, modelo: 'm', voz: 'cedar' },
+        }),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchFalso);
+
+    await crearSesion('libre', { voz: 'cedar', modelo: 'gpt-realtime-2.1' });
+    const [, init] = fetchFalso.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ origen: 'libre', ajustes: { voz: 'cedar', modelo: 'gpt-realtime-2.1' } });
+
+    await crearSesion('peaje');
+    const [, init2] = fetchFalso.mock.calls[1] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(init2.body))).toEqual({ origen: 'peaje' });
+  });
+
   it('valida la forma de la sesión', async () => {
     vi.stubGlobal('fetch', () =>
       texto(
