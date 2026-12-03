@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { area, letra } from '@/shared/model/icfes';
+import { area, letra } from '@/shared/model/ingles';
 
 /**
  * A mistake still outstanding.

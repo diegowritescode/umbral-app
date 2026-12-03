@@ -1,4 +1,4 @@
-import type { Area } from '@/shared/model/icfes';
+import type { Area } from '@/shared/model/ingles';
 
 /**
  * Which area to record a session under.
@@ -40,5 +40,5 @@ export function areaDeSesion(
 
   /* Matemáticas when there is nothing to count: it is the largest
      block of the real exam, so it is the least wrong default. */
-  return mayor ?? 'MAT';
+  return mayor ?? 'GRAM';
 }

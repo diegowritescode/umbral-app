@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { area, letra } from '@/shared/model/icfes';
+import { area, letra } from '@/shared/model/ingles';
 
 /**
  * The dashboard, read from the running server.

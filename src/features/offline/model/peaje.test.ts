@@ -26,8 +26,8 @@ import type { PreguntaDelLote } from '../api/esquemas';
 function pregunta(id: string, correcta = 'A'): PreguntaDelLote {
   return {
     id,
-    area: 'MAT',
-    dificultad: 'media',
+    area: 'GRAM',
+    dificultad: 'B1',
     contexto: null,
     pregunta: `¿${id}?`,
     opciones: { A: 'a', B: 'b', C: 'c', D: 'd' },

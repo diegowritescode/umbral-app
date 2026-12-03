@@ -10,7 +10,7 @@ import {
 } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
 import { EsqueletoLista } from '@/shared/ui/Esqueleto';
-import { NOMBRE_AREA, type Area, type Letra } from '@/shared/model/icfes';
+import { NIVEL_POR_DEFECTO, NOMBRE_AREA, type Area, type Letra } from '@/shared/model/ingles';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useRepaso } from '@/features/repaso/hooks/useRepaso';
 import { useRegistrarRepaso } from '@/features/repaso/hooks/useRegistrarRepaso';
@@ -114,7 +114,7 @@ export default function RutaRepaso() {
             registrar.mutate({
               itemId: intento.itemId,
               area:
-                errores.find((e) => e.itemId === intento.itemId)?.area ?? 'MAT',
+                errores.find((e) => e.itemId === intento.itemId)?.area ?? 'GRAM',
               elegida: intento.elegida as Letra,
               acerto: intento.correcta,
             })
@@ -342,7 +342,7 @@ function aItemDeTutoria(error: ErrorPendiente) {
   return {
     id: error.itemId,
     area: error.area,
-    dificultad: 'media',
+    dificultad: NIVEL_POR_DEFECTO,
     contexto: error.contexto ?? '',
     pregunta: error.pregunta,
     opciones: error.opciones,

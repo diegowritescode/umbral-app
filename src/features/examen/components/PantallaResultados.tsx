@@ -11,7 +11,7 @@ import {
   Texto,
 } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
-import { NOMBRE_AREA, type Area } from '@/shared/model/icfes';
+import { NOMBRE_AREA, type Area } from '@/shared/model/ingles';
 import type { useExamen } from '../hooks/useExamen';
 import { areasMasFlojas } from '@/shared/pregunta/model/reglas';
 

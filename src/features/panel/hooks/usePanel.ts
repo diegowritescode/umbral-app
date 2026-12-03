@@ -1,3 +1,4 @@
+import { NIVEL_POR_DEFECTO } from '@/shared/model/ingles';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Fallo } from '@/core/http/cliente';
 import { leerDesgloseXp, leerErrorDelDia, leerLogros, leerPanel } from '../api/peticiones';
@@ -103,7 +104,7 @@ export function useErrorDelDia() {
           sessionId: sesion.datos.sessionId,
           questionIndex: 0,
           area: pregunta.area,
-          dificultad: 'media',
+          dificultad: NIVEL_POR_DEFECTO,
           selectedAnswer: elegida,
           isCorrect: acerto,
           itemId: pregunta.itemId,

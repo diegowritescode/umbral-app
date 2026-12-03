@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
-import type { Area, Letra } from '@/shared/model/icfes';
+import type { Area, Letra } from '@/shared/model/ingles';
+import { NIVEL_POR_DEFECTO } from '@/shared/model/ingles';
 import {
   completarSesionEstudio,
   guardarRespuestas,
@@ -37,7 +38,7 @@ export function useRegistrarRepaso(alTerminar?: () => void) {
           sessionId: sesion.datos.sessionId,
           questionIndex: 0,
           area: params.area,
-          dificultad: 'media',
+          dificultad: NIVEL_POR_DEFECTO,
           selectedAnswer: params.elegida,
           isCorrect: params.acerto,
           itemId: params.itemId,

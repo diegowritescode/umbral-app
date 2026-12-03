@@ -26,7 +26,7 @@ describe('lo que vale guardar', () => {
 
   it('la clave con parámetros sigue decidiéndose por su raíz', () => {
     expect(debePersistir(['panel', 'u1'])).toBe(true);
-    expect(debePersistir(['lote-offline', 'MAT', 10])).toBe(true);
+    expect(debePersistir(['lote-offline', 'GRAM', 10])).toBe(true);
   });
 });
 

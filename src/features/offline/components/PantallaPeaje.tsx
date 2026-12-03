@@ -15,7 +15,7 @@ import {
   Texto,
   type EstadoOpcion,
 } from '@/shared/ui';
-import type { Letra } from '@/shared/model/icfes';
+import type { Letra } from '@/shared/model/ingles';
 import {
   esCorrecta,
   MINUTOS_DESBLOQUEO,

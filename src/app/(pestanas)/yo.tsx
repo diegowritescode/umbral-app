@@ -140,7 +140,7 @@ export default function RutaYo() {
               primera
               icono="grafico"
               titulo="Mis materias"
-              detalle="Cómo vas en cada una de las cinco"
+              detalle="Cómo vas en cada habilidad"
               alTocar={() => router.push('/materias')}
             />
             <FilaEnlace

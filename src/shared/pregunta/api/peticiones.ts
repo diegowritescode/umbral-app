@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { pedir } from '@/core/http/cliente';
-import type { Area, Dificultad } from '@/shared/model/icfes';
+import type { Area, Dificultad } from '@/shared/model/ingles';
 import {
   itemGenerado,
   respuestasGuardadas,

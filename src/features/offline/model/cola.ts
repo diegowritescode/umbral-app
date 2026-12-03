@@ -1,4 +1,4 @@
-import type { Area, Dificultad, Letra } from '@/shared/model/icfes';
+import type { Area, Dificultad, Letra } from '@/shared/model/ingles';
 
 /**
  * Work done without a connection, waiting to reach the server.

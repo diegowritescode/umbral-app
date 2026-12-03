@@ -5,7 +5,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { BarraRespuesta, Boton, Encabezado, Texto } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
 import { EsqueletoPregunta } from '@/shared/ui/Esqueleto';
-import { NOMBRE_AREA, type Area, type Dificultad } from '@/shared/model/icfes';
+import { AREAS, NIVEL_POR_DEFECTO, NOMBRE_AREA, type Area, type Dificultad } from '@/shared/model/ingles';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useExamen } from '@/features/examen/hooks/useExamen';
 import { PantallaExamen } from '@/features/examen/components/PantallaExamen';
@@ -20,8 +20,7 @@ import { PantallaResultados } from '@/features/examen/components/PantallaResulta
  * where the web version lost them.
  */
 
-const AREAS: readonly Area[] = ['MAT', 'LC', 'CN', 'SOC', 'ING'];
-/** Null means "all five, mixed", at the exam's own proportions. */
+/** `MIXTO` is every skill, weighted towards the learner's weak ones. */
 type Seleccion = Area | 'MIXTO';
 const CANTIDADES = [5, 10, 15] as const;
 
@@ -92,9 +91,9 @@ export default function RutaEntrenar() {
   const [area, setArea] = useState<Seleccion>('MIXTO');
 
   useEffect(() => {
-    if (AREAS.includes(areaPedida as Area)) setArea(areaPedida as Area);
+    if ((AREAS as readonly string[]).includes(areaPedida ?? '')) setArea(areaPedida as Area);
   }, [areaPedida]);
-  const [dificultad] = useState<Dificultad>('media');
+  const [dificultad] = useState<Dificultad>(NIVEL_POR_DEFECTO);
   const [cantidad, setCantidad] = useState<number>(5);
 
   if (cargando) return null;
@@ -129,7 +128,7 @@ export default function RutaEntrenar() {
           <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
             <Ficha
               elegida={area === 'MIXTO'}
-              etiqueta="Las cinco mezcladas"
+              etiqueta="Todas mezcladas"
               alTocar={() => setArea('MIXTO')}
             />
             {AREAS.map((a) => (

@@ -10,7 +10,7 @@ import {
   Tarjeta,
   Texto,
 } from '@/shared/ui';
-import { NOMBRE_AREA, type Letra } from '@/shared/model/icfes';
+import { NOMBRE_AREA, type Letra } from '@/shared/model/ingles';
 import { rotarOpciones } from '@/shared/pregunta/model/rotacion';
 import {
   letraAnterior,

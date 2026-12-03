@@ -1,5 +1,5 @@
 import type { Mision, Panel } from '../api/esquemas';
-import type { Area } from '@/shared/model/icfes';
+import type { Area } from '@/shared/model/ingles';
 
 /**
  * What the dashboard says, as functions over data.

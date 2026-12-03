@@ -24,8 +24,8 @@ function respuesta(i: number, correcta = true) {
   return {
     itemId: `item-${i}`,
     questionIndex: i,
-    area: 'MAT' as const,
-    dificultad: 'media' as const,
+    area: 'GRAM' as const,
+    dificultad: 'B1' as const,
     elegida: 'A' as const,
     correcta,
     tiempoMs: 30_000,
@@ -117,14 +117,14 @@ describe('el resumen que el servidor pide', () => {
   it('desglosa por área', () => {
     const mixto = bloque({
       respuestas: [
-        { ...respuesta(0), area: 'MAT' },
-        { ...respuesta(1, false), area: 'LC' },
-        { ...respuesta(2), area: 'LC' },
+        { ...respuesta(0), area: 'GRAM' },
+        { ...respuesta(1, false), area: 'FUNC' },
+        { ...respuesta(2), area: 'FUNC' },
       ],
     });
     expect(resumirBloque(mixto).areaBreakdown).toEqual({
-      MAT: { correct: 1, total: 1 },
-      LC: { correct: 1, total: 2 },
+      GRAM: { correct: 1, total: 1 },
+      FUNC: { correct: 1, total: 2 },
     });
   });
 
