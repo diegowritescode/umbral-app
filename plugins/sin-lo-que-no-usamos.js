@@ -25,13 +25,19 @@ const { withAndroidManifest } = require('expo/config-plugins');
  * own; verified by running prebuild and finding the receiver still
  * merged.
  *
- * **2. `RECORD_AUDIO`, from `expo-audio`.** The library declares it
- * for the whole package even when an app only plays sound.
- * `useSonido` plays four synthesised tones and never records; there
- * is no recording API call anywhere in `src`. A declared microphone
- * permission becomes a question on the Data safety form and a line in
- * the Play listing's permission list, and "why does a study app
- * listen?" is a doubt a reviewer resolves against a new developer.
+ * **2. `RECORD_AUDIO` — removed in AICFES, kept in LanguageLock.**
+ * AICFES only played four synthesised tones, so the permission that
+ * `expo-audio` declares for the whole library was a capability the
+ * app could not use, and this plugin dropped it from the manifest.
+ * LanguageLock is the opposite product: the toll IS three minutes of
+ * spoken English over WebRTC, and `features/voz` records through the
+ * microphone on purpose. So `PERMISOS` is empty now and `app.json`
+ * declares `RECORD_AUDIO` itself. The list stays, rather than the
+ * mechanism being deleted, because the next library that declares
+ * something this app does not use will need exactly this. What the
+ * app does NOT need from `react-native-webrtc` — `CAMERA` and
+ * `BLUETOOTH` — goes through `android.blockedPermissions`, which is
+ * Expo's own spelling of the same `tools:node="remove"`.
  *
  * `tools:node="remove"` is the manifest merger's own instruction: the
  * app's manifest wins over a library's, and this is how a consumer
@@ -57,14 +63,16 @@ const { withAndroidManifest } = require('expo/config-plugins');
  * regression is a red test rather than a rejected release.
  *
  * Declaring is not activating: the app never asks for the
- * `deviceAdmin` step, `PASOS_PROHIBIDOS` keeps it off the screen, and
- * no code records audio. But a reviewer reads the manifest, not our
- * intentions, and a capability that cannot be used has no reason to
- * ship.
+ * `deviceAdmin` step and `PASOS_PROHIBIDOS` keeps it off the screen.
+ * But a reviewer reads the manifest, not our intentions, and a
+ * capability that cannot be used has no reason to ship.
  */
 const RECEPTOR = 'expo.modules.screentime.ScreenTimeDeviceAdminReceiver';
 
-const PERMISOS = ['android.permission.RECORD_AUDIO'];
+/* Permissions a library declares and this app cannot use. Empty since
+   the voice toll: `RECORD_AUDIO` was the only entry and the app now
+   records. See point 2 above before adding anything here. */
+const PERMISOS = [];
 
 const TOOLS = 'http://schemas.android.com/tools';
 

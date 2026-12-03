@@ -110,22 +110,34 @@ describe.skipIf(!existe)('el manifest fusionado que Play va a leer', () => {
     ).toBe(true);
   });
 
-  it('no pide el micrófono', () => {
-    /* `expo-audio` declares `RECORD_AUDIO` for the whole library even
-       when an app only plays sound. `useSonido` plays four synthesised
-       tones and never records; nothing in the app asks for a
-       microphone.
+  it('sí pide el micrófono, y nada más de lo que trae WebRTC', () => {
+    /* The inverse of what AICFES asserted here. That app played four
+       synthesised tones and never recorded, so a declared microphone
+       was a Data safety question with no answer, and the plugin that
+       removed device admin removed `RECORD_AUDIO` too.
      *
-     * It matters beyond tidiness: a declared microphone permission is
-     * a question on the Data safety form and a line in the Play
-     * listing's permission list, and «why does a study app listen?»
-     * is the kind of doubt a reviewer resolves against a new
-     * developer. If this test is red, the fix is a `tools:node`
-     * removal in the same plugin that removed device admin — not a
-     * change to this expectation. */
+     * LanguageLock's toll is three minutes of spoken English, captured
+     * by `react-native-webrtc` and sent over a peer connection. The
+     * microphone is the product. A manifest without `RECORD_AUDIO`
+     * would build, install and then fail at `getUserMedia` on the
+     * phone, which is the worst place to find out. */
     expect(
       manifest.includes('android.permission.RECORD_AUDIO'),
-      'RECORD_AUDIO está declarado: la app nunca graba, hay que quitarlo del manifest',
+      'falta RECORD_AUDIO: sin micrófono no hay conversación y el peaje no se puede pagar',
+    ).toBe(true);
+
+    /* The WebRTC config plugin declares a whole call app's worth of
+       permissions — camera and Bluetooth among them. The app has no
+       video and no headset logic, and each unused permission is a
+       line in the Play listing a reviewer asks about.
+       `android.blockedPermissions` strips them; this is the proof. */
+    expect(
+      manifest.includes('android.permission.CAMERA'),
+      'CAMERA está declarado: la app no tiene vídeo, hay que bloquearlo en app.json',
+    ).toBe(false);
+    expect(
+      /android\.permission\.BLUETOOTH"/.test(manifest),
+      'BLUETOOTH está declarado: la app no gestiona auriculares, hay que bloquearlo en app.json',
     ).toBe(false);
   });
 });
