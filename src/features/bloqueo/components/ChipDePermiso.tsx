@@ -88,7 +88,7 @@ export function ChipDePermiso({ paso }: { paso: PasoLegible }) {
       {!paso.concedido ? (
         <Texto estilo="apoyo">
           {paso.bloqueadoPorElSistema
-            ? 'Android lo bloquea en apps instaladas por fuera de Play. Abre Ajustes → Aplicaciones → AICFES → ⋮ → «Permitir ajustes restringidos», y vuelve.'
+            ? 'Android lo bloquea en apps instaladas por fuera de Play. Abre Ajustes → Aplicaciones → LanguageLock → ⋮ → «Permitir ajustes restringidos», y vuelve.'
             : paso.porQue}
         </Texto>
       ) : null}

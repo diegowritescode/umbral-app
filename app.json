@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "AICFES",
-    "slug": "aicfes",
+    "name": "LanguageLock",
+    "slug": "languagelock",
     "owner": "diegowritescode",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "xyz.deviego.aicfes"
+      "bundleIdentifier": "xyz.deviego.languagelock"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "xyz.deviego.aicfes",
+      "package": "xyz.deviego.languagelock",
       "intentFilters": [
         {
           "action": "VIEW",
@@ -27,7 +27,7 @@
           "data": [
             {
               "scheme": "https",
-              "host": "aicfes.deviego.xyz",
+              "host": "languagelock.deviego.xyz",
               "pathPrefix": "/verificar"
             }
           ],
@@ -69,16 +69,13 @@
       "expo-font",
       "expo-audio"
     ],
-    "scheme": "aicfes",
+    "scheme": "languagelock",
     "extra": {
-      "apiUrl": "https://aicfes-backend.deviego.xyz",
+      "apiUrl": "https://languagelock-backend.deviego.xyz",
       "router": {
         "asyncRoutes": {
           "web": true
         }
-      },
-      "eas": {
-        "projectId": "906c0723-4993-4f4f-b834-8d114e7bd1e6"
       },
       "expoScreenTime": {
         "android": {

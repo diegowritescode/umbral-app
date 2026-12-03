@@ -9,7 +9,7 @@ import { useAccionesSesion, useSesion } from '@/features/sesion/hooks/useSesion'
 /**
  * Where the verification email's link lands when the app is installed.
  *
- * The https link `aicfes.deviego.xyz/verificar?token=…` opens here through
+ * The https link `languagelock.deviego.xyz/verificar?token=…` opens here through
  * an Android App Link instead of the browser. This reads the token once,
  * confirms the account, stores the session the registration withheld, and
  * sends the learner to «inicio» — the same place a fresh sign-in goes.

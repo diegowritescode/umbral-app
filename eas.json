@@ -11,7 +11,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aicfes-backend.deviego.xyz",
+        "EXPO_PUBLIC_API_URL": "https://languagelock-backend.deviego.xyz",
         "EXPO_PUBLIC_PERFIL_BUILD": "development"
       }
     },
@@ -21,7 +21,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aicfes-backend.deviego.xyz",
+        "EXPO_PUBLIC_API_URL": "https://languagelock-backend.deviego.xyz",
         "EXPO_PUBLIC_PERFIL_BUILD": "preview"
       }
     },
@@ -31,7 +31,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aicfes-backend.deviego.xyz",
+        "EXPO_PUBLIC_API_URL": "https://languagelock-backend.deviego.xyz",
         "EXPO_PUBLIC_PERFIL_BUILD": "production"
       }
     }
