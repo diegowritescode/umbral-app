@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import {
   cerrarSesion,
   crearSesion,
@@ -11,6 +12,7 @@ import {
 } from '../api/voz';
 import type { EstadoDelMotor, MotorDeVoz } from '../model/MotorDeVoz';
 import { aplicarTranscripcion, type Turno } from '../model/transcripcion';
+import { AVISO_DE_FONDO, colgarAlIrseAlFondo } from '../model/fondo';
 import { MotorWebRtc } from '../motores/webrtc';
 
 /**
@@ -231,6 +233,26 @@ export function useSesionDeVoz({
   }, [terminar]);
 
   const colgar = useCallback(() => terminar('abandonada'), [terminar]);
+
+  /* The phase as the AppState listener needs it: a ref, because the
+     listener is subscribed once and would otherwise read the phase of
+     the render that subscribed it. */
+  const faseActual = useRef(estado.fase);
+  useEffect(() => {
+    faseActual.current = estado.fase;
+  }, [estado.fase]);
+
+  /* Leaving the app mid-call hangs up. The microphone stays open and
+     the meter keeps billing otherwise, and a call that survives a trip
+     to the launcher is a toll that can be waited out (see `fondo`). */
+  useEffect(() => {
+    const suscripcion = AppState.addEventListener('change', (estadoApp) => {
+      if (!colgarAlIrseAlFondo(faseActual.current, estadoApp)) return;
+      setEstado((e) => ({ ...e, fallo: e.fallo ?? AVISO_DE_FONDO }));
+      void terminar('abandonada');
+    });
+    return () => suscripcion.remove();
+  }, [terminar]);
 
   /* The counted exit. Closed with its own reason so the server records
      an emergency and not an abandoned call: the two are different

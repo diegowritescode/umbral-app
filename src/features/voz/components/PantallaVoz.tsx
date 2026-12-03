@@ -215,7 +215,7 @@ function Conversacion({
           {/* The reason, where the eye already is. The first field
               report read «La llamada no llegó a empezar» and never saw
               the line under the card, so there is no second place. */}
-          {fase === 'fallo' && fallo ? (
+          {(fase === 'fallo' || fase === 'terminada') && fallo ? (
             <Texto estilo="cuerpo" className="text-center text-alerta">
               {fallo}
             </Texto>
@@ -266,6 +266,7 @@ function estadoEnUnaLinea(fase: FaseDeLaSesion, motor: EstadoDelMotor, hablando:
 
 function vacioEnUnaLinea(fase: FaseDeLaSesion, motor: EstadoDelMotor): string {
   if (fase === 'fallo') return 'La llamada no llegó a empezar.';
+  if (fase === 'terminada') return 'La llamada terminó.';
   if (motor === 'escuchando' || motor === 'hablando') return 'Lo que se diga aparece aquí.';
   return 'Abriendo la llamada…';
 }
