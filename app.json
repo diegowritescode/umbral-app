@@ -1,0 +1,94 @@
+{
+  "expo": {
+    "name": "AICFES",
+    "slug": "aicfes",
+    "owner": "diegowritescode",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "xyz.deviego.aicfes"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#6a57e0",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "xyz.deviego.aicfes",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "aicfes.deviego.xyz",
+              "pathPrefix": "/verificar"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#6a57e0"
+        }
+      ],
+      "./plugins/sin-lo-que-no-usamos",
+      "expo-screen-time",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#f7f6fc",
+          "dark": {
+            "backgroundColor": "#f7f6fc"
+          }
+        }
+      ],
+      "expo-font",
+      "expo-audio"
+    ],
+    "scheme": "aicfes",
+    "extra": {
+      "apiUrl": "https://aicfes-backend.deviego.xyz",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "906c0723-4993-4f4f-b834-8d114e7bd1e6"
+      },
+      "expoScreenTime": {
+        "android": {
+          "features": [
+            "blocking",
+            "usageReports"
+          ],
+          "accessibilityEngine": false
+        }
+      }
+    }
+  }
+}
