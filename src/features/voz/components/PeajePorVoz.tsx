@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { EstadoConexion } from '@/core/http/model/conexion';
 import { useSesionDeVoz } from '../hooks/useSesionDeVoz';
 import { caerAPreguntas, minutosAConceder } from '../model/peaje-por-voz';
 import { PantallaVoz, type EmergenciaEnPantalla } from './PantallaVoz';
@@ -14,6 +15,7 @@ import { PantallaVoz, type EmergenciaEnPantalla } from './PantallaVoz';
 export function PeajePorVoz({
   emergencia,
   minutosDeEmergencia,
+  conexion,
   alAprobar,
   alAbrirLaApp,
   alCaerAPreguntas,
@@ -26,6 +28,9 @@ export function PeajePorVoz({
     readonly usar: () => boolean;
   };
   minutosDeEmergencia: number;
+  /** What the radio says, so a failure before the call can be told
+      apart from a server that refused one. */
+  conexion: EstadoConexion;
   /** Called once per visit, the moment the server approves, with the
       minutes it granted. Grant first, open later: a learner who goes
       home instead of tapping keeps what they earned. */
@@ -44,6 +49,7 @@ export function PeajePorVoz({
       key={intento}
       emergencia={emergencia}
       minutosDeEmergencia={minutosDeEmergencia}
+      conexion={conexion}
       alAprobar={alAprobar}
       alAbrirLaApp={alAbrirLaApp}
       alCaerAPreguntas={alCaerAPreguntas}
@@ -55,6 +61,7 @@ export function PeajePorVoz({
 function Llamada({
   emergencia,
   minutosDeEmergencia,
+  conexion,
   alAprobar,
   alAbrirLaApp,
   alCaerAPreguntas,
@@ -66,6 +73,7 @@ function Llamada({
     readonly usar: () => boolean;
   };
   minutosDeEmergencia: number;
+  conexion: EstadoConexion;
   alAprobar: (minutos: number) => void;
   alAbrirLaApp: () => void;
   alCaerAPreguntas: () => void;
@@ -82,13 +90,12 @@ function Llamada({
     alAprobar(minutos);
   }, [voz.fase, voz.veredicto, alAprobar]);
 
-  /* No network, or a server that would not open a call: the learner
-     heard nothing and loses nothing by answering questions instead.
-     Decided from the state and not from the error text, which is for
-     reading, not for branching. */
+  /* No network and no call: the learner heard nothing and loses
+     nothing by answering questions instead. Decided from the state and
+     not from the error text, which is for reading, not for branching. */
   useEffect(() => {
-    if (caerAPreguntas(voz.fase, voz.huboLlamada)) alCaerAPreguntas();
-  }, [voz.fase, voz.huboLlamada, alCaerAPreguntas]);
+    if (caerAPreguntas(voz.fase, voz.huboLlamada, conexion)) alCaerAPreguntas();
+  }, [voz.fase, voz.huboLlamada, conexion, alCaerAPreguntas]);
 
   const emergenciaEnPantalla: EmergenciaEnPantalla = {
     texto: emergencia.texto,

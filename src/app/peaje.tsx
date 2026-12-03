@@ -49,7 +49,7 @@ export default function RutaPeaje() {
 function Bloque() {
   const router = useRouter();
   const nativo = useBloqueo();
-  const { modo, caerAPreguntas } = useModoDelPeaje();
+  const { modo, conexion, caerAPreguntas } = useModoDelPeaje();
   /* One count for both doors: an emergency is an emergency whichever
      toll was open. Owned here and not inside each toll, or the two
      would hold stale copies of the same number. */
@@ -175,6 +175,7 @@ function Bloque() {
       <PeajePorVoz
         emergencia={{ ...emergencia, usar: usarEmergencia }}
         minutosDeEmergencia={MINUTOS_DE_EMERGENCIA}
+        conexion={conexion}
         alAprobar={(minutos) => void conceder(minutos)}
         alAbrirLaApp={() => void abrirLaAppYSalir()}
         alCaerAPreguntas={caerAPreguntas}

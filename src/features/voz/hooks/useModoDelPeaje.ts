@@ -26,5 +26,5 @@ export function useModoDelPeaje(plazoMs: number = PLAZO_PARA_SABER_MS) {
 
   const caerAPreguntas = useCallback(() => setModo('preguntas'), []);
 
-  return { modo, caerAPreguntas };
+  return { modo, conexion, caerAPreguntas };
 }

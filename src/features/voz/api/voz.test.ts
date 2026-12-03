@@ -47,7 +47,7 @@ describe('intercambiarSdp', () => {
 
     expect(fetchFalso).toHaveBeenCalledTimes(1);
     const [url, opciones] = fetchFalso.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe('https://api.test/voz/sesiones/ses_1/llamada');
+    expect(url).toBe('https://api.test/api/voz/sesiones/ses_1/llamada');
     expect(opciones.method).toBe('POST');
     /* The body is the SDP itself, not JSON around it. */
     expect(opciones.body).toBe(OFERTA);

@@ -19,11 +19,16 @@ describe('decidirModo', () => {
 });
 
 describe('caerAPreguntas', () => {
-  it('solo cuando falló antes de que hubiera llamada', () => {
-    expect(caerAPreguntas('fallo', false)).toBe(true);
-    expect(caerAPreguntas('fallo', true)).toBe(false);
-    expect(caerAPreguntas('terminada', false)).toBe(false);
-    expect(caerAPreguntas('preparando', false)).toBe(false);
+  it('solo cuando falló antes de que hubiera llamada y no hay red', () => {
+    expect(caerAPreguntas('fallo', false, 'sin-red')).toBe(true);
+    expect(caerAPreguntas('fallo', false, 'desconocido')).toBe(true);
+    expect(caerAPreguntas('fallo', true, 'sin-red')).toBe(false);
+    expect(caerAPreguntas('terminada', false, 'sin-red')).toBe(false);
+    expect(caerAPreguntas('preparando', false, 'sin-red')).toBe(false);
+  });
+
+  it('con red, un fallo del servidor se muestra, no se esconde', () => {
+    expect(caerAPreguntas('fallo', false, 'con-red')).toBe(false);
   });
 });
 

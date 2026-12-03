@@ -31,13 +31,18 @@ export function decidirModo(conexion: EstadoConexion, plazoVencido: boolean): Mo
 
 /**
  * Whether a failed voice attempt should quietly become the question
- * toll. Only a failure that happened before the call existed counts:
- * no session, no SDP, no connection. Those are the network's fault,
- * and the learner never heard anything to lose. A call that was up
- * and then dropped is shown as what it is, with a retry.
+ * toll. Two things must both be true: the call never existed (no
+ * session, no SDP, no connection), and the phone has no network to
+ * speak of. Then the learner heard nothing and loses nothing by
+ * answering questions instead.
+ *
+ * With a network present, a failure before the call is the server's —
+ * a closed registration, an exhausted quota, a route that moved — and
+ * it is shown as what it is, with the message and a retry. Switching
+ * silently there hid a `Cannot POST` behind "no saved questions".
  */
-export function caerAPreguntas(fase: string, huboLlamada: boolean): boolean {
-  return fase === 'fallo' && !huboLlamada;
+export function caerAPreguntas(fase: string, huboLlamada: boolean, conexion: EstadoConexion): boolean {
+  return fase === 'fallo' && !huboLlamada && conexion !== 'con-red';
 }
 
 /**

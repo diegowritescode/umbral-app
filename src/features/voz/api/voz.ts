@@ -24,10 +24,10 @@ import { renovarSesion } from '@/core/http/renovacion';
  * phone gets back only the answer it needs to open the media path.
  */
 
-/* Spelled as the contract spells it, without the `/api` prefix the
-   rest of the API uses. One constant, so if the backend ends up
-   mounting it under `/api` the change is one line. */
-const RAIZ = '/voz/sesiones';
+/* Under `/api`, like every other route the app calls: the backend
+   mounts its controllers behind a global prefix. Spelled without it
+   on the first try, the phone got Express's `Cannot POST /voz/sesiones`. */
+const RAIZ = '/api/voz/sesiones';
 
 export const origenDeSesion = z.enum(['peaje', 'libre']);
 export type OrigenDeSesion = z.infer<typeof origenDeSesion>;
