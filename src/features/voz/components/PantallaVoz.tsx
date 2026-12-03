@@ -104,11 +104,15 @@ export function PantallaVoz({
           {detalle ? <Texto estilo="apoyo">{detalle}</Texto> : null}
         </View>
 
-        <Conversacion turnos={turnos} fase={fase} motor={motor} />
+        <Conversacion turnos={turnos} fase={fase} motor={motor} fallo={fallo} />
 
         {veredicto ? <Resumen veredicto={veredicto} /> : null}
 
-        {fallo ? (
+        {/* A call that broke after it had started keeps its words in
+            the card, so the reason goes below them. One that never
+            started has nothing to show there but the reason itself:
+            the card says it (see `Conversacion`). */}
+        {fallo && turnos.length > 0 ? (
           <Texto estilo="apoyo" className="text-center text-alerta">
             {fallo}
           </Texto>
@@ -188,10 +192,12 @@ function Conversacion({
   turnos,
   fase,
   motor,
+  fallo,
 }: {
   turnos: readonly Turno[];
   fase: FaseDeLaSesion;
   motor: EstadoDelMotor;
+  fallo: string | null;
 }) {
   const lista = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -202,10 +208,18 @@ function Conversacion({
   return (
     <View className="flex-1 rounded-tarjeta bg-capa px-4 py-3">
       {turnos.length === 0 ? (
-        <View className="flex-1 items-center justify-center">
+        <View className="flex-1 items-center justify-center gap-2 px-2">
           <Texto estilo="apoyo" className="text-center">
             {vacioEnUnaLinea(fase, motor)}
           </Texto>
+          {/* The reason, where the eye already is. The first field
+              report read «La llamada no llegó a empezar» and never saw
+              the line under the card, so there is no second place. */}
+          {fase === 'fallo' && fallo ? (
+            <Texto estilo="cuerpo" className="text-center text-alerta">
+              {fallo}
+            </Texto>
+          ) : null}
         </View>
       ) : (
         <ScrollView
