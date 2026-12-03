@@ -44,7 +44,7 @@ export default function RutaMaterias() {
         }
       >
         <View className="flex-row items-center justify-between gap-3">
-          <Texto estilo="titulo-grande">Mis materias</Texto>
+          <Texto estilo="titulo-grande">Mis habilidades</Texto>
           <Boton variante="plano" ancho={false} alTocar={() => router.back()}>
             Atrás
           </Boton>

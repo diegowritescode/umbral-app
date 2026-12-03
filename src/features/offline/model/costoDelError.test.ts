@@ -24,8 +24,8 @@ describe('un fallo alarga el bloque', () => {
   });
 
   it('cada fallo suma una', () => {
-    expect(cuantasPide(1)).toBe(6);
-    expect(cuantasPide(3)).toBe(8);
+    expect(cuantasPide(1)).toBe(11);
+    expect(cuantasPide(3)).toBe(13);
   });
 
   it('hay techo, porque si no es un muro', () => {
@@ -42,14 +42,15 @@ describe('un fallo alarga el bloque', () => {
 });
 
 describe('cuándo se sale', () => {
-  it('cinco bien y listo', () => {
-    expect(estaPagado({ avanzadas: 5, fallos: 0, disponibles: 20 })).toBe(true);
+  it('diez bien y listo', () => {
+    expect(estaPagado({ avanzadas: 9, fallos: 0, disponibles: 20 })).toBe(false);
+    expect(estaPagado({ avanzadas: 10, fallos: 0, disponibles: 20 })).toBe(true);
   });
 
-  it('con un fallo, cinco no bastan', () => {
+  it('con un fallo, diez no bastan', () => {
     /* The whole point: guessing is no longer free, it is longer. */
-    expect(estaPagado({ avanzadas: 5, fallos: 1, disponibles: 20 })).toBe(false);
-    expect(estaPagado({ avanzadas: 6, fallos: 1, disponibles: 20 })).toBe(true);
+    expect(estaPagado({ avanzadas: 10, fallos: 1, disponibles: 20 })).toBe(false);
+    expect(estaPagado({ avanzadas: 11, fallos: 1, disponibles: 20 })).toBe(true);
   });
 
   it('fallar no encierra a nadie', () => {

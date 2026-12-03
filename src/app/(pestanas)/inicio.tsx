@@ -10,12 +10,13 @@ import { useConexion } from '@/shared/conexion/useConexion';
 import { AvisoDeTiempo } from '@/features/bloqueo/components/AvisoDeTiempo';
 import { useLote } from '@/features/offline/hooks/useLote';
 import { useCola } from '@/features/offline/hooks/useCola';
-import { NOMBRE_AREA } from '@/shared/model/ingles';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useErrorDelDia, usePanel } from '@/features/panel/hooks/usePanel';
 import { ResumenErrorDelDia } from '@/features/panel/components/ResumenErrorDelDia';
 import { esRespondible } from '@/features/panel/model/errorDelDia';
-import { areaMasFloja, misionesPendientes, muestraRacha } from '@/features/panel/model/reglas';
+import { misionesPendientes } from '@/features/panel/model/reglas';
+import { useHoy } from '@/features/voz/hooks/useHoy';
+import { minutosHablados, textoDeRacha, tituloDeHoy } from '@/features/voz/model/hoy';
 
 /**
  * The dashboard: what to do right now.
@@ -30,9 +31,10 @@ import { areaMasFloja, misionesPendientes, muestraRacha } from '@/features/panel
  * three things the validated design puts on a home screen, in its
  * order:
  *
- *   1. **Continue.** The big accent card. One subject,
- *      named, and the button that opens it. This is the screen's
- *      reason to exist and it is above everything else.
+ *   1. **Today.** The big accent card: whether today's toll is paid,
+ *      how long the learner has spoken, and the two ways to practise.
+ *      This is the screen's reason to exist and it is above
+ *      everything else.
  *   2. **Today's goal.** The day's challenges as a single progress
  *      line, not three cards. The detail is a tap away in «Retos»;
  *      what belongs here is whether there is anything left to do.
@@ -52,6 +54,7 @@ export default function RutaInicio() {
   const { sesion, cargando: cargandoSesion, autenticado } = useSesion();
   const { panel, cargando, fallo, recargar } = usePanel();
   const { pregunta } = useErrorDelDia();
+  const resumen = useHoy();
   const conexion = useConexion();
   const lote = useLote();
   const cola = useCola();
@@ -77,7 +80,6 @@ export default function RutaInicio() {
   if (cargandoSesion) return null;
   if (!autenticado) return <Redirect href="/entrar" />;
 
-  const floja = panel ? areaMasFloja(panel) : null;
   const misiones = panel ? misionesPendientes(panel) : [];
   const retoPrincipal = misiones[0] ?? null;
 
@@ -95,30 +97,32 @@ export default function RutaInicio() {
       <ScrollView
         contentContainerClassName="gap-5 px-5 py-6"
         refreshControl={
-          <RefreshControl refreshing={cargando} onRefresh={() => void recargar()} />
+          <RefreshControl
+            refreshing={cargando}
+            onRefresh={() => {
+              void recargar();
+              void resumen.recargar();
+            }}
+          />
         }
       >
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 gap-0.5">
             <Texto estilo="titulo-grande">{nombre ? `Hola, ${nombre}` : 'Hola'}</Texto>
-            <Texto estilo="apoyo">¿Qué quieres practicar hoy?</Texto>
+            <Texto estilo="apoyo">Tres minutos de inglés abren tus apps.</Texto>
           </View>
 
-          {/* The streak chip. One glyph, one number, no card.
-              The validated design puts «38 días para el examen» up
-              here instead. Nothing in the API carries an exam date,
-              and a countdown to a date we picked is the one number a
-              learner can check against reality and catch us
-              inventing. It stays out until the backend sends one. */}
-          {panel && muestraRacha(panel) ? (
+          {/* The streak chip: days in a row with a paid toll, as the
+              server counted them. One glyph, one number, no card. */}
+          {resumen.hoy && textoDeRacha(resumen.hoy.rachaDias) ? (
             <View
               className="flex-row items-center gap-1.5 rounded-pildora bg-fallo-suave px-3 py-1.5"
               accessibilityRole="text"
-              accessibilityLabel={`Racha de ${panel.streak.currentDays} días`}
+              accessibilityLabel={`Racha de ${resumen.hoy.rachaDias} días`}
             >
               <Texto estilo="cuerpo">🔥</Texto>
               <Texto estilo="cuerpo" style={{ fontFamily: 'Inter_600SemiBold' }}>
-                {panel.streak.currentDays}
+                {resumen.hoy.rachaDias}
               </Texto>
             </View>
           ) : null}
@@ -143,30 +147,25 @@ export default function RutaInicio() {
 
         {cargando && !panel ? <EsqueletoPanel /> : null}
 
-        {/* 1. Continue. The design's hero card: accent-tinted and the
-            only one on the screen, because it is what the dashboard
-            is for. The character used to sit beside this text in a
-            `flex-row`; with it gone the row had one child and the
-            text now takes the full width. */}
+        {/* 1. Today. The hero card: whether today's toll is paid, how
+            long the learner has spoken, and the two ways to practise.
+            It replaced the exam's «weakest subject» card: the one
+            question a home screen answers here is «did I speak
+            today?». */}
         <Tarjeta variante="acento" className="gap-3">
           <View className="gap-1">
-            <Texto estilo="apoyo">
-              {floja ? 'Sigue por donde vas flojo' : 'Sigue donde quedaste'}
-            </Texto>
+            <Texto estilo="apoyo">Hoy</Texto>
             <Texto estilo="titulo">
-              {floja ? NOMBRE_AREA[floja.area] : 'Practicar'}
+              {resumen.hoy ? tituloDeHoy(resumen.hoy) : resumen.cargando ? 'Un momento…' : 'Hoy'}
             </Texto>
-            {floja && floja.medida ? (
-              <Texto estilo="apoyo">{floja.porcentaje}% de acierto</Texto>
+            {resumen.hoy ? (
+              <Texto estilo="apoyo">{minutosHablados(resumen.hoy.segundosHablados)}</Texto>
             ) : null}
           </View>
 
-          <Boton
-            alTocar={() =>
-              router.push(floja ? `/entrenar?area=${floja.area}` : '/entrenar')
-            }
-          >
-            {floja ? `Practicar ${NOMBRE_AREA[floja.area]}` : 'Practicar'}
+          <Boton alTocar={() => router.push('/voz')}>Hablar con el coach</Boton>
+          <Boton variante="contorno" alTocar={() => router.push('/entrenar')}>
+            Practicar con preguntas
           </Boton>
         </Tarjeta>
 
@@ -228,12 +227,9 @@ export default function RutaInicio() {
         <View className="gap-3">
           <Texto estilo="rotulo">Práctica rápida</Texto>
           <View className="flex-row flex-wrap gap-3">
-            <Atajo
-              icono="pesa"
-              tono="acento"
-              nombre="Entrenar"
-              alTocar={() => router.push('/entrenar')}
-            />
+            <Atajo icono="chispa" tono="acento" nombre="Hablar" alTocar={() => router.push('/voz')} />
+            <Atajo icono="pesa" tono="neutro" nombre="Preguntas" alTocar={() => router.push('/entrenar')} />
+            <Atajo icono="reloj" tono="neutro" nombre="Repaso" alTocar={() => router.push('/repaso')} />
           </View>
         </View>
       </ScrollView>

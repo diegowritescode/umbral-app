@@ -80,8 +80,8 @@ export function PantallaBloqueo({
       <View className="gap-2">
         <Texto estilo="titulo-grande">Bloquear apps</Texto>
         <Texto estilo="apoyo">
-          Cuando abras una app bloqueada, te pedimos cinco preguntas. Las
-          resuelves y se abre.
+          Cuando abras una app bloqueada, te pedimos tres minutos de inglés
+          hablado con el coach. Si no puedes hablar, diez preguntas.
         </Texto>
       </View>
 

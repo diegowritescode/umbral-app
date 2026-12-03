@@ -122,11 +122,13 @@ function Llamada({
       alColgar={() => void voz.colgar()}
       alSalir={aprobada ? { texto: 'Abrir la app', alTocar: alAbrirLaApp } : null}
       alReintentar={{ texto: 'Intentar de nuevo', alTocar: alReintentar }}
-      alternativa={
-        voz.fase === 'fallo'
-          ? { texto: 'Resolver ejercicios en vez de hablar', alTocar: alCaerAPreguntas }
-          : null
-      }
+      alternativa={{
+        texto:
+          voz.fase === 'fallo'
+            ? 'Resolver ejercicios en vez de hablar'
+            : 'No puedo hablar ahora: responder preguntas',
+        alTocar: alCaerAPreguntas,
+      }}
       emergencia={emergenciaEnPantalla}
       minutosDeEmergencia={minutosDeEmergencia}
     />

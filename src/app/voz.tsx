@@ -9,9 +9,12 @@ import { PantallaVoz } from '@/features/voz/components/PantallaVoz';
 import { useSesionDeVoz } from '@/features/voz/hooks/useSesionDeVoz';
 
 /**
- * The voice lab: a practice call with the voice and the model chosen
- * by hand, to compare them by ear. Dev builds only, behind Yo →
- * Pruebas. The toll never offers these knobs (ADR 0046).
+ * Speaking practice: a call with the coach, outside the toll.
+ *
+ * The voice and the model can be chosen by hand, to compare them by
+ * ear; the toll never offers these knobs (ADR 0046). It started as a
+ * dev-only lab and became the «Hablar» door once the call was the
+ * product.
  */
 export default function RutaVoz() {
   const { cargando, autenticado } = useSesion();
@@ -47,7 +50,8 @@ function Laboratorio() {
   return (
     <SafeAreaView className="flex-1 bg-fondo" edges={['top', 'bottom']}>
       <ScrollView contentContainerClassName="gap-6 px-5 py-5">
-        <Encabezado rotulo="Laboratorio de voz" />
+        <Encabezado rotulo="Hablar con el coach" />
+        <Texto estilo="apoyo">Tres minutos de conversación. No cuenta como peaje, pero sí como práctica.</Texto>
 
         <View className="gap-3">
           <Texto estilo="rotulo">Voz</Texto>
@@ -120,7 +124,7 @@ function Llamada({ ajustes, alVolver }: { ajustes: Ajustes; alVolver: () => void
       fallo={voz.fallo}
       detalle={voz.sesion ? `${voz.sesion.voz ?? ajustes.voz} · ${voz.sesion.modelo}` : null}
       alColgar={() => void voz.colgar()}
-      alSalir={{ texto: 'Volver al laboratorio', alTocar: alVolver }}
+      alSalir={{ texto: 'Volver', alTocar: alVolver }}
       alReintentar={null}
     />
   );

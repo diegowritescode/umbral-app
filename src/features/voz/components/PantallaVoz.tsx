@@ -138,14 +138,24 @@ export function PantallaVoz({
               ) : null}
             </>
           ) : (
-            <Boton
-              variante="contorno"
-              alTocar={alColgar}
-              cargando={fase === 'cerrando'}
-              etiqueta="Colgar la llamada"
-            >
-              Colgar
-            </Boton>
+            <>
+              <Boton
+                variante="contorno"
+                alTocar={alColgar}
+                cargando={fase === 'cerrando'}
+                etiqueta="Colgar la llamada"
+              >
+                Colgar
+              </Boton>
+              {/* The other door, open from the start: somewhere one
+                  cannot speak (a bus, a meeting) is not an emergency,
+                  and the question block is the honest alternative. */}
+              {alternativa ? (
+                <Boton variante="plano" alTocar={alternativa.alTocar}>
+                  {alternativa.texto}
+                </Boton>
+              ) : null}
+            </>
           )}
 
           {/* The way out when there is a real reason, below everything

@@ -49,12 +49,12 @@ export function recordatorioDeHoy(
   if (!tema) {
     return preguntasListas > 0
       ? {
-          titulo: 'Cinco preguntas, cinco minutos',
-          cuerpo: `Tienes ${preguntasListas} listas, y funcionan sin internet.`,
+          titulo: 'Tres minutos de inglés',
+          cuerpo: `Y si no puedes hablar, tienes ${preguntasListas} preguntas listas sin internet.`,
         }
       : {
-          titulo: 'Cinco preguntas, cinco minutos',
-          cuerpo: 'Entra un momento y seguimos donde quedaste.',
+          titulo: 'Tres minutos de inglés',
+          cuerpo: 'Entra un momento y hablamos.',
         };
   }
 

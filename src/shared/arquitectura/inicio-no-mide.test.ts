@@ -81,16 +81,16 @@ describe('inicio no acumula medición', () => {
     expect(/SeccionLogros|DesgloseXp/.test(codigo(INICIO))).toBe(false);
   });
 
-  it('nombra el área más floja y abre la práctica en ella', () => {
+  it('la tarjeta grande es el peaje de hoy, no la materia más floja', () => {
     const c = codigo(INICIO);
 
-    /* A dashboard that names a subject and then opens a generic
-       picker has named it for nothing. */
-    expect(/areaMasFloja/.test(c)).toBe(true);
-    expect(
-      /entrenar\?area=/.test(c),
-      'el botón ya no lleva el área: nombrarla no sirve de nada',
-    ).toBe(true);
+    /* The one question this home screen answers is «did I speak
+       today?». It reads the server's summary and nothing of the exam
+       dashboard's subject ranking: naming the weakest skill here would
+       be the measurement section creeping back. */
+    expect(/useHoy\(/.test(c)).toBe(true);
+    expect(/tituloDeHoy\(/.test(c)).toBe(true);
+    expect(/areaMasFloja|NOMBRE_AREA/.test(c), 'la materia más floja es de «Yo»').toBe(false);
   });
 
   it('la racha en inicio es un chip, no una tarjeta', () => {
@@ -103,8 +103,8 @@ describe('inicio no acumula medición', () => {
     expect(/streak\.longestDays/.test(c), 'la racha larga es de «Yo»').toBe(false);
     expect(/perdonUsado/.test(c), 'el día perdonado es de «Yo»').toBe(false);
     expect(
-      /muestraRacha/.test(c),
-      'una racha de cero es un reproche: hay que seguir usando muestraRacha',
+      /textoDeRacha\(/.test(c),
+      'una racha de cero es un reproche: textoDeRacha devuelve null y el chip no se pinta',
     ).toBe(true);
   });
 
