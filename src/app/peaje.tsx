@@ -230,12 +230,11 @@ function PuertaDePreguntas({ conexion, ...props }: PropsDePreguntas & { conexion
   const { disponibles, rellenar } = useLote();
   /* Decided once, on the first render, and kept: the pool count
      changes while the fetch lands, and re-deciding would restart it. */
-  const decision = useRef<DecisionDePuerta | null>(null);
-  if (decision.current === null) decision.current = decidirPuerta(disponibles, conexion);
-  const [lista, setLista] = useState(decision.current === 'seguir');
+  const [decision] = useState<DecisionDePuerta>(() => decidirPuerta(disponibles, conexion));
+  const [lista, setLista] = useState(decision === 'seguir');
 
   useEffect(() => {
-    if (decision.current !== 'traer') return;
+    if (decision !== 'traer') return;
     let vivo = true;
     /* Whatever happens, the block starts: a failed fetch leaves the
        pool as it was and the screen below says so. */
@@ -245,7 +244,7 @@ function PuertaDePreguntas({ conexion, ...props }: PropsDePreguntas & { conexion
     return () => {
       vivo = false;
     };
-  }, [rellenar]);
+  }, [decision, rellenar]);
 
   if (!lista) {
     return (
