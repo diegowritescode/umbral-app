@@ -10,10 +10,18 @@ import {
 } from '@/shared/ui';
 import { Aviso } from '@/shared/ui/Aviso';
 import { EsqueletoLista } from '@/shared/ui/Esqueleto';
-import { NIVEL_POR_DEFECTO, NOMBRE_AREA, type Area, type Letra } from '@/shared/model/ingles';
+import {
+  NIVEL_POR_DEFECTO,
+  NOMBRE_AREA,
+  NOMBRE_CATEGORIA,
+  type Area,
+  type Letra,
+} from '@/shared/model/ingles';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useRepaso } from '@/features/repaso/hooks/useRepaso';
 import { useRegistrarRepaso } from '@/features/repaso/hooks/useRegistrarRepaso';
+import { useCuaderno } from '@/features/repaso/hooks/useCuaderno';
+import { losDeArriba, nadaQueRepasar, textoDeRestantes, textoDeVeces } from '@/features/repaso/model/cuaderno';
 import { PantallaRepaso } from '@/features/repaso/components/PantallaRepaso';
 import { ModalTutoria } from '@/features/tutoria/components/ModalTutoria';
 import type { ErrorPendiente } from '@/features/repaso/api/esquemas';
@@ -34,6 +42,7 @@ export default function RutaRepaso() {
   const { cargando: cargandoSesion, autenticado } = useSesion();
   const { datos, cargando, fallo, area, setArea, recargar } = useRepaso();
   const registrar = useRegistrarRepaso(recargar);
+  const cuaderno = useCuaderno();
 
   const [enSesion, setEnSesion] = useState(false);
   /**
@@ -81,6 +90,7 @@ export default function RutaRepaso() {
   }, [recargar]);
 
   const errores = datos?.pendientes ?? [];
+  const habla = losDeArriba(cuaderno.datos?.pendientes ?? []);
 
   /**
    * The outstanding mistakes grouped by subject, with their counts.
@@ -157,13 +167,55 @@ export default function RutaRepaso() {
         <View className="gap-1.5">
           <Texto estilo="titulo-grande">Repaso</Texto>
           <Texto estilo="apoyo">
-            Lo que fallaste vuelve aquí hasta que deje de fallarse.
+            Lo que fallaste, hablando o en las preguntas, vuelve aquí hasta que deje de fallarse.
           </Texto>
         </View>
 
         {cargando ? <EsqueletoLista filas={3} /> : null}
 
         {fallo ? <Aviso mensaje={fallo.mensaje} detalle={fallo.detalle} /> : null}
+
+        {/* The spoken half of the notebook (ADR 0052): what the coach
+            heard wrong, with the fix and why. First, because it is the
+            product's own material; the exercise rows below are the
+            inherited drill. A handful at a time, never the whole list. */}
+        {habla.mostrados.length > 0 ? (
+          <Tarjeta className="gap-4">
+            <View className="flex-row items-baseline justify-between gap-3">
+              <Texto estilo="rotulo">Al hablar</Texto>
+              <Texto estilo="apoyo">
+                {cuaderno.datos?.resumen.pendientes === 1
+                  ? '1 por repasar'
+                  : `${cuaderno.datos?.resumen.pendientes ?? 0} por repasar`}
+              </Texto>
+            </View>
+            {habla.mostrados.map((e) => (
+              <View key={e.id} className="gap-1.5 border-t border-linea pt-3">
+                <Texto estilo="apoyo">Dijiste: “{e.original}”</Texto>
+                <Text style={{ fontFamily: 'Inter_600SemiBold' }} className="text-[15px] text-texto">
+                  {e.corregido}
+                </Text>
+                <Texto estilo="apoyo">{e.explicacion}</Texto>
+                <View className="flex-row flex-wrap items-center gap-2 pt-1">
+                  <Chip tono="neutro">{NOMBRE_CATEGORIA[e.categoria]}</Chip>
+                  {e.veces > 1 ? <Chip tono="fallo">{textoDeVeces(e.veces)}</Chip> : null}
+                  <View className="flex-1" />
+                  <Boton
+                    variante="plano"
+                    ancho={false}
+                    cargando={cuaderno.repasando === e.id}
+                    alTocar={() => cuaderno.repasar(e.id)}
+                  >
+                    Ya lo repasé
+                  </Boton>
+                </View>
+              </View>
+            ))}
+            {textoDeRestantes(habla.restantes) ? (
+              <Texto estilo="apoyo">{textoDeRestantes(habla.restantes)}</Texto>
+            ) : null}
+          </Tarjeta>
+        ) : null}
 
         {/* One card, one row per subject. The old version had a
             progress bar, an area filter and an empty-state panel all
@@ -260,15 +312,15 @@ export default function RutaRepaso() {
             Two different kinds of nothing, and they are not the same
             message — one learner cleared their list, the other has not
             started. */}
-        {!cargando && errores.length === 0 ? (
+        {!cargando && !cuaderno.cargando && nadaQueRepasar(errores.length, habla.mostrados.length) ? (
           <View className="items-center gap-1.5 py-6">
             <Texto estilo="pregunta" className="text-center">
               Nada que repasar
             </Texto>
             <Texto estilo="apoyo" className="text-center">
               {resumen && resumen.corregidos > 0
-                ? 'Los que fallaste ya te salen. Entrena un rato y vuelve.'
-                : 'Aparecen aquí las que falles al entrenar.'}
+                ? 'Los que fallaste ya te salen. Habla un rato y vuelve.'
+                : 'Aparecen aquí los errores que hagas hablando y las preguntas que falles.'}
             </Texto>
           </View>
         ) : null}

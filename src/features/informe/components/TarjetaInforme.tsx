@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Chip, Tarjeta, Texto } from '@/shared/ui';
-import { NOMBRE_AREA } from '@/shared/model/ingles';
+import { NOMBRE_AREA, NOMBRE_TIPO_ERROR } from '@/shared/model/ingles';
 import { useInformeSemanal } from '../hooks/useInformeSemanal';
 import type {
   AccionDelPlan,
@@ -22,12 +22,10 @@ import type {
  * which is how next week's report can say whether it was done.
  */
 
-/** What each kind of mistake means, in words a sixteen-year-old uses. */
-const ERROR_LEGIBLE: Record<string, string> = {
-  error_calculo: 'te equivocas en las cuentas',
-  confunde_conceptos: 'mezclas dos ideas parecidas',
-  interpretacion_parcial: 'lees solo una parte del enunciado',
-};
+/* What each kind of wrong option means lives with the rest of the
+   English vocabulary (`NOMBRE_TIPO_ERROR`): the item generator names
+   the distractor types, the report repeats them in plain words. */
+const ERROR_LEGIBLE = NOMBRE_TIPO_ERROR;
 
 export function TarjetaInforme() {
   const { informe, cargando, fallo } = useInformeSemanal();
@@ -62,8 +60,8 @@ export function TarjetaInforme() {
             </Chip>
             <Texto estilo="apoyo">
               {masLento
-                ? `el examen te da ${datos.segundosDelExamenReal}s`
-                : `vas dentro de los ${datos.segundosDelExamenReal}s del examen`}
+                ? `la meta son ${datos.segundosDelExamenReal}s por pregunta`
+                : `vas dentro de la meta de ${datos.segundosDelExamenReal}s`}
             </Texto>
           </View>
         ) : null}

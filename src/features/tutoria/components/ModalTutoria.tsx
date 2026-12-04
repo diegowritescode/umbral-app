@@ -109,7 +109,7 @@ export function ModalTutoria({
             <Texto estilo="titulo">Repasemos esta pregunta</Texto>
             <Text className="mt-0.5 text-[13px] text-texto-apagado">
               {esperaDefensa
-                ? 'Primero cuéntame qué pensaste'
+                ? 'Primero cuéntame qué pensaste, en inglés'
                 : `Le quedan ${estado?.turnosRestantes ?? 0} mensajes`}
             </Text>
           </View>
@@ -216,7 +216,7 @@ export function ModalTutoria({
                   }`}
                 >
                   <Text
-                    accessibilityLabel={`${m.autor === 'estudiante' ? 'Usted' : 'Tutor'}: ${m.contenido}`}
+                    accessibilityLabel={`${m.autor === 'estudiante' ? 'Tú' : 'Coach'}: ${m.contenido}`}
                     className={`text-[14px] leading-6 ${
                       m.autor === 'estudiante' ? 'text-sobre-acento' : 'text-texto'
                     }`}
@@ -249,7 +249,7 @@ export function ModalTutoria({
                   editable={!enviando && Boolean(estado)}
                   multiline
                   placeholder={
-                    esperaDefensa ? `Porque pensé que la ${opcionElegida}…` : 'Escribe tu duda'
+                    esperaDefensa ? `Because I thought ${opcionElegida} was…` : 'Write your question in English'
                   }
                   placeholderTextColor={color.textoApagado}
                   accessibilityLabel={

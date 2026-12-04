@@ -51,6 +51,61 @@ export const NOMBRE_CORTO_AREA: Record<Area, string> = {
  * four and gets three renders `undefined` as a choice, which is worse
  * than rendering three.
  */
+/**
+ * Why a spoken slip happened, as the server's notebook names it
+ * (backend `CATEGORIAS_DE_ERROR`, ADR 0052). Named by cause, after the
+ * learner's own fossilised errors.
+ */
+export const CATEGORIAS_DE_ERROR = [
+  'orden_de_palabras',
+  'tiempo_verbal',
+  'preposicion',
+  'cantidad',
+  'adjetivo_adverbio',
+  'articulo',
+  'concordancia',
+  'calco_del_espanol',
+  'falso_amigo',
+  'colocacion',
+  'registro',
+  'otro',
+] as const;
+export const categoriaDeError = z.enum(CATEGORIAS_DE_ERROR);
+export type CategoriaDeError = z.infer<typeof categoriaDeError>;
+
+export const NOMBRE_CATEGORIA: Record<CategoriaDeError, string> = {
+  orden_de_palabras: 'Orden de las palabras',
+  tiempo_verbal: 'Tiempo verbal',
+  preposicion: 'Preposición',
+  cantidad: 'Cantidad',
+  adjetivo_adverbio: 'Adjetivo o adverbio',
+  articulo: 'Artículo',
+  concordancia: 'Concordancia',
+  calco_del_espanol: 'Calco del español',
+  falso_amigo: 'Falso amigo',
+  colocacion: 'Colocación',
+  registro: 'Registro',
+  otro: 'Otro',
+};
+
+/**
+ * What each kind of wrong option means, in plain words. These are the
+ * distractor types the item generator uses (backend validators); the
+ * weekly report names the one the learner falls for most.
+ */
+export const NOMBRE_TIPO_ERROR: Record<string, string> = {
+  calco_del_espanol: 'traduces desde el español',
+  falso_amigo: 'caes en falsos amigos',
+  forma_incorrecta: 'se te escapa la forma del verbo o la palabra',
+  colocacion_incorrecta: 'juntas palabras que en inglés no van juntas',
+  registro_inadecuado: 'el tono no es el de una entrevista',
+  interpretacion_parcial: 'lees solo una parte de la frase',
+  traduccion_literal: 'traduces palabra por palabra',
+  funcion_comunicativa_incorrecta: 'la frase no hace lo que querías (pedir, sugerir, rechazar…)',
+  similitud_lexica: 'eliges la palabra que se parece, no la que va',
+  fuera_contexto: 'la opción no encaja con el contexto',
+};
+
 export const opciones = z.record(letra, z.string()).or(
   z.object({
     A: z.string().optional(),
