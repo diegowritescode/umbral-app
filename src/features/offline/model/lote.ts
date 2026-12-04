@@ -1,4 +1,6 @@
 import type { PreguntaDelLote } from '../api/esquemas';
+import { AREAS, NIVELES } from '@/shared/model/ingles';
+import { TECHO } from './costoDelError';
 
 /**
  * When the pool needs topping up, and which questions a block uses.
@@ -15,10 +17,12 @@ export const POR_BLOQUE = 5;
 /* Refill while there is still more than a block left. Waiting until
    the pool is empty guarantees the learner meets an empty pool, since
    the refill needs the network the toll does not have. */
-const UMBRAL_RELLENO = POR_BLOQUE * 2;
+/* One full block at its longest: a pool that can still pay the worst
+   toll needs nothing; one that cannot is topped up at the next chance. */
+const UMBRAL_RELLENO = TECHO;
 
 /** The size to keep on the device. Several blocks, not a download. */
-export const TAMANO_DESEADO = 20;
+export const TAMANO_DESEADO = 30;
 
 export interface EstadoDelLote {
   readonly preguntas: readonly PreguntaDelLote[];
@@ -30,6 +34,23 @@ export interface EstadoDelLote {
 export function disponibles(estado: EstadoDelLote): PreguntaDelLote[] {
   const usadas = new Set(estado.usadas);
   return estado.preguntas.filter((p) => !usadas.has(p.id));
+}
+
+/**
+ * The pool without questions this app can no longer ask.
+ *
+ * The cache outlives the contract: the questions stored by the exam
+ * app (areas MAT, LC…) were still on disk when the skills became
+ * GRAM, VOC… A block built from them would queue answers the server
+ * rejects. Dropped on read, so the pool refills with the right ones.
+ */
+export function saneado(estado: EstadoDelLote): EstadoDelLote {
+  const validas = estado.preguntas.filter(
+    (p) =>
+      (AREAS as readonly string[]).includes(p.area) &&
+      (NIVELES as readonly string[]).includes(p.dificultad),
+  );
+  return validas.length === estado.preguntas.length ? estado : { ...estado, preguntas: validas };
 }
 
 export function haceFaltaRellenar(estado: EstadoDelLote): boolean {
