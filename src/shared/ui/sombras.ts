@@ -9,8 +9,8 @@ import { Platform } from 'react-native';
  * look unfinished beside the mockup.
  *
  * The artifact uses two stacked shadows: a tight 1px edge and a wide
- * soft pool (`0 1px 2px rgba(26,26,36,.05), 0 6px 16px -10px
- * rgba(26,26,36,.22)`). Android cannot stack them, so `elevation`
+ * soft pool (`0 1px 2px rgba(28,26,31,.05), 0 6px 16px -10px
+ * rgba(28,26,31,.22)`). Android cannot stack them, so `elevation`
  * approximates the pair — too low and the card vanishes into the
  * background, too high and it floats.
  */
@@ -20,7 +20,7 @@ export const sombra = {
   tarjeta: Platform.select({
     android: { elevation: 3 },
     default: {
-      shadowColor: '#1a1a24',
+      shadowColor: '#1c1a1f',
       shadowOffset: { width: 0, height: 3 },
       shadowOpacity: 0.1,
       shadowRadius: 8,
@@ -30,7 +30,7 @@ export const sombra = {
   flotante: Platform.select({
     android: { elevation: 10 },
     default: {
-      shadowColor: '#1a1a24',
+      shadowColor: '#1c1a1f',
       shadowOffset: { width: 0, height: 9 },
       shadowOpacity: 0.18,
       shadowRadius: 20,

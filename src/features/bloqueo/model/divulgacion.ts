@@ -70,7 +70,7 @@ export interface Divulgacion {
 export const DIVULGACION_USO_DE_APPS: Divulgacion = {
   titulo: 'Antes de darnos este permiso',
   queRecogemos:
-    'LanguageLock necesita ver qué app tienes abierta, para poner las preguntas encima cuando abras una de las que escogiste bloquear.',
+    'Umbral necesita ver qué app tienes abierta, para poner las preguntas encima cuando abras una de las que escogiste bloquear.',
   aDondeVa:
     'Eso se queda en tu teléfono. No lo enviamos a ningún servidor, no lo guardamos fuera del aparato y nadie más lo ve.',
   puntos: [

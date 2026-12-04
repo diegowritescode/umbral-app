@@ -19,13 +19,13 @@ dist/
 # the whole branch: the limit is 100 MB per file. They were stripped
 # with filter-branch, and this line is what stops the next one.
 #
-# Builds go to a GitHub release (diegowritescode/LanguageLock), not
+# Builds go to a GitHub release (diegowritescode/umbral-app), not
 # into the repo — an APK is an artefact of the source beside it, so
 # versioning it stores the same thing twice.
 *.apk
 *.aab
 
-# LanguageLock: secretos que los patrones heredados no atrapan.
+# Umbral: secretos que los patrones heredados no atrapan.
 .env
 .env.*
 !.env.example

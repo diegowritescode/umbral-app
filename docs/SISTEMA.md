@@ -3,6 +3,11 @@
 Validated as an artifact first, then built here:
 <https://claude.ai/artifact/UMP3vGbbEscbtf67Dbcfd2>
 
+**Since 3 Dec 2026 the colours, the name and the voice are Umbral's**, from
+<https://claude.ai/artifact/HD7drUSjeskG4EVS8pVtG8>. The structure, the
+components and their sizes did not change; only the values in `tokens.ts`,
+the icons and the copy did. For colour, that page is now the spec.
+
 The artifact is the spec. If this app and that page disagree about a colour, a
 size or a layout, the page is right and the app is wrong. The two exceptions are
 recorded at the bottom of this file — both are cases where the artifact's value
@@ -146,5 +151,8 @@ Two values, both measured and both changed on purpose:
 |---|---|---|---|
 | `ganado` | `#2f9e68` | `#258055` | white text on the lighter green measured 3,38:1, and "Cobrar 15 minutos" is a green button with white text |
 | `bordeControl` | `#d6d4e6` | `#8c8a9e` | 1,46:1 against white |
+
+Both were superseded by Umbral's palette (`ganado` `#1f7a4e`, `bordeControl`
+`#8a8478`), which passes the same measurements with no exceptions.
 
 Anything else that drifts is a bug in the app, not a decision.

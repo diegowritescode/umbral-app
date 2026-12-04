@@ -66,8 +66,8 @@ export const ACCION_SECUNDARIA = { type: 'openApp' } as const;
  * import the stylesheet, but it can be handed the same numbers.
  *
  * Measured against the tokens, all four pass AA:
- * white on `acento` 5,18:1 · `texto` on `fondo` 16,06:1 ·
- * `textoApagado` on `fondo` 5,00:1 · `acentoTexto` on `fondo` 5,88:1.
+ * white on `acento` 6,78:1 · `texto` on `fondo` 15,72:1 ·
+ * `textoApagado` on `fondo` 5,95:1 · `acentoTexto` on `fondo` 7,34:1.
  *
  * The icon is deliberately left alone. Android falls back to the
  * blocked app's own icon, and Instagram's face is the right one here:
