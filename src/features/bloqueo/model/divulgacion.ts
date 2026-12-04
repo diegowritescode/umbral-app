@@ -37,11 +37,14 @@
  * nothing. `notifications` is not here either — Android asks for it
  * with its own system dialog and it reads nothing.
  *
- * `usageAccess` is the whole list today. It is the one that lets the
- * app see which app is in the foreground, which is personal data
- * about what the learner does on their phone.
+ * `usageAccess` lets the app see which app is in the foreground,
+ * which is personal data about what the learner does on their phone.
+ * `accessibility` (backend ADR 0058) is the accessibility detector:
+ * Android tells the app when one of the blocked apps comes forward,
+ * in any profile. It reads no window content, but it is the same kind
+ * of data, so it gets its own disclosure before Settings.
  */
-export const PASOS_QUE_LEEN_DATOS: readonly string[] = ['usageAccess'];
+export const PASOS_QUE_LEEN_DATOS: readonly string[] = ['usageAccess', 'accessibility'];
 
 export function necesitaDivulgacion(pasoId: string): boolean {
   return PASOS_QUE_LEEN_DATOS.includes(pasoId);
@@ -83,6 +86,36 @@ export const DIVULGACION_USO_DE_APPS: Divulgacion = {
   aceptar: 'Entiendo, ir a Ajustes',
   rechazar: 'Ahora no',
 };
+
+/**
+ * The disclosure for the accessibility detector.
+ *
+ * Its second sentence onwards matches the description Android shows
+ * next to the toggle (`expo_st_accessibility_description`, overridden
+ * in Spanish by `plugins/textos-de-accesibilidad.js`), which is what
+ * a reviewer reads against the in-app disclosure.
+ */
+export const DIVULGACION_ACCESIBILIDAD: Divulgacion = {
+  titulo: 'Antes de activar «Reaccionar al instante»',
+  queRecogemos:
+    'Umbral usa un servicio de accesibilidad de Android para enterarse en el momento en que abres una de las apps que escogiste bloquear, y poner el peaje encima.',
+  aDondeVa:
+    'Ese aviso se queda en tu teléfono. No lo enviamos a ningún servidor y nadie más lo ve.',
+  puntos: [
+    'Solo recibe el nombre de la app que se abrió, nunca lo que hay en tu pantalla.',
+    'También ve las copias de una app (Apps duales) y otros perfiles, que de otro modo esquivan el bloqueo.',
+    'Es opcional, y puedes apagarlo cuando quieras en Ajustes › Accesibilidad.',
+  ],
+  aceptar: 'Entiendo, ir a Ajustes',
+  rechazar: 'Ahora no',
+};
+
+/** The disclosure shown before this step, or null when it needs none. */
+export function divulgacionPara(pasoId: string): Divulgacion | null {
+  if (pasoId === 'usageAccess') return DIVULGACION_USO_DE_APPS;
+  if (pasoId === 'accessibility') return DIVULGACION_ACCESIBILIDAD;
+  return null;
+}
 
 /**
  * Whether this learner has already agreed, for this permission.

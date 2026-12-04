@@ -153,3 +153,23 @@ describe('el permiso no se pide sin consentir', () => {
     ).toBe(false);
   });
 });
+
+describe('la divulgación del servicio de accesibilidad (ADR 0058)', () => {
+  it('pide su propia divulgación, distinta a la del uso de apps', async () => {
+    const { divulgacionPara, DIVULGACION_ACCESIBILIDAD, DIVULGACION_USO_DE_APPS, necesitaDivulgacion } =
+      await import('./divulgacion');
+    expect(necesitaDivulgacion('accessibility')).toBe(true);
+    expect(divulgacionPara('accessibility')).toBe(DIVULGACION_ACCESIBILIDAD);
+    expect(divulgacionPara('usageAccess')).toBe(DIVULGACION_USO_DE_APPS);
+    expect(divulgacionPara('overlay')).toBeNull();
+  });
+
+  it('dice qué recibe, que no lee la pantalla, que no sale del teléfono y que es opcional', async () => {
+    const { DIVULGACION_ACCESIBILIDAD: d } = await import('./divulgacion');
+    const todo = [d.queRecogemos, d.aDondeVa, ...d.puntos].join(' ');
+    expect(todo).toMatch(/nunca lo que hay en tu pantalla/);
+    expect(todo).toMatch(/se queda en tu teléfono/);
+    expect(todo).toMatch(/opcional/i);
+    expect(todo).toMatch(/Apps duales/);
+  });
+});

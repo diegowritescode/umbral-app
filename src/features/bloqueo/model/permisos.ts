@@ -47,6 +47,10 @@ const NOMBRES: Record<string, { nombre: string; porQue: string }> = {
     nombre: 'Seguir viva en segundo plano',
     porQue: 'Opcional. Sin esto Android puede apagarnos y el bloqueo falla.',
   },
+  accessibility: {
+    nombre: 'Reaccionar al instante',
+    porQue: 'Opcional. El escudo sale apenas abres la app, también si es una copia (Apps duales).',
+  },
   backgroundAutostart: {
     nombre: 'Arrancar sola al prender el teléfono',
     porQue: 'Opcional, y solo en algunas marcas.',

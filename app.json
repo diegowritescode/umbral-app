@@ -63,6 +63,7 @@
         }
       ],
       "./plugins/sin-lo-que-no-usamos",
+      "./plugins/textos-de-accesibilidad",
       "expo-screen-time",
       [
         "expo-splash-screen",
@@ -97,11 +98,9 @@
         "android": {
           "features": [
             "blocking",
-            "usageReports",
-            "blocking",
             "usageReports"
           ],
-          "accessibilityEngine": false
+          "accessibilityEngine": true
         }
       },
       "eas": {

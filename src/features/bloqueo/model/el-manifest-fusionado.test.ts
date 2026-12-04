@@ -67,20 +67,13 @@ describe.skipIf(!existe)('el manifest fusionado que Play va a leer', () => {
     expect(manifest.includes('BIND_DEVICE_ADMIN')).toBe(false);
   });
 
-  it('no declara un AccessibilityService', () => {
-    /* `accessibilityEngine: false` keeps this out. Turning it on
-       costs a Play Console declaration, a demo video, listing
-       documentation, and Google's instruction to «use more narrowly
-       scoped APIs and permissions in lieu of the Accessibility API
-       when possible» — which UsageStats plus an overlay already is.
-       It is also the single biggest review risk this app could take
-       on, so the absence is worth pinning at the output. */
-    expect(
-      manifest.includes('android.accessibilityservice'),
-      'apareció un AccessibilityService: cambia por completo la revisión de Play',
-    ).toBe(false);
-
-    expect(manifest.includes('BIND_ACCESSIBILITY_SERVICE')).toBe(false);
+  it('declara solo el servicio de accesibilidad de la librería (ADR 0058)', () => {
+    /* Umbral turns the accessibility detector on: a personal APK, not
+       a Play listing. Pinned at the output so a second service, from
+       another library, cannot ride in behind it unnoticed. */
+    const servicios = manifest.match(/android:permission="android\.permission\.BIND_ACCESSIBILITY_SERVICE"/g) ?? [];
+    expect(servicios.length).toBe(1);
+    expect(manifest.includes('expo.modules.screentime.ScreenTimeAccessibilityService')).toBe(true);
   });
 
   it('no pide QUERY_ALL_PACKAGES', () => {
