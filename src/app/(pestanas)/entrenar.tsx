@@ -15,6 +15,8 @@ import {
   type Dificultad,
 } from '@/shared/model/ingles';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
+import { useFicha } from '@/features/ficha/hooks/useFicha';
+import { nivelParaEntrenar } from '@/features/ficha/model/ficha';
 import { useExamen } from '@/features/examen/hooks/useExamen';
 import { PantallaExamen } from '@/features/examen/components/PantallaExamen';
 import { PantallaResultados } from '@/features/examen/components/PantallaResultados';
@@ -77,6 +79,7 @@ export default function RutaEntrenar() {
   const router = useRouter();
   const { cargando, autenticado } = useSesion();
   const examen = useExamen();
+  const { ficha } = useFicha();
 
   /* Inicio, «Mis materias» and the weekly report all link here with
      the area they named, so «Practicar Ciencias Naturales» opens
@@ -101,7 +104,13 @@ export default function RutaEntrenar() {
   useEffect(() => {
     if ((AREAS as readonly string[]).includes(areaPedida ?? '')) setArea(areaPedida as Area);
   }, [areaPedida]);
-  const [dificultad, setDificultad] = useState<Dificultad>(NIVEL_POR_DEFECTO);
+  /* Null until the learner taps a level: until then the run follows
+     their rung (ADR 0056), and keeps following it when the rung moves
+     while this tab stays mounted. A failed file leaves the old default;
+     it never guesses a level. */
+  const [nivelElegido, setDificultad] = useState<Dificultad | null>(null);
+  const nivelDelEscalon = ficha?.nivelDePreguntas;
+  const dificultad = nivelParaEntrenar(nivelElegido, nivelDelEscalon, NIVEL_POR_DEFECTO);
   const [cantidad, setCantidad] = useState<number>(5);
 
   if (cargando) return null;
@@ -175,6 +184,9 @@ export default function RutaEntrenar() {
               <Ficha key={n} estira elegida={dificultad === n} etiqueta={n} alTocar={() => setDificultad(n)} />
             ))}
           </View>
+          {nivelDelEscalon ? (
+            <Texto estilo="apoyo">Tu nivel: {nivelDelEscalon}, por tu escalón de conversación.</Texto>
+          ) : null}
         </View>
 
         <View className="gap-3">
