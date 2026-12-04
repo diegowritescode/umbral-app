@@ -4,6 +4,7 @@ import { Boton, Encabezado, Tarjeta, Texto } from '@/shared/ui';
 import {
   FRANJA_POR_DEFECTO,
   formatoHora,
+  liberaMasTiempo,
   moverHora,
   problemaDeFranja,
   textoDeFranja,
@@ -76,6 +77,13 @@ export function EditorDeFranja({
         ) : null}
 
         {problema ? <Texto estilo="apoyo">{problema}</Texto> : null}
+
+        {/* Said before the tap, so the wait is not a surprise. */}
+        {cambiado && !problema && liberaMasTiempo(franja, borrador) ? (
+          <Texto estilo="apoyo">
+            Esto deja más tiempo sin bloqueo: pide 10 minutos de espera y decir la frase.
+          </Texto>
+        ) : null}
 
         {cambiado ? (
           <Boton

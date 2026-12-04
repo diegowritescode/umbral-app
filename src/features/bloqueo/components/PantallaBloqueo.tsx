@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Boton, Chip, Encabezado, Tarjeta, Texto } from '@/shared/ui';
 import { ModalDivulgacion } from './ModalDivulgacion';
@@ -7,9 +7,15 @@ import { Aviso } from '@/shared/ui/Aviso';
 import { EsqueletoLista } from '@/shared/ui/Esqueleto';
 import { ChipDePermiso } from './ChipDePermiso';
 import { ordenar, textoDelBoton } from '../model/permisos';
-import { useBloqueo } from '../hooks/useBloqueo';
+import type { Bloqueo } from '../hooks/useBloqueo';
+import type { EsperaDelBloqueo } from '../model/acciones';
 import { EditorDeFranja } from './EditorDeFranja';
-import { estadoDeLasApps, textoDeHorarioLibre } from '../model/franja';
+import {
+  estadoDeLasApps,
+  liberaMasTiempo,
+  textoDeHorarioLibre,
+  type FranjaLibre,
+} from '../model/franja';
 
 /**
  * Setting up the toll: permissions, then apps.
@@ -25,13 +31,23 @@ import { estadoDeLasApps, textoDeHorarioLibre } from '../model/franja';
  * «Volver» is flat and never competes with it.
  */
 export function PantallaBloqueo({
+  bloqueo,
+  espera,
+  tarjetaDeEspera,
   alElegirApps,
   alVolver,
 }: {
+  /* Owned by the route, which also hosts the picker: one instance, so
+     what the picker changes is what this screen shows. */
+  bloqueo: Bloqueo;
+  /* The wait before lowering protection (backend ADR 0060). It lives
+     in `proteccion`, which talks to the server; this screen only asks
+     for it and shows the card the route renders. */
+  espera: EsperaDelBloqueo;
+  tarjetaDeEspera: ReactNode;
   alElegirApps: () => void;
   alVolver: () => void;
 }) {
-  const bloqueo = useBloqueo();
 
   /* Once per visit, after everything is read: the first launch after
      the update holds the old all-day block, and the free hours exist
@@ -83,6 +99,15 @@ export function PantallaBloqueo({
     franja: bloqueo.franja,
     ahora: new Date(),
   });
+  /* A window that frees any minute the old one kept blocked is less
+     protection, and waits like the rest (backend ADR 0060). A narrower
+     one, or none, applies at once. */
+  const guardarFranja = async (nueva: FranjaLibre | null) => {
+    if (liberaMasTiempo(bloqueo.franja, nueva)) await espera.solicitar({ tipo: 'franja', nueva });
+    else await bloqueo.cambiarFranja(nueva);
+  };
+  const esperandoQuitar = espera.pendiente?.tipo === 'quitar-todo';
+
   const n = bloqueo.appsSeleccionadas;
   const resumen =
     estado === 'bloqueadas'
@@ -213,6 +238,8 @@ export function PantallaBloqueo({
       <View className="gap-2.5">
         <Encabezado rotulo="Qué se bloquea" />
 
+        {tarjetaDeEspera}
+
         {bloqueo.listo ? (
           <>
             {bloqueo.appsSeleccionadas === 0 ? (
@@ -279,9 +306,18 @@ export function PantallaBloqueo({
                 system that dropped the block on its own. */}
             {bloqueo.appsSeleccionadas > 0 ? (
               estado !== 'sin-bloquear' ? (
-                <Boton variante="plano" alTocar={() => void bloqueo.quitarTodo()}>
-                  Quitar el bloqueo de todas
-                </Boton>
+                /* Not `quitarTodo` directly: it waits ten minutes and
+                   asks for the sentence (backend ADR 0060). Hidden
+                   while that request is pending, because the card
+                   above is already it. */
+                esperandoQuitar ? null : (
+                  <Boton
+                    variante="plano"
+                    alTocar={() => void espera.solicitar({ tipo: 'quitar-todo' })}
+                  >
+                    Quitar el bloqueo de todas
+                  </Boton>
+                )
               ) : (
                 <>
                   <Boton variante="principal" alTocar={() => void bloqueo.aplicar()}>
@@ -318,7 +354,7 @@ export function PantallaBloqueo({
         <EditorDeFranja
           key={JSON.stringify(bloqueo.franja)}
           franja={bloqueo.franja}
-          alGuardar={bloqueo.cambiarFranja}
+          alGuardar={guardarFranja}
         />
       ) : null}
 

@@ -141,6 +141,11 @@ export interface OpcionesPeticion<T> {
   readonly ruta: string;
   readonly metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   readonly cuerpo?: unknown;
+  /* A multipart body instead of JSON: today only the spoken sentence
+     that lowers protection (backend ADR 0060), whose recording goes up
+     as a file. No `Content-Type` is set for it, so fetch writes the
+     boundary itself. */
+  readonly formulario?: FormData;
   /** The shape this call promises to return. */
   readonly esquema: z.ZodType<T>;
   /** Public endpoints (sign-in, sign-up) send no token. */
@@ -161,13 +166,14 @@ export async function pedir<T>({
   ruta,
   metodo = 'GET',
   cuerpo,
+  formulario,
   esquema,
   conSesion = true,
   cabecerasExtra,
   yaReintentado = false,
 }: OpcionesPeticion<T>): Promise<Resultado<T>> {
   const cabeceras: Record<string, string> = {
-    'Content-Type': 'application/json',
+    ...(formulario ? {} : { 'Content-Type': 'application/json' }),
     ...(await cabecerasConSesion(conSesion)),
   };
 
@@ -189,7 +195,7 @@ export async function pedir<T>({
     respuesta = await fetch(`${entorno.apiUrl}${ruta}`, {
       method: metodo,
       headers: cabeceras,
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      body: formulario ?? (cuerpo === undefined ? undefined : JSON.stringify(cuerpo)),
       signal: abortador.signal,
     });
   } catch (error) {
@@ -247,7 +253,7 @@ export async function pedir<T>({
     if (codigo === 'sin_sesion' && conSesion && !yaReintentado) {
       const nueva = await renovarSesion();
       if (nueva) {
-        return pedir({ ruta, metodo, cuerpo, esquema, conSesion, cabecerasExtra, yaReintentado: true });
+        return pedir({ ruta, metodo, cuerpo, formulario, esquema, conSesion, cabecerasExtra, yaReintentado: true });
       }
     }
 

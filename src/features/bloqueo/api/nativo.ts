@@ -152,6 +152,19 @@ export const nativo = {
      hours are on» from «the shield is down». */
   actividades: () => llamar<string[]>('getMonitoredActivities'),
 
+  /* Selection arithmetic (backend ADR 0060). `unir` saves the union of
+     the sources under the target, which may be one of them;
+     `restar` saves `de` minus `menos`, and writes nothing if either is
+     missing — which is why callers delete the target first. */
+  unir: (destino: string, fuentes: string[]) => llamar<void>('mergeSelections', destino, fuentes),
+
+  restar: (destino: string, de: string, menos: string) =>
+    llamar<void>('subtractSelection', destino, de, menos),
+
+  borrarSeleccion: (id: string) => llamar<void>('deleteSelection', id),
+
+  existeSeleccion: (id: string) => llamar<boolean>('hasSelection', id),
+
   /* Presses on the shield since the last read, oldest first. Reading
      clears them — hence "drain" — so whoever calls this owns them. */
   pulsacionesDelEscudo: () =>

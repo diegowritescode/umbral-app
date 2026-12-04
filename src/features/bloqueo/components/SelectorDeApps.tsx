@@ -1,7 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { View } from 'react-native';
 import { Texto } from '@/shared/ui';
-import { SELECCION } from '../model/escudo';
 
 /**
  * The app picker, on its own screen.
@@ -18,8 +17,11 @@ import { SELECCION } from '../model/escudo';
  * height.
  */
 export function SelectorDeApps({
+  seleccion,
   alCambiar,
 }: {
+  /** The selection the picker edits: the draft (backend ADR 0060). */
+  seleccion: string;
   /** Called on every change, because selecting is what blocks. */
   alCambiar: () => void;
 }) {
@@ -72,7 +74,7 @@ export function SelectorDeApps({
 
   return (
     <Picker
-      selectionId={SELECCION}
+      selectionId={seleccion}
       style={{ flex: 1 }}
       searchPlaceholder="Buscar una app"
       emptyText="Este teléfono no reporta apps que se puedan bloquear."
