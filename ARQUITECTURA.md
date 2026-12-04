@@ -1,5 +1,7 @@
 # Arquitectura
 
+> **Heredado de AICFES (3 dic 2026).** Umbral nació como copia de la app móvil de AICFES (ADR 0038 y 0039 en [umbral-backend](https://github.com/diegowritescode/umbral-backend/tree/main/docs/adr)). Las capas, las reglas y las pruebas de arquitectura que describe este documento siguen valiendo; las cifras de «El problema que esto resuelve» son del frontend web de AICFES, el punto de partida de entonces.
+
 Para Android y web desde el mismo código. Este documento dice **qué va
 dónde y por qué**, porque la razón es lo que se pierde primero.
 
