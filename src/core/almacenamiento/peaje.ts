@@ -39,6 +39,9 @@ const CLAVE_FRANJA = 'aicfes.bloqueo.franjaLibre';
    ADR 0060). Stored because the wait must survive closing the app:
    a wait that restarts on every launch is a wall, not a wait. */
 const CLAVE_SOLICITUD = 'aicfes.bloqueo.solicitud';
+/* Emergencies spent and not yet told to the server, by moment (backend
+   ADR 0061). Often spent offline, so they wait here with their date. */
+const CLAVE_AVISOS = 'aicfes.bloqueo.avisosPendientes';
 
 async function leerJson<T>(clave: string): Promise<T | null> {
   try {
@@ -79,6 +82,10 @@ export const almacenPeaje = {
   leerFranja: <T>() => leerJson<T>(CLAVE_FRANJA),
 
   guardarFranja: (franja: unknown) => escribirJson(CLAVE_FRANJA, franja),
+
+  leerAvisos: <T>() => leerJson<T>(CLAVE_AVISOS),
+
+  guardarAvisos: (avisos: unknown) => escribirJson(CLAVE_AVISOS, avisos),
 
   leerSolicitud: <T>() => leerJson<T>(CLAVE_SOLICITUD),
 

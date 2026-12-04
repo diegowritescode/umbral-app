@@ -152,6 +152,10 @@ export const nativo = {
      hours are on» from «the shield is down». */
   actividades: () => llamar<string[]>('getMonitoredActivities'),
 
+  /* Stretches when the shield should have applied and could not
+     (backend ADR 0061): times, a reason and a scope, never an app. */
+  huecos: (desde?: number) => llamar<unknown[]>('getEnforcementGaps', desde),
+
   /* Selection arithmetic (backend ADR 0060). `unir` saves the union of
      the sources under the target, which may be one of them;
      `restar` saves `de` minus `menos`, and writes nothing if either is

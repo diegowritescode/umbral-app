@@ -15,6 +15,7 @@ import {
   usarEmergencia,
   type UsoDeEmergencia,
 } from '@/features/offline/model/emergencia';
+import { avisarEmergencia } from '@/features/proteccion/api/eventos';
 
 /**
  * The choices, when the learner taps "Ver opciones" on the shield.
@@ -88,6 +89,8 @@ function Opciones() {
     const siguiente = usarEmergencia(uso);
     setUso(siguiente);
     await almacenPeaje.guardarEmergencias(siguiente);
+    /* Told to the server for the weekly report (backend ADR 0061). */
+    void avisarEmergencia();
 
     concedido.current = true;
     await bloqueo.conceder(MINUTOS_DE_EMERGENCIA);
