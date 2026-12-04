@@ -32,6 +32,9 @@ const CLAVE_OMITIDOS = 'aicfes.bloqueo.permisosOmitidos';
    learner who revokes it in Settings has withdrawn the agreement
    too, so the screen re-asks. */
 const CLAVE_CONSENTIDOS = 'aicfes.bloqueo.permisosConsentidos';
+/* The free hours (backend ADR 0059): the window, or an explicit «off».
+   Absent means never chosen, which the feature reads as its default. */
+const CLAVE_FRANJA = 'aicfes.bloqueo.franjaLibre';
 
 async function leerJson<T>(clave: string): Promise<T | null> {
   try {
@@ -68,6 +71,10 @@ export const almacenPeaje = {
 
   guardarPermisosConsentidos: (ids: readonly string[]) =>
     escribirJson(CLAVE_CONSENTIDOS, ids),
+
+  leerFranja: <T>() => leerJson<T>(CLAVE_FRANJA),
+
+  guardarFranja: (franja: unknown) => escribirJson(CLAVE_FRANJA, franja),
 
   guardarSesion: (sesion: unknown) => escribirJson(CLAVE_SESION, sesion),
 

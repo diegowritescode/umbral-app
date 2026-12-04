@@ -136,6 +136,22 @@ export const nativo = {
 
   accionesDelEscudo: (config: unknown) => llamar<void>('setShieldActions', config),
 
+  /* A daily schedule that blocks a selection during its interval
+     (backend ADR 0059). Kept by the native engine, so it holds with
+     the app closed and after a reboot. Same name again updates in
+     place, but an interval in progress keeps its shields — which is
+     why `aplicar` stops it first rather than relying on that. */
+  monitorear: (config: unknown) => llamar<void>('startMonitoring', config),
+
+  /* Stops one schedule and lifts its shields; the manual block and the
+     other schedules are untouched. */
+  dejarDeMonitorear: (nombre: string) => llamar<void>('stopMonitoring', nombre),
+
+  /* The schedules this app started (the module's own meters are not
+     listed). How the screen tells «the shield is down because the free
+     hours are on» from «the shield is down». */
+  actividades: () => llamar<string[]>('getMonitoredActivities'),
+
   /* Presses on the shield since the last read, oldest first. Reading
      clears them — hence "drain" — so whoever calls this owns them. */
   pulsacionesDelEscudo: () =>

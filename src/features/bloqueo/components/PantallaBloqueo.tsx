@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Boton, Chip, Encabezado, Tarjeta, Texto } from '@/shared/ui';
 import { ModalDivulgacion } from './ModalDivulgacion';
@@ -7,6 +8,8 @@ import { EsqueletoLista } from '@/shared/ui/Esqueleto';
 import { ChipDePermiso } from './ChipDePermiso';
 import { ordenar, textoDelBoton } from '../model/permisos';
 import { useBloqueo } from '../hooks/useBloqueo';
+import { EditorDeFranja } from './EditorDeFranja';
+import { estadoDeLasApps, textoDeHorarioLibre } from '../model/franja';
 
 /**
  * Setting up the toll: permissions, then apps.
@@ -29,6 +32,17 @@ export function PantallaBloqueo({
   alVolver: () => void;
 }) {
   const bloqueo = useBloqueo();
+
+  /* Once per visit, after everything is read: the first launch after
+     the update holds the old all-day block, and the free hours exist
+     only on paper until something applies them (`necesitaSincronizar`). */
+  const sincronizado = useRef(false);
+  const { cargando, franjaLeida, sincronizarHorario } = bloqueo;
+  useEffect(() => {
+    if (cargando || !franjaLeida || sincronizado.current) return;
+    sincronizado.current = true;
+    void sincronizarHorario();
+  }, [cargando, franjaLeida, sincronizarHorario]);
 
   if (bloqueo.cargando) {
     return (
@@ -62,6 +76,20 @@ export function PantallaBloqueo({
      is restricted by the system. */
   const todoRestringido =
     !bloqueo.siguiente && bloqueo.pasos.some((p) => !p.concedido);
+
+  const estado = estadoDeLasApps({
+    bloqueado: bloqueo.bloqueado,
+    horarioActivo: bloqueo.horarioActivo,
+    franja: bloqueo.franja,
+    ahora: new Date(),
+  });
+  const n = bloqueo.appsSeleccionadas;
+  const resumen =
+    estado === 'bloqueadas'
+      ? `${n} ${n === 1 ? 'app bloqueada' : 'apps bloqueadas'}`
+      : estado === 'horario-libre'
+        ? `${n} ${n === 1 ? 'app escogida' : 'apps escogidas'}, en horario libre`
+        : `${n} ${n === 1 ? 'app escogida, sin bloquear' : 'apps escogidas, sin bloquear'}`;
 
   return (
     <>
@@ -207,11 +235,7 @@ export function PantallaBloqueo({
               <Pressable
                 onPress={alElegirApps}
                 accessibilityRole="button"
-                accessibilityLabel={`${
-                  bloqueo.bloqueado
-                    ? `${bloqueo.appsSeleccionadas} ${bloqueo.appsSeleccionadas === 1 ? 'app bloqueada' : 'apps bloqueadas'}`
-                    : `${bloqueo.appsSeleccionadas} ${bloqueo.appsSeleccionadas === 1 ? 'app escogida, sin bloquear' : 'apps escogidas, sin bloquear'}`
-                }. Cambiar`}
+                accessibilityLabel={`${resumen}. Cambiar`}
               >
                 <Tarjeta className="flex-row items-center justify-between gap-3">
                   {/* "Bloqueada" only when the system says it is. The
@@ -225,7 +249,11 @@ export function PantallaBloqueo({
                         : `${bloqueo.appsSeleccionadas} apps`}
                     </Texto>
                     <Texto estilo="apoyo">
-                      {bloqueo.bloqueado ? 'Bloqueadas ahora' : 'Escogidas, sin bloquear'}
+                      {estado === 'bloqueadas'
+                        ? 'Bloqueadas ahora'
+                        : estado === 'horario-libre' && bloqueo.franja
+                          ? textoDeHorarioLibre(bloqueo.franja)
+                          : 'Escogidas, sin bloquear'}
                     </Texto>
                   </View>
                   <Texto estilo="cuerpo" className="text-acento-texto">
@@ -250,7 +278,7 @@ export function PantallaBloqueo({
                 IS that situation, however it was reached — including a
                 system that dropped the block on its own. */}
             {bloqueo.appsSeleccionadas > 0 ? (
-              bloqueo.bloqueado ? (
+              estado !== 'sin-bloquear' ? (
                 <Boton variante="plano" alTocar={() => void bloqueo.quitarTodo()}>
                   Quitar el bloqueo de todas
                 </Boton>
@@ -283,6 +311,16 @@ export function PantallaBloqueo({
           </Tarjeta>
         )}
       </View>
+
+      {/* Only once the shield can work: free hours for a block that
+          cannot go up are a setting with nothing to act on. */}
+      {bloqueo.listo && bloqueo.franjaLeida ? (
+        <EditorDeFranja
+          key={JSON.stringify(bloqueo.franja)}
+          franja={bloqueo.franja}
+          alGuardar={bloqueo.cambiarFranja}
+        />
+      ) : null}
 
       {/* Flat: the screen's own action is one of the buttons above,
           and a second outlined button at the bottom pulled the eye

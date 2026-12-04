@@ -22,6 +22,15 @@ import {
   TEXTOS_DEL_ESCUDO,
   segundosDeDesbloqueo,
 } from '../model/escudo';
+import {
+  ACTIVIDAD_HORARIO,
+  enFranjaLibre,
+  franjaParaGuardar,
+  horarioDelBloqueo,
+  leerFranjaGuardada,
+  necesitaSincronizar,
+  type FranjaLibre,
+} from '../model/franja';
 
 /**
  * Blocking, from the app's side.
@@ -40,6 +49,10 @@ export function useBloqueo() {
   const [cargando, setCargando] = useState(true);
   const [sinPasos, setSinPasos] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
+  /* Whether the free-hours schedule is running in the native engine
+     (backend ADR 0059). Read from the engine, never assumed from the
+     stored window: the two disagree right after the update. */
+  const [horarioActivo, setHorarioActivo] = useState(false);
 
   const refrescar = useCallback(async () => {
     const hay = await nativo.disponible();
@@ -49,10 +62,11 @@ export function useBloqueo() {
       return;
     }
 
-    const [permisos, estado, meta] = await Promise.all([
+    const [permisos, estado, meta, actividades] = await Promise.all([
       nativo.permisos(),
       nativo.estaBloqueado(),
       nativo.cuantasApps(SELECCION),
+      nativo.actividades(),
     ]);
 
     if (permisos.ok) {
@@ -77,6 +91,7 @@ export function useBloqueo() {
     }
     if (estado.ok) setBloqueado(estado.valor);
     if (meta.ok) setAppsSeleccionadas(meta.valor?.applicationCount ?? 0);
+    if (actividades.ok) setHorarioActivo((actividades.valor ?? []).includes(ACTIVIDAD_HORARIO));
 
     setCargando(false);
   }, []);
@@ -109,8 +124,20 @@ export function useBloqueo() {
   const [consentidos, setConsentidos] = useState<readonly string[]>([]);
   const [divulgando, setDivulgando] = useState<string | null>(null);
 
+  /* The free hours. Null until read, then the window or «off». Read
+     once per mount like the skips: the store is the source, and a
+     window changed on this screen is written there before anything
+     else happens. */
+  const [franja, setFranja] = useState<FranjaLibre | null>(null);
+  const [franjaLeida, setFranjaLeida] = useState(false);
+
   useEffect(() => {
     let vivo = true;
+    void almacenPeaje.leerFranja<unknown>().then((guardada) => {
+      if (!vivo) return;
+      setFranja(leerFranjaGuardada(guardada));
+      setFranjaLeida(true);
+    });
     void almacenPeaje.leerPermisosOmitidos().then((guardados) => {
       if (vivo && guardados) setOmitidos(guardados);
     });
@@ -236,7 +263,10 @@ export function useBloqueo() {
    * separate Block button leaves a state where something is picked
    * and nothing is blocked, and no label makes that clear.
    */
-  const aplicar = useCallback(async (restaurarTiempoGanado = false) => {
+  const aplicarCon = useCallback(async (
+    horario: FranjaLibre | null,
+    restaurarTiempoGanado: boolean,
+  ) => {
     setFallo(null);
 
     const meta = await nativo.cuantasApps(SELECCION);
@@ -261,7 +291,9 @@ export function useBloqueo() {
     if (decision.tipo === 'soltar') {
       /* Nothing selected means nothing blocked. Leaving an old block
          up after the learner cleared the list would be the app
-         refusing to let go. */
+         refusing to let go — the schedule included. */
+      await nativo.dejarDeMonitorear(ACTIVIDAD_HORARIO);
+      setHorarioActivo(false);
       const r = await nativo.desbloquearTodo();
       if (!r.ok) setFallo(r.motivo);
       setBloqueado(false);
@@ -290,7 +322,25 @@ export function useBloqueo() {
       secondaryAction: ACCION_SECUNDARIA,
     });
 
-    const r = await nativo.bloquear(SELECCION);
+    /* Stopped first even when it is about to start again: updating a
+       schedule in place keeps the shields of an interval in progress,
+       and an interval `unblockAll` lifted stays lifted. Stopping and
+       starting is the only way to get exactly what was asked. */
+    await nativo.dejarDeMonitorear(ACTIVIDAD_HORARIO);
+
+    let r;
+    if (horario) {
+      /* With free hours the block is the schedule alone. The manual
+         block goes, because it knows no hours: left up, it would
+         shield the apps through the very window it was meant to
+         free. `unblockAll` also ends earned time, which the restore
+         below hands back as `blockSelection` does. */
+      await nativo.desbloquearTodo();
+      r = await nativo.monitorear(horarioDelBloqueo(horario));
+    } else {
+      r = await nativo.bloquear(SELECCION);
+    }
+    setHorarioActivo(Boolean(horario) && r.ok);
     if (!r.ok) {
       setFallo(r.motivo);
       setBloqueado(false);
@@ -333,7 +383,10 @@ export function useBloqueo() {
        where believing the optimistic answer misleads a learner about
        whether their phone is actually guarded. */
     const confirmado = await nativo.estaBloqueado();
-    if (confirmado.ok && !confirmado.valor) {
+    /* Inside the free hours nothing should be shielded, so «not
+       blocked» is the right answer there and not a failure. */
+    const esperado = !enFranjaLibre(horario, new Date());
+    if (esperado && confirmado.ok && !confirmado.valor) {
       setFallo(
         'El sistema no aplicó el bloqueo. Revisa los permisos de arriba.',
       );
@@ -341,10 +394,54 @@ export function useBloqueo() {
       return;
     }
 
-    setBloqueado(true);
+    setBloqueado(confirmado.ok ? confirmado.valor : esperado);
   }, [pasos, leerSaldos]);
 
+  /** Applies the block with the free hours the learner chose. */
+  const aplicar = useCallback(
+    (restaurarTiempoGanado = false) => aplicarCon(franja, restaurarTiempoGanado),
+    [aplicarCon, franja],
+  );
+
+  /**
+   * Changes the free hours, stores them, and re-applies at once.
+   *
+   * Written before applying, so a change that the phone then refuses
+   * is still the learner's choice on the next launch, and the screen
+   * re-applies it from there.
+   */
+  const cambiarFranja = useCallback(async (nueva: FranjaLibre | null) => {
+    setFranja(nueva);
+    await almacenPeaje.guardarFranja(franjaParaGuardar(nueva));
+    if (appsSeleccionadas > 0 && listoParaBloquear(pasos)) {
+      await aplicarCon(nueva, true);
+    }
+  }, [appsSeleccionadas, pasos, aplicarCon]);
+
+  /**
+   * Brings the phone in line with the chosen free hours, when it is
+   * not. Called by the setup screen once it has read everything; see
+   * `necesitaSincronizar` for when that is.
+   */
+  const sincronizarHorario = useCallback(async () => {
+    if (!franjaLeida) return;
+    const hace = necesitaSincronizar({
+      franja,
+      horarioActivo,
+      bloqueado,
+      apps: appsSeleccionadas,
+      listo: listoParaBloquear(pasos),
+    });
+    if (hace) await aplicarCon(franja, true);
+  }, [franjaLeida, franja, horarioActivo, bloqueado, appsSeleccionadas, pasos, aplicarCon]);
+
+  /* The schedule too. «Quitar el bloqueo de todas» used to mean off
+     until the learner put it back; `unblockAll` alone would only lift
+     today's interval, and the shield would return at the next one
+     with nobody having asked. */
   const quitarTodo = useCallback(async () => {
+    await nativo.dejarDeMonitorear(ACTIVIDAD_HORARIO);
+    setHorarioActivo(false);
     const r = await nativo.desbloquearTodo();
     if (!r.ok) setFallo(r.motivo);
     setBloqueado(false);
@@ -472,6 +569,13 @@ export function useBloqueo() {
     sePuedeOmitirSiguiente: siguiente ? sePuedeOmitir(siguiente) : false,
     aplicar,
     quitarTodo,
+    /** The free hours, or null when off. Meaningful once `franjaLeida`. */
+    franja,
+    franjaLeida,
+    /** The free-hours schedule is running in the native engine. */
+    horarioActivo,
+    cambiarFranja,
+    sincronizarHorario,
     conceder,
     leerSaldos,
     respiro,
