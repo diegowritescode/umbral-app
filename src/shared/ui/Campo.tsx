@@ -21,6 +21,8 @@ export function Campo({
   tipo = 'texto',
   placeholder,
   alEnviar,
+  multilinea = false,
+  maximo,
 }: {
   etiqueta: string;
   valor: string;
@@ -30,6 +32,10 @@ export function Campo({
   placeholder?: string;
   /** Lets the keyboard's return key submit the form. */
   alEnviar?: () => void;
+  /** A box for a few lines of free text: grows, wraps, return makes a new line. */
+  multilinea?: boolean;
+  /** Hard limit, shown as «N de M» under the field. */
+  maximo?: number;
 }) {
   return (
     <View className="gap-1.5">
@@ -52,8 +58,11 @@ export function Campo({
         autoComplete={
           tipo === 'email' ? 'email' : tipo === 'clave' ? 'current-password' : 'off'
         }
-        returnKeyType={alEnviar ? 'go' : 'next'}
-        onSubmitEditing={alEnviar}
+        returnKeyType={multilinea ? 'default' : alEnviar ? 'go' : 'next'}
+        onSubmitEditing={multilinea ? undefined : alEnviar}
+        multiline={multilinea}
+        textAlignVertical={multilinea ? 'top' : 'center'}
+        maxLength={maximo}
         accessibilityLabel={etiqueta}
         accessibilityHint={error}
         /* `borde-control`, not `linea`. The validated design drew
@@ -62,10 +71,15 @@ export function Campo({
            these are the two fields standing in front of the app.
            `linea` stays for dividers, where being nearly invisible is
            the whole job. */
-        className={`min-h-[48px] rounded-medio border px-4 text-[15px] text-texto ${
+        className={`${multilinea ? 'min-h-[120px] py-3' : 'min-h-[48px]'} rounded-medio border px-4 text-[15px] text-texto ${
           error ? 'border-alerta' : 'border-borde-control'
         }`}
       />
+      {maximo !== undefined ? (
+        <Texto estilo="apoyo" className="text-right">
+          {valor.length} de {maximo}
+        </Texto>
+      ) : null}
       {error ? (
         /* `alerta` belongs here and nowhere near a wrong answer: an
            unfilled field is work about to be lost, which is the one

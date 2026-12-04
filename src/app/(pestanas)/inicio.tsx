@@ -16,6 +16,7 @@ import { ResumenErrorDelDia } from '@/features/panel/components/ResumenErrorDelD
 import { esRespondible } from '@/features/panel/model/errorDelDia';
 import { misionesPendientes } from '@/features/panel/model/reglas';
 import { useHoy } from '@/features/voz/hooks/useHoy';
+import { useFicha } from '@/features/ficha/hooks/useFicha';
 import { minutosHablados, textoDeRacha, tituloDeHoy } from '@/features/voz/model/hoy';
 
 /**
@@ -55,6 +56,7 @@ export default function RutaInicio() {
   const { panel, cargando, fallo, recargar } = usePanel();
   const { pregunta } = useErrorDelDia();
   const resumen = useHoy();
+  const ficha = useFicha();
   const conexion = useConexion();
   const lote = useLote();
   const cola = useCola();
@@ -167,6 +169,37 @@ export default function RutaInicio() {
           <Boton variante="contorno" alTocar={() => router.push('/entrenar')}>
             Practicar con preguntas
           </Boton>
+
+          {/* «Hoy más suave» (ADR 0055): only once the file has answered,
+              because offering to switch it on to somebody who already
+              did is a lie the phone told for lack of signal. */}
+          {ficha.ficha ? (
+            ficha.ficha.perfil.suaveHoy ? (
+              <View className="gap-1">
+                <Texto estilo="apoyo">
+                  Hoy vas suave: un escalón menos y sin presión, hasta la medianoche.
+                </Texto>
+                <Boton
+                  variante="plano"
+                  cargando={ficha.cambiandoSuave}
+                  alTocar={() => ficha.cambiarSuave(false)}
+                  etiqueta="Deshacer «hoy más suave»"
+                >
+                  Deshacer
+                </Boton>
+              </View>
+            ) : (
+              <Boton
+                variante="plano"
+                cargando={ficha.cambiandoSuave}
+                alTocar={() => ficha.cambiarSuave(true)}
+                etiqueta="Hoy más suave: un escalón menos y sin presión hasta la medianoche"
+              >
+                Hoy más suave
+              </Boton>
+            )
+          ) : null}
+          {ficha.falloSuave ? <Aviso mensaje={ficha.falloSuave.mensaje} /> : null}
         </Tarjeta>
 
         {/* Answerable only when the server sent the options and the

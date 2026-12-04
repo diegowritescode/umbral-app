@@ -13,6 +13,7 @@ import {
 import { EsqueletoPanel } from '@/shared/ui/Esqueleto';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useLogros, usePanel } from '@/features/panel/hooks/usePanel';
+import { useFicha } from '@/features/ficha/hooks/useFicha';
 import {
   avanceDeNivel,
   misionesPendientes,
@@ -46,6 +47,7 @@ export default function RutaYo() {
   const { cargando: cargandoSesion, autenticado } = useSesion();
   const { panel, cargando, recargar } = usePanel();
   const { logros } = useLogros();
+  const { ficha } = useFicha();
 
   if (cargandoSesion) return null;
   if (!autenticado) return <Redirect href="/entrar" />;
@@ -138,6 +140,14 @@ export default function RutaYo() {
           <GrupoDeFilas>
             <FilaEnlace
               primera
+              icono="gente"
+              titulo="Mi ficha"
+              detalle="Tu escalón, tus metas y cómo vas"
+              /* «—» until the file answers, like every other count here. */
+              valor={ficha ? `Escalón ${ficha.escalon.numero}` : '—'}
+              alTocar={() => router.push('/ficha')}
+            />
+            <FilaEnlace
               icono="grafico"
               titulo="Mis habilidades"
               detalle="Cómo vas en cada habilidad"
