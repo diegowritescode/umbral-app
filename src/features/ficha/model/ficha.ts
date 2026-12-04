@@ -1,4 +1,5 @@
 import type { Dificultad } from '@/shared/model/ingles';
+import { ESCALONES, nombreDeEscalon } from '@/shared/model/escalones';
 import type { CambiosDePerfil, EstadoDeTendencia, FichaVista, Sensacion } from './contrato';
 
 /**
@@ -9,14 +10,8 @@ import type { CambiosDePerfil, EstadoDeTendencia, FichaVista, Sensacion } from '
  * the opposite of what the server computed.
  */
 
-/** Mirrors the server's rungs (src/ficha/model/provocaciones.ts); the server decides. */
-export const ESCALONES = [
-  { numero: 1, nombre: 'Describir', descripcion: 'Preguntas concretas sobre el presente.' },
-  { numero: 2, nombre: 'Contar', descripcion: 'Lo que pasó, en orden, y lo que viene.' },
-  { numero: 3, nombre: 'Explicar', descripcion: 'Por qué, y comparar opciones.' },
-  { numero: 4, nombre: 'Defender', descripcion: 'Defender decisiones e hipótesis.' },
-  { numero: 5, nombre: 'Presión real', descripcion: 'Como una entrevista exigente.' },
-] as const;
+/* The rungs moved to shared/ so the weekly report can name them too. */
+export { ESCALONES, nombreDeEscalon };
 
 /** Mirrors the server's question gate (src/ficha/model/preguntas.ts); the server decides. */
 export const PRECISION_PARA_SUBIR = 0.7;
@@ -24,10 +19,6 @@ export const MINIMO_RESPUESTAS_PARA_FRENAR = 10;
 
 export const MAX_METAS = 600;
 export const MAX_SOBRE_MI = 600;
-
-export function nombreDeEscalon(numero: number): string {
-  return ESCALONES.find((e) => e.numero === numero)?.nombre ?? `Escalón ${numero}`;
-}
 
 export const SENSACION: Record<Sensacion, string> = {
   comoda: 'Cómoda',

@@ -42,8 +42,43 @@ const temaDebil = z.object({
 const areaDelInforme = z.object({
   area,
   aciertoPorcentaje: z.number(),
-  /** Change against last week, in points. Negative is worse. */
-  delta: z.number(),
+  /** Change against last week, in points. Negative is worse; null when there was nothing to compare. */
+  delta: z.number().nullable(),
+  respondidas: z.number().optional(),
+});
+
+const tendencia = z.enum(['mejorando', 'estable', 'empeorando']);
+
+/**
+ * The week's calls (backend ADR 0057). Every figure computed by the
+ * server; the screen words them, it does not work them out.
+ */
+export const vozDelInforme = z.object({
+  llamadas: z.number(),
+  minutosHablados: z.number(),
+  palabras: z.number(),
+  peajesPagados: z.number(),
+  peajesAbandonados: z.number(),
+  llamadasSuaves: z.number(),
+  escalon: z.object({
+    alEmpezar: z.number().nullable(),
+    alTerminar: z.number().nullable(),
+    cambios: z.array(z.object({ de: z.number(), a: z.number(), porEleccion: z.boolean() })),
+  }),
+  erroresPor100: z.number().nullable(),
+  erroresPor100Anterior: z.number().nullable(),
+  categorias: z.array(z.object({ categoria: z.string(), nombre: z.string(), errores: z.number(), porCien: z.number() })),
+  /** From the learner file as it stands, not from the week. */
+  tendencias: z.array(z.object({ categoria: z.string(), nombre: z.string(), estado: tendencia })),
+  preguntasDelNivel: z
+    .object({
+      nivel: z.string(),
+      respondidas: z.number(),
+      correctas: z.number(),
+      aciertoPorcentaje: z.number().nullable(),
+      frenanLaSubida: z.boolean(),
+    })
+    .nullable(),
 });
 
 /** One topic as it went inside these seven days. */
@@ -102,8 +137,13 @@ export const datosDelInforme = z.object({
   sesionesEstaSemana: z.number(),
   minutosEstaSemana: z.number(),
   porArea: z.array(areaDelInforme),
-  segundosPorPregunta: z.number(),
-  segundosDelExamenReal: z.number(),
+  /* Reports stored before ADR 0057 carry the exam pace; newer ones do
+     not. Read and ignored, so an old week still opens. */
+  segundosPorPregunta: z.number().optional(),
+  segundosDelExamenReal: z.number().optional(),
+  /* Absent on reports stored before ADR 0057. A malformed one drops
+     the voice section, not the whole report. */
+  voz: vozDelInforme.optional().catch(undefined),
   temasDebiles: z.array(temaDebil),
   semana7dias: semanaDelInforme.nullable(),
   planAnterior: z.array(seguimientoDelPlan),
@@ -126,3 +166,4 @@ export type AccionDelPlan = z.infer<typeof accionDelPlan>;
 export type TemaDebil = z.infer<typeof temaDebil>;
 export type TemaDeLaSemana = z.infer<typeof temaDeLaSemana>;
 export type SeguimientoDelPlan = z.infer<typeof seguimientoDelPlan>;
+export type VozDelInforme = z.infer<typeof vozDelInforme>;
