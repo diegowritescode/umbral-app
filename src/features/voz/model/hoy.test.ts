@@ -4,9 +4,13 @@ import { minutosHablados, textoDeRacha, tituloDeHoy } from './hoy';
 const base = { fecha: '2026-12-03', peajes: 0, aprobados: 0, segundosHablados: 0, rachaDias: 0, ultimaAprobadaEn: null };
 
 describe('cómo se lee hoy', () => {
-  it('pagado, sin terminar, o nada todavía', () => {
-    expect(tituloDeHoy({ ...base, peajes: 1, aprobados: 1 })).toBe('Peaje de hoy pagado');
-    expect(tituloDeHoy({ ...base, peajes: 2, aprobados: 0 })).toBe('Peaje de hoy sin terminar');
+  it('cuenta los peajes pagados: no hay un "peaje de hoy"', () => {
+    expect(tituloDeHoy({ ...base, peajes: 1, aprobados: 1 })).toBe('1 peaje pagado hoy');
+    expect(tituloDeHoy({ ...base, peajes: 4, aprobados: 3 })).toBe('3 peajes pagados hoy');
+  });
+
+  it('intentos sin pagar, o nada todavía', () => {
+    expect(tituloDeHoy({ ...base, peajes: 2, aprobados: 0 })).toBe('Ningún peaje pagado hoy');
     expect(tituloDeHoy(base)).toBe('Hoy todavía no has hablado');
   });
 
