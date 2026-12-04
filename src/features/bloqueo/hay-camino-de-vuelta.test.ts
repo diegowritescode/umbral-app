@@ -52,8 +52,16 @@ describe('se puede volver a bloquear', () => {
     /* «Quitar» while blocked, «Volver a bloquear» while not. Both at
        once would leave neither as the answer, and the state that
        decides has to be `bloqueado` — what the system reports — not a
-       flag this screen keeps about which button was pressed. */
-    expect(fuente).toContain('bloqueo.bloqueado ? (');
+       flag this screen keeps about which button was pressed.
+
+       Since the free hours (ADR 0059) the choice goes through
+       `estadoDeLasApps`, which is executed in `franja.test.ts`: still
+       the system's answer, plus whether the engine runs the schedule,
+       so «horario libre» offers «Quitar» and never a «Volver a
+       bloquear» that would only put the same schedule back. */
+    expect(fuente).toContain('bloqueado: bloqueo.bloqueado');
+    expect(fuente).toContain('horarioActivo: bloqueo.horarioActivo');
+    expect(fuente).toContain("estado !== 'sin-bloquear' ? (");
     expect(fuente).toContain('Quitar el bloqueo de todas');
   });
 
