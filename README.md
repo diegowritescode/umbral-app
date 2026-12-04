@@ -1,4 +1,9 @@
-# LanguageLock Coach
+# Umbral
+
+Antes LanguageLock Coach. Desde el 3 dic 2026 se llama Umbral: el nombre,
+el ícono, la paleta y el tono vienen de su sistema de diseño
+(<https://claude.ai/artifact/HD7drUSjeskG4EVS8pVtG8>). El identificador
+del paquete sigue siendo `xyz.deviego.languagelock`.
 
 App de Android para una sola persona: bloquea las apps que escojas
 hasta que hables inglés tres minutos. Expo 58, React Native y

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "LanguageLock",
+    "name": "Umbral",
     "slug": "languagelock",
     "owner": "diegowritescode",
     "version": "1.0.0",
@@ -13,7 +13,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#6a57e0",
+        "backgroundColor": "#2f4bd6",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -59,7 +59,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#6a57e0"
+          "color": "#2f4bd6"
         }
       ],
       "./plugins/sin-lo-que-no-usamos",
@@ -70,9 +70,9 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#f7f6fc",
+          "backgroundColor": "#f7f4ee",
           "dark": {
-            "backgroundColor": "#f7f6fc"
+            "backgroundColor": "#f7f4ee"
           }
         }
       ],
@@ -81,7 +81,7 @@
       [
         "@config-plugins/react-native-webrtc",
         {
-          "microphonePermission": "LanguageLock necesita el micrófono para la conversación en inglés."
+          "microphonePermission": "Umbral necesita el micrófono para la conversación en inglés."
         }
       ]
     ],
