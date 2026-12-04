@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useLlegadaDelEscudo } from '@/features/bloqueo/hooks/useLlegadaDelEscudo';
 import { leerHuecos } from '@/features/bloqueo/api/huecos';
+import { refrescarEscudo } from '@/features/bloqueo/api/escudo';
 import { enviarHuecos, vaciarBuzon } from '@/features/proteccion/api/eventos';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
@@ -150,10 +151,17 @@ let ultimaVez = 0;
  *
  * Here, where the two features meet: `bloqueo` reads the gaps and makes
  * no requests (`el-uso-no-viaja`); `proteccion` sends them. Renders
- * nothing. Signed out, it does nothing.
+ * nothing. Signed out, it only refreshes the shield texts.
  */
 function ContarElEscudo() {
   const { autenticado } = useSesion();
+
+  /* The shield's texts at every launch: an APK installed over the old
+     one keeps the old shield otherwise (it said «Resolverlas» on a real
+     phone after f2b). Signed in or not: the shield exists either way. */
+  useEffect(() => {
+    void refrescarEscudo();
+  }, []);
 
   useEffect(() => {
     if (!autenticado) return;

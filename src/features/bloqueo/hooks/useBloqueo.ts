@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { objetivosParaDesbloquear, type AppConSaldo } from '../model/saldos';
 import { decidirAplicar } from '../model/aplicar';
 import { nativo } from '../api/nativo';
+import { refrescarEscudo } from '../api/escudo';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
 import { necesitaDivulgacion, yaConsintio } from '../model/divulgacion';
 import {
@@ -14,14 +15,7 @@ import {
   type PasoLegible,
   type PasoNativo,
 } from '../model/permisos';
-import {
-  ACCION_PRINCIPAL,
-  ACCION_SECUNDARIA,
-  SEGUNDOS_DE_RESPIRO,
-  SELECCION,
-  TEXTOS_DEL_ESCUDO,
-  segundosDeDesbloqueo,
-} from '../model/escudo';
+import { SEGUNDOS_DE_RESPIRO, SELECCION, segundosDeDesbloqueo } from '../model/escudo';
 import {
   ACTIVIDAD_HORARIO,
   enFranjaLibre,
@@ -318,11 +312,7 @@ export function useBloqueo() {
 
     /* The shield is configured before the block, so the first thing a
        learner sees is already the right screen. */
-    await nativo.configurarEscudo(TEXTOS_DEL_ESCUDO);
-    await nativo.accionesDelEscudo({
-      primaryAction: ACCION_PRINCIPAL,
-      secondaryAction: ACCION_SECUNDARIA,
-    });
+    await refrescarEscudo();
 
     /* Stopped first even when it is about to start again: updating a
        schedule in place keeps the shields of an interval in progress,
