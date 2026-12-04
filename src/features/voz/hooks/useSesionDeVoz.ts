@@ -4,6 +4,8 @@ import {
   cerrarSesion,
   crearSesion,
   intercambiarSdp,
+  leerProgreso,
+  type Progreso,
   type Ajustes,
   type MotivoDeCierre,
   type OrigenDeSesion,
@@ -14,6 +16,7 @@ import type { EstadoDelMotor, MotorDeVoz } from '../model/MotorDeVoz';
 import { aplicarTranscripcion, type Turno } from '../model/transcripcion';
 import { AVISO_DE_FONDO, colgarAlIrseAlFondo } from '../model/fondo';
 import { MotorWebRtc } from '../motores/webrtc';
+import { CADA_MS, segundosEnPantalla } from '../model/progreso';
 
 /**
  * One voice session, from «Hablar» to the verdict.
@@ -49,6 +52,8 @@ export interface EstadoDeLaSesionDeVoz {
   readonly turnos: readonly Turno[];
   readonly veredicto: Veredicto | null;
   readonly fallo: string | null;
+  /** The server's reading of the open call, refreshed every few seconds. */
+  readonly progreso: Progreso | null;
 }
 
 const INICIAL: EstadoDeLaSesionDeVoz = {
@@ -61,6 +66,7 @@ const INICIAL: EstadoDeLaSesionDeVoz = {
   turnos: [],
   veredicto: null,
   fallo: null,
+  progreso: null,
 };
 
 const crearMotorWebRtc = (): MotorDeVoz => new MotorWebRtc();
@@ -150,16 +156,15 @@ export function useSesionDeVoz({
         }),
       ),
 
+      /* The phone's own count, kept as the second source the server
+         stores (`segundosDeVozCliente`) and shown only until the first
+         server reading. It no longer ends the call: the phone said 180
+         where the server had 165, and a toll closed by the wrong number
+         is refused. Reaching the goal is news; the learner decides when
+         the conversation ends. */
       m.escuchar('vozUsuario', ({ segundosAcumulados, hablando }) => {
         segundos.current = segundosAcumulados;
         setEstado((e) => ({ ...e, segundos: segundosAcumulados, hablando }));
-
-        /* The goal, read live. The server decides approval from its own
-           record; what this does is end the call the moment the number
-           on screen says 180, so the learner is not left talking past
-           «Listo». */
-        const objetivo = sesion.current?.segundosObjetivo;
-        if (objetivo !== undefined && segundosAcumulados >= objetivo) void terminar('completada');
       }),
 
       m.escuchar('transcripcion', (t) => {
@@ -234,6 +239,34 @@ export function useSesionDeVoz({
 
   const colgar = useCallback(() => terminar('abandonada'), [terminar]);
 
+  /* Done on purpose, once the server says it would pass. The server
+     still judges from its own record: this only names the intent. */
+  const completar = useCallback(() => terminar('completada'), [terminar]);
+
+  /* Ask the server where the call stands, every few seconds, only while
+     it is open. One request in flight at a time; a failed poll changes
+     nothing on screen and the next one tries again. */
+  const sesionId = estado.sesion?.sesionId ?? null;
+  const enLlamada = estado.fase === 'en-llamada';
+  useEffect(() => {
+    if (!enLlamada || !sesionId) return;
+    let vivo = true;
+    let enVuelo = false;
+    const sondear = async () => {
+      if (enVuelo) return;
+      enVuelo = true;
+      const r = await leerProgreso(sesionId);
+      enVuelo = false;
+      if (vivo && r.ok) setEstado((e) => ({ ...e, progreso: r.datos }));
+    };
+    void sondear();
+    const cada = setInterval(() => void sondear(), CADA_MS);
+    return () => {
+      vivo = false;
+      clearInterval(cada);
+    };
+  }, [enLlamada, sesionId]);
+
   /* The phase as the AppState listener needs it: a ref, because the
      listener is subscribed once and would otherwise read the phase of
      the render that subscribed it. */
@@ -259,5 +292,11 @@ export function useSesionDeVoz({
      facts about the learner's week. */
   const porEmergencia = useCallback(() => terminar('emergencia'), [terminar]);
 
-  return { ...estado, colgar, porEmergencia };
+  return {
+    ...estado,
+    segundos: segundosEnPantalla(estado.progreso, estado.segundos),
+    colgar,
+    completar,
+    porEmergencia,
+  };
 }

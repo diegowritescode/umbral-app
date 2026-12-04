@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { EstadoConexion } from '@/core/http/model/conexion';
+import { loQueFalta } from '../model/progreso';
 import { useSesionDeVoz } from '../hooks/useSesionDeVoz';
 import { caerAPreguntas, minutosAConceder } from '../model/peaje-por-voz';
 import { PantallaVoz, type EmergenciaEnPantalla } from './PantallaVoz';
@@ -81,6 +82,9 @@ function Llamada({
 }) {
   const voz = useSesionDeVoz({ origen: 'peaje' });
   const aprobado = useRef(false);
+  /* Set by «Terminar y abrir la app»: once the verdict confirms, the
+     app opens without a second tap. `abrirLaApp` awaits the grant. */
+  const quiereAbrir = useRef(false);
 
   useEffect(() => {
     if (voz.fase !== 'terminada' || aprobado.current) return;
@@ -88,7 +92,8 @@ function Llamada({
     if (minutos <= 0) return;
     aprobado.current = true;
     alAprobar(minutos);
-  }, [voz.fase, voz.veredicto, alAprobar]);
+    if (quiereAbrir.current) alAbrirLaApp();
+  }, [voz.fase, voz.veredicto, alAprobar, alAbrirLaApp]);
 
   /* No network and no call: the learner heard nothing and loses
      nothing by answering questions instead. Decided from the state and
@@ -120,6 +125,15 @@ function Llamada({
       veredicto={voz.veredicto}
       fallo={voz.fallo}
       alColgar={() => void voz.colgar()}
+      cumple={voz.progreso?.cumple ?? false}
+      falta={loQueFalta(voz.progreso)}
+      alCompletar={{
+        texto: 'Terminar y abrir la app',
+        alTocar: () => {
+          quiereAbrir.current = true;
+          void voz.completar();
+        },
+      }}
       alSalir={aprobada ? { texto: 'Abrir la app', alTocar: alAbrirLaApp } : null}
       alReintentar={{ texto: 'Intentar de nuevo', alTocar: alReintentar }}
       alternativa={{

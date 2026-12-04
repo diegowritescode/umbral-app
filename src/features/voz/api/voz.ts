@@ -86,6 +86,30 @@ export const veredicto = z.object({
 });
 export type Veredicto = z.infer<typeof veredicto>;
 
+/**
+ * The open call as the server measures it. These numbers decide the
+ * verdict, so they are the ones the screen shows: the phone's own
+ * count said 180 while the server had 165, and the toll refused what
+ * the learner had watched reach the goal.
+ */
+export const progreso = z.object({
+  estado: z.string(),
+  segundosDeVoz: z.number(),
+  palabrasDistintas: z.number(),
+  turnosUsuario: z.number(),
+  porcentajeEspanol: z.number(),
+  objetivo: z.object({
+    segundos: z.number(),
+    palabrasDistintas: z.number(),
+    turnos: z.number(),
+    maxPorcentajeEspanol: z.number(),
+  }),
+  /** Whether closing now would be approved. */
+  cumple: z.boolean(),
+  motivo: z.string(),
+});
+export type Progreso = z.infer<typeof progreso>;
+
 export const turno = z.object({
   autor: z.enum(['usuario', 'interlocutor']),
   texto: z.string(),
@@ -226,6 +250,10 @@ export function cerrarSesion(
     cuerpo: cierre,
     esquema: veredicto,
   });
+}
+
+export function leerProgreso(sesionId: string) {
+  return pedir({ ruta: `${RAIZ}/${sesionId}/progreso`, esquema: progreso });
 }
 
 export function verSesion(sesionId: string) {

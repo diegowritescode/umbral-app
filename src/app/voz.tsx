@@ -7,6 +7,7 @@ import { Boton, Encabezado, Texto } from '@/shared/ui';
 import { MODELOS, VOCES, type Ajustes, type Modelo, type Voz } from '@/features/voz/api/voz';
 import { PantallaVoz } from '@/features/voz/components/PantallaVoz';
 import { useSesionDeVoz } from '@/features/voz/hooks/useSesionDeVoz';
+import { loQueFalta } from '@/features/voz/model/progreso';
 
 /**
  * Speaking practice: a call with the coach, outside the toll.
@@ -123,6 +124,8 @@ function Llamada({ ajustes, alVolver }: { ajustes: Ajustes; alVolver: () => void
       veredicto={voz.veredicto}
       fallo={voz.fallo}
       detalle={voz.sesion ? `${voz.sesion.voz ?? ajustes.voz} · ${voz.sesion.modelo}` : null}
+      cumple={voz.progreso?.cumple ?? false}
+      falta={loQueFalta(voz.progreso)}
       alColgar={() => void voz.colgar()}
       alSalir={{ texto: 'Volver', alTocar: alVolver }}
       alReintentar={null}
