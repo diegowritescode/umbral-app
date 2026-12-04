@@ -7,7 +7,19 @@ import type {
   SeguimientoDelPlan,
   TemaDebil,
   TemaDeLaSemana,
+  VozDelInforme,
 } from '../api/esquemas';
+import {
+  comparacionDeErrores,
+  lineaDeCategoria,
+  lineaDeErrores,
+  lineaDePeajes,
+  lineaDePreguntasDelNivel,
+  lineaDeSuaves,
+  lineaDeVoz,
+  lineasDeEscalon,
+  TENDENCIA,
+} from '../model/voz';
 
 /**
  * Where this learner stands, once a week.
@@ -38,7 +50,6 @@ export function TarjetaInforme() {
   if (!informe) return <SinInforme />;
 
   const { datos } = informe;
-  const masLento = datos.segundosPorPregunta > datos.segundosDelExamenReal;
 
   return (
     <View className="gap-3">
@@ -47,25 +58,17 @@ export function TarjetaInforme() {
         <Texto estilo="apoyo">{informe.semana}</Texto>
       </View>
 
+      {/* The exam pace chip («64 s por pregunta») lived here. It came
+          from AICFES and measured against an exam Umbral does not have
+          (backend ADR 0057). Old reports still carry the figures; they
+          are read and ignored. */}
       <Tarjeta className="gap-3">
         <Texto estilo="cuerpo">{informe.resumen}</Texto>
-
-        {/* The pace line, and only when there is a session behind it.
-            «90 segundos por pregunta» computed from a week with no
-            practice is a number about nothing. */}
-        {!datos.semanaVacia ? (
-          <View className="flex-row flex-wrap items-center gap-2">
-            <Chip tono={masLento ? 'fallo' : 'ganado'}>
-              {datos.segundosPorPregunta}s por pregunta
-            </Chip>
-            <Texto estilo="apoyo">
-              {masLento
-                ? `la meta son ${datos.segundosDelExamenReal}s por pregunta`
-                : `vas dentro de la meta de ${datos.segundosDelExamenReal}s`}
-            </Texto>
-          </View>
-        ) : null}
       </Tarjeta>
+
+      {/* The calls first: speaking is what Umbral is for. Absent on
+          reports written before the voice existed. */}
+      {datos.voz ? <SeccionVoz voz={datos.voz} /> : null}
 
       {/* Last week's plan first: it is the only part that asks «did you
           do what we agreed», and burying it under new findings is how
@@ -91,10 +94,10 @@ export function TarjetaInforme() {
         </View>
       ) : null}
 
-      {/* Slow is its own section because it is its own problem: the
-          exam gives 64 seconds a question, and a topic answered right
-          but at triple the pace is a topic that will run out of time.
-          An accuracy percentage cannot show it. */}
+      {/* Slow is its own section because it is its own problem: a
+          topic answered right but at triple the learner's own pace is
+          one they have not made automatic yet. An accuracy percentage
+          cannot show it. */}
       {datos.semana7dias && datos.semana7dias.lentos.length > 0 ? (
         <View className="gap-2">
           <Texto estilo="rotulo">Donde te demoras</Texto>
@@ -122,6 +125,82 @@ export function TarjetaInforme() {
           {informe.plan.map((accion) => (
             <FilaDelPlan key={`${accion.area}:${accion.tema}`} accion={accion} />
           ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * The week's calls: how much, the rung, the mistakes, the questions.
+ *
+ * Every sentence comes from `model/voz.ts`. Trends and the questions
+ * come from the learner file as it stands, so they sit under their
+ * own heading and never read as «this week».
+ */
+function SeccionVoz({ voz }: { voz: VozDelInforme }) {
+  const peajes = lineaDePeajes(voz);
+  const suaves = lineaDeSuaves(voz);
+  const errores = lineaDeErrores(voz);
+  const comparacion = comparacionDeErrores(voz);
+  const preguntas = lineaDePreguntasDelNivel(voz);
+  const escalon = lineasDeEscalon(voz);
+
+  return (
+    <View className="gap-2">
+      <Texto estilo="rotulo">Tus llamadas</Texto>
+      <Tarjeta variante="plana" className="gap-2">
+        <Texto estilo="cuerpo" style={{ fontFamily: 'Inter_600SemiBold' }}>
+          {lineaDeVoz(voz)}
+        </Texto>
+        {peajes ? <Texto estilo="apoyo">{peajes}</Texto> : null}
+        {escalon.map((linea) => (
+          <Texto key={linea} estilo="apoyo">
+            {linea}
+          </Texto>
+        ))}
+        {suaves ? <Texto estilo="apoyo">{suaves}</Texto> : null}
+        {errores ? (
+          <View className="flex-row flex-wrap items-center gap-2">
+            {comparacion === 'menos' ? <Chip tono="ganado">Menos errores</Chip> : null}
+            {comparacion === 'mas' ? <Chip tono="fallo">Más errores</Chip> : null}
+            <Texto estilo="apoyo" className="flex-1">
+              {errores}
+            </Texto>
+          </View>
+        ) : null}
+      </Tarjeta>
+
+      {voz.categorias.length > 0 ? (
+        <View className="gap-2">
+          <Texto estilo="rotulo">Lo que más se te escapó al hablar</Texto>
+          {voz.categorias.map((c) => (
+            <Tarjeta key={c.categoria} variante="plana" className="gap-1">
+              <Texto estilo="cuerpo" style={{ fontFamily: 'Inter_600SemiBold' }}>
+                {c.nombre}
+              </Texto>
+              <Texto estilo="apoyo">{lineaDeCategoria(c)}</Texto>
+            </Tarjeta>
+          ))}
+        </View>
+      ) : null}
+
+      {voz.tendencias.length > 0 || preguntas ? (
+        <View className="gap-2">
+          <Texto estilo="rotulo">Cómo vienes, no solo esta semana</Texto>
+          <Tarjeta variante="plana" className="gap-2">
+            {voz.tendencias.map((t) => (
+              <View key={t.categoria} className="flex-row items-center justify-between gap-3">
+                <Texto estilo="cuerpo" className="flex-1">
+                  {t.nombre}
+                </Texto>
+                <Chip tono={t.estado === 'mejorando' ? 'ganado' : t.estado === 'empeorando' ? 'fallo' : 'neutro'}>
+                  {TENDENCIA[t.estado]}
+                </Chip>
+              </View>
+            ))}
+            {preguntas ? <Texto estilo="apoyo">{preguntas}</Texto> : null}
+          </Tarjeta>
         </View>
       ) : null}
     </View>
@@ -248,8 +327,9 @@ function FilaSeguimiento({ accion }: { accion: SeguimientoDelPlan }) {
  * broken; one who is told it needs a couple of topics' worth of
  * practice knows what to do about it.
  *
- * The threshold is the server's: `temasDebiles` will not name a topic
- * with fewer than four answers, and the report needs two topics.
+ * The threshold is the server's: two calls in the week, or two weak
+ * question topics (`temasDebiles` will not name one with fewer than
+ * four answers).
  */
 function SinInforme() {
   return (
@@ -258,8 +338,8 @@ function SinInforme() {
       <Tarjeta variante="plana" className="gap-1">
         <Texto estilo="cuerpo">Todavía no hay suficiente para escribirte un informe.</Texto>
         <Texto estilo="apoyo">
-          Practica unos días más y aquí aparece qué te está costando y qué hacer
-          con ello.
+          Con dos llamadas en una semana ya hay informe el lunes siguiente: cuánto
+          hablaste, tu escalón y lo que más se te escapa.
         </Texto>
       </Tarjeta>
     </View>

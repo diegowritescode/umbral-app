@@ -40,8 +40,8 @@ export default function RutaInforme() {
             on its own whether it has anything, and this line explains
             the silence when it does not. */}
         <Texto estilo="apoyo">
-          El informe se arma con lo que estudiaste en los últimos siete días.
-          Si todavía no aparece, es que falta actividad de la semana.
+          El informe es de la última semana completa, de lunes a domingo: lo que
+          hablaste con el coach y lo que respondiste. Sale cada lunes.
         </Texto>
       </ScrollView>
     </SafeAreaView>
