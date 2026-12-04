@@ -25,9 +25,7 @@ bloqueo vuelve.
 [Sistema de diseño](docs/SISTEMA.md) ·
 [Read in English](README.md)
 
-<!-- La imagen principal va aquí cuando exista:
-<img src="docs/assets/readme/hero.jpg" alt="Tres pantallas de Umbral lado a lado: el escudo sobre una app bloqueada, la llamada con el coach y su transcripción en vivo, y «Peaje cumplido» con 15 minutos por cobrar" width="100%" />
--->
+<img src="docs/assets/readme/hero.jpg" alt="Tres pantallas de Umbral lado a lado: el escudo sobre una app bloqueada, la llamada con el coach y su transcripción en vivo, y «Peaje cumplido» con el botón que abre la app" width="100%" />
 
 </div>
 
@@ -83,23 +81,20 @@ minutos deja los otros doce.
 | **Informe** | El informe semanal: la API calcula cada número, el modelo escribe las palabras |
 | **Emergencias** | Dos al día, de cinco minutos, siempre registradas, nunca cuentan como peaje pagado |
 
-<!-- Sección de pantallas, lista para imágenes en docs/assets/readme/:
-
 ## Pantallas
 
 <table>
   <tr>
     <td valign="top"><img src="docs/assets/readme/peaje-llamada.jpg" width="205" alt="El peaje como llamada: la pregunta del coach, la transcripción en vivo y la cuenta de segundos del servidor" /><br/><sub><b>El peaje es una llamada.</b> La barra es la cuenta que lleva el servidor de tu voz, no un reloj.</sub></td>
-    <td valign="top"><img src="docs/assets/readme/peaje-cumplido.jpg" width="205" alt="«Peaje cumplido» con un botón para cobrar 15 minutos" /><br/><sub><b>Pagado.</b> Los minutos se conceden en cuanto el servidor aprueba.</sub></td>
+    <td valign="top"><img src="docs/assets/readme/peaje-cumplido.jpg" width="205" alt="«Peaje cumplido» y el botón que abre la app" /><br/><sub><b>Pagado.</b> Los minutos se conceden en cuanto el servidor aprueba.</sub></td>
     <td valign="top"><img src="docs/assets/readme/peaje-preguntas.jpg" width="205" alt="La puerta de preguntas: diez preguntas en vez de hablar" /><br/><sub><b>No puedo hablar ahora.</b> Diez preguntas, una más por error.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/assets/readme/inicio.jpg" width="205" alt="Inicio: peajes pagados hoy, segundos hablados y la racha" /><br/><sub><b>Inicio.</b> Si hablé hoy, en una tarjeta.</sub></td>
-    <td valign="top"><img src="docs/assets/readme/ficha.jpg" width="205" alt="Mi ficha: el escalón, qué falta para moverse, las metas" /><br/><sub><b>Mi ficha.</b> El nivel al que habla el coach, y por qué.</sub></td>
+    <td valign="top"><img src="docs/assets/readme/ficha.jpg" width="205" alt="Mi ficha: el escalón y qué falta para subir" /><br/><sub><b>Mi ficha.</b> El nivel al que habla el coach, y por qué.</sub></td>
     <td valign="top"><img src="docs/assets/readme/repaso.jpg" width="205" alt="Repaso: el cuaderno de errores hablados" /><br/><sub><b>Repaso.</b> Lo que dijiste, y cómo se decía.</sub></td>
   </tr>
 </table>
--->
 
 ## En números
 

@@ -24,9 +24,7 @@ a live voice coach. Each paid toll opens fifteen minutes of use; when they run o
 [Design system](docs/SISTEMA.md) ·
 [Leer en español](README.es.md)
 
-<!-- Hero image goes here once it exists:
-<img src="docs/assets/readme/hero.jpg" alt="Three Umbral screens side by side: the shield over a blocked app, the call with the coach and its live transcript, and «Peaje cumplido» with 15 minutes to collect" width="100%" />
--->
+<img src="docs/assets/readme/hero.jpg" alt="Three Umbral screens side by side: the shield over a blocked app, the call with the coach and its live transcript, and «Peaje cumplido» with the button that opens the app" width="100%" />
 
 </div>
 
@@ -83,23 +81,20 @@ other twelve.
 | **Informe** | The weekly report: the API computes every number, the model writes the words |
 | **Emergencias** | Two a day, five minutes each, always recorded, never counted as a pass |
 
-<!-- Screens section, ready for images in docs/assets/readme/:
-
 ## Screens
 
 <table>
   <tr>
     <td valign="top"><img src="docs/assets/readme/peaje-llamada.jpg" width="205" alt="The toll as a call: the coach's question, the live transcript and the server's count of seconds" /><br/><sub><b>The toll is a call.</b> The bar is the server's count of your voice, not a clock.</sub></td>
-    <td valign="top"><img src="docs/assets/readme/peaje-cumplido.jpg" width="205" alt="«Peaje cumplido» with a button to collect 15 minutes" /><br/><sub><b>Paid.</b> The minutes are granted the moment the server approves.</sub></td>
+    <td valign="top"><img src="docs/assets/readme/peaje-cumplido.jpg" width="205" alt="«Peaje cumplido» and the button that opens the app" /><br/><sub><b>Paid.</b> The minutes are granted the moment the server approves.</sub></td>
     <td valign="top"><img src="docs/assets/readme/peaje-preguntas.jpg" width="205" alt="The question door: ten questions instead of talking" /><br/><sub><b>Can't talk now.</b> Ten questions, one more per mistake.</sub></td>
   </tr>
   <tr>
     <td valign="top"><img src="docs/assets/readme/inicio.jpg" width="205" alt="Inicio: tolls paid today, seconds spoken and the streak" /><br/><sub><b>Inicio.</b> Did I speak today, in one card.</sub></td>
-    <td valign="top"><img src="docs/assets/readme/ficha.jpg" width="205" alt="Mi ficha: the rung, what it takes to move, goals" /><br/><sub><b>Mi ficha.</b> The level the coach talks at, and why.</sub></td>
+    <td valign="top"><img src="docs/assets/readme/ficha.jpg" width="205" alt="Mi ficha: the rung and what it takes to move up" /><br/><sub><b>Mi ficha.</b> The level the coach talks at, and why.</sub></td>
     <td valign="top"><img src="docs/assets/readme/repaso.jpg" width="205" alt="Repaso: the notebook of spoken mistakes" /><br/><sub><b>Repaso.</b> What you said, and how to say it.</sub></td>
   </tr>
 </table>
--->
 
 ## In numbers
 
