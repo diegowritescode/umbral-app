@@ -144,10 +144,10 @@ export function PantallaPeaje({
     return (
       <SafeAreaView className="flex-1 bg-fondo">
         <View className="flex-1 justify-center gap-4 px-5">
-          <Texto estilo="titulo">Esta vez pasas gratis</Texto>
+          <Texto estilo="titulo">Esta vez pasas</Texto>
           <Texto estilo="cuerpo">
-            Nos quedamos sin preguntas guardadas. Conéctate un momento y
-            volvemos a tener con qué.
+            No hay preguntas guardadas y no pudimos traer más. Con red, el
+            siguiente peaje baja un bloque nuevo.
           </Texto>
           <Boton alTocar={alSaltar}>Seguir</Boton>
         </View>

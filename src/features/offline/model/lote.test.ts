@@ -9,6 +9,7 @@ import {
   puedeCobrarPeaje,
   siguienteBloque,
   TAMANO_DESEADO,
+  saneado,
   type EstadoDelLote,
 } from './lote';
 import type { PreguntaDelLote } from '../api/esquemas';
@@ -142,5 +143,24 @@ describe('fusionar lo que llega', () => {
     }
     expect(actual.preguntas.length).toBeLessThan(30);
     expect(actual.usadas).toEqual([]);
+  });
+});
+
+describe('saneado', () => {
+  it('descarta las preguntas del contrato viejo y conserva las demás', () => {
+    /* The cache outlived the exam: MAT and LC questions were still on
+       disk when the skills became GRAM, VOC… */
+    const vieja = { ...pregunta('vieja'), area: 'MAT' };
+    const nivelViejo = { ...pregunta('nv'), dificultad: 'media' };
+    const mezcla = {
+      preguntas: [vieja, nivelViejo, ...estado(3).preguntas],
+      usadas: [],
+    } as unknown as EstadoDelLote;
+    expect(saneado(mezcla).preguntas.map((p) => p.id)).toEqual(['p0', 'p1', 'p2']);
+  });
+
+  it('devuelve el mismo estado cuando no hay nada que quitar', () => {
+    const limpio = estado(4);
+    expect(saneado(limpio)).toBe(limpio);
   });
 });

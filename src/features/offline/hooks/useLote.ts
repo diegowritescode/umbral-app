@@ -8,6 +8,7 @@ import {
   haceFaltaRellenar,
   marcarUsadas,
   puedeCobrarPeaje,
+  saneado,
   siguienteBloque,
   TAMANO_DESEADO,
   type EstadoDelLote,
@@ -42,12 +43,12 @@ export function useLote() {
     gcTime: Infinity,
   });
 
-  const estado = consulta.data ?? VACIO;
+  const estado = saneado(consulta.data ?? VACIO);
 
   /** Fetch what is missing and merge it in. Safe to call when online. */
   const rellenar = useCallback(
     async (forzar = false) => {
-      const actual = cliente.getQueryData<EstadoDelLote>(CLAVE) ?? VACIO;
+      const actual = saneado(cliente.getQueryData<EstadoDelLote>(CLAVE) ?? VACIO);
       if (!forzar && !haceFaltaRellenar(actual)) return { ok: true as const };
 
       const cuantas = forzar ? TAMANO_DESEADO : cuantasPedir(actual);
@@ -72,7 +73,7 @@ export function useLote() {
   /** Hand out a block, and record that it was used. */
   const tomarBloque = useCallback(
     (cuantas?: number) => {
-      const actual = cliente.getQueryData<EstadoDelLote>(CLAVE) ?? VACIO;
+      const actual = saneado(cliente.getQueryData<EstadoDelLote>(CLAVE) ?? VACIO);
       const bloque = siguienteBloque(actual, cuantas);
       if (bloque.length > 0) {
         cliente.setQueryData<EstadoDelLote>(

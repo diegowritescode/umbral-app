@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { AppState, BackHandler } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, BackHandler, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useLote } from '@/features/offline/hooks/useLote';
@@ -8,6 +9,9 @@ import { useBloqueoPersistido } from '@/features/offline/hooks/useBloqueoPersist
 import { useEmergencias } from '@/features/offline/hooks/useEmergencias';
 import { PantallaPeaje } from '@/features/offline/components/PantallaPeaje';
 import { TECHO } from '@/features/offline/model/costoDelError';
+import { decidirPuerta } from '@/features/offline/model/puerta';
+import { EsqueletoPregunta } from '@/shared/ui/Esqueleto';
+import { Texto } from '@/shared/ui';
 import { MINUTOS_DE_EMERGENCIA, textoDelBoton } from '@/features/offline/model/emergencia';
 import { MINUTOS_DESBLOQUEO } from '@/features/offline/model/peaje';
 import { useBloqueo } from '@/features/bloqueo/hooks/useBloqueo';
@@ -17,6 +21,7 @@ import { useModoDelPeaje } from '@/features/voz/hooks/useModoDelPeaje';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
 import type { IntentoDelPeaje } from '@/features/offline/model/peaje';
 import { NIVEL_POR_DEFECTO } from '@/shared/model/ingles';
+import type { EstadoConexion } from '@/core/http/model/conexion';
 
 /**
  * The toll, as a route.
@@ -201,13 +206,56 @@ function Bloque() {
   }
 
   return (
-    <PeajePorPreguntas
+    <PuertaDePreguntas
+      conexion={conexion}
       emergencia={{ ...emergencia, usar: () => void usarEmergencia() }}
       conceder={conceder}
       alAbrirLaApp={() => void abrirLaAppYSalir()}
-      alSalir={salir}
     />
   );
+}
+
+type PropsDePreguntas = Parameters<typeof PeajePorPreguntas>[0];
+
+/**
+ * Before the block is drawn: fetch if the pool cannot pay it.
+ *
+ * Separate from `PeajePorPreguntas` because that one draws its block
+ * on mount, from whatever the pool holds. The door from the voice toll
+ * arrives with network and, after a contract change, with an empty
+ * pool; drawing first would build an empty block and show the free
+ * pass with the server one request away. Decision in `decidirPuerta`.
+ */
+function PuertaDePreguntas({ conexion, ...props }: PropsDePreguntas & { conexion: EstadoConexion }) {
+  const lote = useLote();
+  const [estado, setEstado] = useState<'decidiendo' | 'trayendo' | 'lista'>('decidiendo');
+  const { disponibles, rellenar } = lote;
+
+  useEffect(() => {
+    if (estado !== 'decidiendo') return;
+    if (decidirPuerta(disponibles, conexion) === 'seguir') {
+      setEstado('lista');
+      return;
+    }
+    setEstado('trayendo');
+    /* Whatever happens, the block starts: a failed fetch leaves the
+       pool as it was and the screen below says so. */
+    void rellenar(true).finally(() => setEstado('lista'));
+  }, [estado, disponibles, conexion, rellenar]);
+
+  if (estado !== 'lista') {
+    return (
+      <SafeAreaView className="flex-1 bg-fondo">
+        <View className="flex-1 gap-4 px-5 py-6">
+          <Texto estilo="titulo">Trayendo preguntas…</Texto>
+          <Texto estilo="apoyo">Un momento: bajamos un bloque para este peaje.</Texto>
+          <EsqueletoPregunta />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return <PeajePorPreguntas {...props} />;
 }
 
 /**
@@ -220,12 +268,10 @@ function PeajePorPreguntas({
   emergencia,
   conceder,
   alAbrirLaApp,
-  alSalir,
 }: {
   emergencia: { readonly texto: string; readonly disponible: boolean; readonly usar: () => void };
   conceder: (minutos: number) => Promise<void>;
   alAbrirLaApp: () => void;
-  alSalir: () => void;
 }) {
   const router = useRouter();
   const lote = useLote();
@@ -329,7 +375,11 @@ function PeajePorPreguntas({
       alAvanzar={bloqueo.avanzar}
       alPagar={cobrarYAbrir}
       alSeguirPracticando={seguirPracticando}
-      alSaltar={alSalir}
+      /* The pass with nothing to ask is a real pass: minutes granted
+         and the app opened. It used to go back to Inicio without
+         granting, so the shield fired again at once and the screen
+         that said «pasas gratis» was a loop. */
+      alSaltar={() => void conceder(MINUTOS_DESBLOQUEO).then(alAbrirLaApp)}
     />
   );
 }
