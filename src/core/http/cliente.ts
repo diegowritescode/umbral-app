@@ -139,7 +139,7 @@ export async function cabecerasConSesion(conSesion = true): Promise<Record<strin
 
 export interface OpcionesPeticion<T> {
   readonly ruta: string;
-  readonly metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  readonly metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   readonly cuerpo?: unknown;
   /** The shape this call promises to return. */
   readonly esquema: z.ZodType<T>;
