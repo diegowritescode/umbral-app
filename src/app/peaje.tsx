@@ -9,7 +9,7 @@ import { useBloqueoPersistido } from '@/features/offline/hooks/useBloqueoPersist
 import { useEmergencias } from '@/features/offline/hooks/useEmergencias';
 import { PantallaPeaje } from '@/features/offline/components/PantallaPeaje';
 import { TECHO } from '@/features/offline/model/costoDelError';
-import { decidirPuerta } from '@/features/offline/model/puerta';
+import { decidirPuerta, type DecisionDePuerta } from '@/features/offline/model/puerta';
 import { EsqueletoPregunta } from '@/shared/ui/Esqueleto';
 import { Texto } from '@/shared/ui';
 import { MINUTOS_DE_EMERGENCIA, textoDelBoton } from '@/features/offline/model/emergencia';
@@ -227,23 +227,27 @@ type PropsDePreguntas = Parameters<typeof PeajePorPreguntas>[0];
  * pass with the server one request away. Decision in `decidirPuerta`.
  */
 function PuertaDePreguntas({ conexion, ...props }: PropsDePreguntas & { conexion: EstadoConexion }) {
-  const lote = useLote();
-  const [estado, setEstado] = useState<'decidiendo' | 'trayendo' | 'lista'>('decidiendo');
-  const { disponibles, rellenar } = lote;
+  const { disponibles, rellenar } = useLote();
+  /* Decided once, on the first render, and kept: the pool count
+     changes while the fetch lands, and re-deciding would restart it. */
+  const decision = useRef<DecisionDePuerta | null>(null);
+  if (decision.current === null) decision.current = decidirPuerta(disponibles, conexion);
+  const [lista, setLista] = useState(decision.current === 'seguir');
 
   useEffect(() => {
-    if (estado !== 'decidiendo') return;
-    if (decidirPuerta(disponibles, conexion) === 'seguir') {
-      setEstado('lista');
-      return;
-    }
-    setEstado('trayendo');
+    if (decision.current !== 'traer') return;
+    let vivo = true;
     /* Whatever happens, the block starts: a failed fetch leaves the
        pool as it was and the screen below says so. */
-    void rellenar(true).finally(() => setEstado('lista'));
-  }, [estado, disponibles, conexion, rellenar]);
+    void rellenar(true).finally(() => {
+      if (vivo) setLista(true);
+    });
+    return () => {
+      vivo = false;
+    };
+  }, [rellenar]);
 
-  if (estado !== 'lista') {
+  if (!lista) {
     return (
       <SafeAreaView className="flex-1 bg-fondo">
         <View className="flex-1 gap-4 px-5 py-6">
