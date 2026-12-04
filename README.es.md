@@ -14,7 +14,7 @@ con un coach de voz en vivo. Cada peaje pagado abre quince minutos de uso; cuand
 bloqueo vuelve.
 
 [![Android](https://img.shields.io/badge/android-f4b--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
-[![Pruebas](https://img.shields.io/badge/pruebas-628-2f4bd6)](src/)
+[![Pruebas](https://img.shields.io/badge/pruebas-637-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
 [![Decisiones](https://img.shields.io/badge/decisiones-56-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
 [![Licencia](https://img.shields.io/badge/licencia-propietaria-555)](LICENSE)
@@ -103,12 +103,12 @@ minutos deja los otros doce.
 
 ## En números
 
-Medido en `main` en `b4198e5`, el 4 de diciembre de 2026.
+Medido en `main` en `b530639`, el 4 de diciembre de 2026.
 
-- **628 pruebas que pasan y 5 omitidas**, en 67 archivos, con Vitest. Incluyen pruebas de
+- **637 pruebas que pasan y 5 omitidas**, en 67 archivos, con Vitest. Incluyen pruebas de
   arquitectura: un solo lugar concede minutos, lo que abres nunca sale del teléfono, no se pide
   administrador del dispositivo.
-- **22 pantallas** y 17.598 líneas de TypeScript en `src/`, sin contar las pruebas.
+- **22 pantallas** y 17.667 líneas de TypeScript en `src/`, sin contar las pruebas.
 - **12 features**, separadas por capa en `api`, `model`, `hooks` y `components`.
 - **56 registros de decisión** en [la API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
   compartidos por los dos repositorios.
@@ -142,7 +142,7 @@ La compuerta, que corre en la máquina de desarrollo antes de cada merge (GitHub
 para esta cuenta):
 
 ```sh
-npx vitest run            # 628 pruebas, incluidas las de arquitectura
+npx vitest run            # 637 pruebas, incluidas las de arquitectura
 npx tsc --noEmit          # tipos
 npx expo lint             # lint
 ```
@@ -214,6 +214,7 @@ Las fechas son las del merge del pull request, en UTC, y el APK que lo llevó.
 | F3 · El cuaderno de errores hablados en Repaso; Inicio cuenta los peajes pagados hoy | merge 2026-12-04 (#9, #10) |
 | El nombre Umbral, su ícono, su paleta y su tono | merge 2026-12-04 (#11); APK `f3d-2026-12-04`, el primero llamado `Umbral-…apk` |
 | F4.2 · Mi ficha, metas, escalón fijo, «hoy más suave» | merge 2026-12-04 (#12); APK `f4b-2026-12-04` (pre-release) |
+| F4.3 · Entrenar abre en el nivel de tu escalón; Mi ficha cuenta tus respuestas de ese nivel | merge 2026-12-04 (#13); todavía sin APK |
 | F2 · Bloqueo con accesibilidad | sin empezar |
 | Google Play | no está previsto: la app es personal y se instala desde la página de releases |
 

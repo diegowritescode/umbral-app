@@ -13,7 +13,7 @@ An Android app that keeps the apps you chose closed until you speak English for 
 a live voice coach. Each paid toll opens fifteen minutes of use; when they run out, the lock comes back.
 
 [![Android](https://img.shields.io/badge/android-f4b--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
-[![Tests](https://img.shields.io/badge/tests-628-2f4bd6)](src/)
+[![Tests](https://img.shields.io/badge/tests-637-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
 [![Decision records](https://img.shields.io/badge/decision%20records-56-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
 [![License](https://img.shields.io/badge/license-proprietary-555)](LICENSE)
@@ -103,11 +103,11 @@ other twelve.
 
 ## In numbers
 
-Measured on `main` at `b4198e5`, 4 December 2026.
+Measured on `main` at `b530639`, 4 December 2026.
 
-- **628 tests passing and 5 skipped**, in 67 files, with Vitest. They include architecture tests:
+- **637 tests passing and 5 skipped**, in 67 files, with Vitest. They include architecture tests:
   one place grants minutes, what you open never leaves the phone, no device admin is requested.
-- **22 screens** and 17,598 lines of TypeScript in `src/`, outside the tests.
+- **22 screens** and 17,667 lines of TypeScript in `src/`, outside the tests.
 - **12 features**, split by layer into `api`, `model`, `hooks` and `components`.
 - **56 decision records** in [the API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
   shared by both repositories.
@@ -141,7 +141,7 @@ The gate, run on the developer's machine before every merge (GitHub Actions is s
 this account):
 
 ```sh
-npx vitest run            # 628 tests, including the architecture tests
+npx vitest run            # 637 tests, including the architecture tests
 npx tsc --noEmit          # types
 npx expo lint             # lint
 ```
@@ -212,6 +212,7 @@ Dates are when the pull request was merged, in UTC, and the APK that carried it.
 | F3 · The notebook of spoken mistakes in Repaso; Inicio counts the tolls paid today | merged 2026-12-04 (#9, #10) |
 | The name Umbral, its icon, palette and voice | merged 2026-12-04 (#11); APK `f3d-2026-12-04`, the first named `Umbral-…apk` |
 | F4.2 · Mi ficha, goals, a pinned rung, «hoy más suave» | merged 2026-12-04 (#12); APK `f4b-2026-12-04` (pre-release) |
+| F4.3 · Entrenar opens at your rung's level; Mi ficha counts your answers at that level | merged 2026-12-04 (#13); no APK yet |
 | F2 · Accessibility-level blocking | not started |
 | Google Play | not planned: the app is personal and installs from the release page |
 
