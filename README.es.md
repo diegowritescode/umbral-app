@@ -13,10 +13,10 @@ Una app de Android que mantiene cerradas las apps que escogiste hasta que hables
 con un coach de voz en vivo. Cada peaje pagado abre quince minutos de uso; cuando se acaban, el
 bloqueo vuelve.
 
-[![Android](https://img.shields.io/badge/android-f4b--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
-[![Pruebas](https://img.shields.io/badge/pruebas-637-2f4bd6)](src/)
+[![Android](https://img.shields.io/badge/android-f4d--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
+[![Pruebas](https://img.shields.io/badge/pruebas-649-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
-[![Decisiones](https://img.shields.io/badge/decisiones-56-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
+[![Decisiones](https://img.shields.io/badge/decisiones-57-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
 [![Licencia](https://img.shields.io/badge/licencia-propietaria-555)](LICENSE)
 
 [**Descargar el APK**](https://github.com/diegowritescode/umbral-app/releases) ·
@@ -103,16 +103,16 @@ minutos deja los otros doce.
 
 ## En números
 
-Medido en `main` en `b530639`, el 4 de diciembre de 2026.
+Medido en `main` en `9241ff3`, el 4 de diciembre de 2026.
 
-- **637 pruebas que pasan y 5 omitidas**, en 67 archivos, con Vitest. Incluyen pruebas de
+- **649 pruebas que pasan y 5 omitidas**, en 68 archivos, con Vitest. Incluyen pruebas de
   arquitectura: un solo lugar concede minutos, lo que abres nunca sale del teléfono, no se pide
   administrador del dispositivo.
-- **22 pantallas** y 17.667 líneas de TypeScript en `src/`, sin contar las pruebas.
+- **22 pantallas** y 17.897 líneas de TypeScript en `src/`, sin contar las pruebas.
 - **12 features**, separadas por capa en `api`, `model`, `hooks` y `components`.
-- **56 registros de decisión** en [la API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
+- **57 registros de decisión** en [la API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
   compartidos por los dos repositorios.
-- **9 APK** publicados, de `f0-2026-12-03` a `f4b-2026-12-04`.
+- **11 APK** publicados, de `f0-2026-12-03` a `f4d-2026-12-04`.
 - **0 claves** en la app: el SDP de la llamada va a la API, que habla con el proveedor.
 
 ## Tecnología
@@ -142,7 +142,7 @@ La compuerta, que corre en la máquina de desarrollo antes de cada merge (GitHub
 para esta cuenta):
 
 ```sh
-npx vitest run            # 637 pruebas, incluidas las de arquitectura
+npx vitest run            # 649 pruebas, incluidas las de arquitectura
 npx tsc --noEmit          # tipos
 npx expo lint             # lint
 ```
@@ -214,7 +214,8 @@ Las fechas son las del merge del pull request, en UTC, y el APK que lo llevó.
 | F3 · El cuaderno de errores hablados en Repaso; Inicio cuenta los peajes pagados hoy | merge 2026-12-04 (#9, #10) |
 | El nombre Umbral, su ícono, su paleta y su tono | merge 2026-12-04 (#11); APK `f3d-2026-12-04`, el primero llamado `Umbral-…apk` |
 | F4.2 · Mi ficha, metas, escalón fijo, «hoy más suave» | merge 2026-12-04 (#12); APK `f4b-2026-12-04` (pre-release) |
-| F4.3 · Entrenar abre en el nivel de tu escalón; Mi ficha cuenta tus respuestas de ese nivel | merge 2026-12-04 (#13); todavía sin APK |
+| F4.3 · Entrenar abre en el nivel de tu escalón; Mi ficha cuenta tus respuestas de ese nivel | merge 2026-12-04 (#13); APK `f4c-2026-12-04` (pre-release) |
+| F4.4 · «Mi semana» cuenta tus llamadas: minutos, peajes, cambios de escalón, errores; sin el ritmo del examen | merge 2026-12-04 (#15); APK `f4d-2026-12-04` (pre-release) |
 | F2 · Bloqueo con accesibilidad | sin empezar |
 | Google Play | no está previsto: la app es personal y se instala desde la página de releases |
 

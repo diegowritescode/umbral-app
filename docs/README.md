@@ -5,9 +5,9 @@ taken, and the plan by phases live with the API, in
 [umbral-backend/docs](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md):
 one index, one set of decision records, for both repositories.
 
-> **Status on 4 December 2026.** `main` at `b530639`, with F4 piece 3 merged. The newest APK is
-> `f4b-2026-12-04` (pre-release, before piece 3); the latest full release is `f3d-2026-12-04`.
-> 637 tests passing and 5 skipped.
+> **Status on 4 December 2026.** `main` at `9241ff3`, with all four F4 pieces merged. The newest APK
+> is `f4d-2026-12-04` (pre-release); the latest full release is `f3d-2026-12-04`.
+> 649 tests passing and 5 skipped.
 
 ## Where to start
 
