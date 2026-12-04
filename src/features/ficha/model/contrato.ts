@@ -20,6 +20,39 @@ export type EstadoDeTendencia = z.infer<typeof estadoDeTendencia>;
 
 export const ajuste = z.enum(['elegido', 'suave']).nullable();
 
+/* The CEFR rubric (ADR 0062). Its own six levels: the question levels
+   in shared/model/ingles stop at C1. */
+export const nivelMcer = z.enum(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']);
+export type NivelMcer = z.infer<typeof nivelMcer>;
+
+export const criterioDeRubrica = z.object({
+  criterio: z.string(),
+  nombre: z.string(),
+  nivel: nivelMcer.nullable(),
+  evidencia: z.array(z.string()),
+  razon: z.string(),
+});
+
+export const rubricaVista = z.object({
+  fecha: z.string(),
+  nivel: nivelMcer.nullable(),
+  rango: z.tuple([nivelMcer, nivelMcer]).nullable(),
+  /* An unknown agreement reads as «one opinion»: it only words a sentence. */
+  acuerdo: z.enum(['coinciden', 'cerca', 'discrepan', 'sin_segunda']).catch('sin_segunda'),
+  confianza: z.enum(['alta', 'media', 'baja']).catch('baja'),
+  criterios: z.array(criterioDeRubrica),
+  segunda: z.object({ nivel: nivelMcer.nullable() }).nullable(),
+});
+export type RubricaVista = z.infer<typeof rubricaVista>;
+
+export const rubricasDeLaFicha = z.object({
+  ultima: rubricaVista,
+  recientes: z.array(
+    z.object({ fecha: z.string(), nivel: nivelMcer.nullable(), rango: z.tuple([nivelMcer, nivelMcer]).nullable() }),
+  ),
+});
+export type RubricasDeLaFicha = z.infer<typeof rubricasDeLaFicha>;
+
 export const fichaVista = z.object({
   escalon: z.object({ numero: z.number().int(), nombre: z.string(), descripcion: z.string() }),
   automatico: z.number().int(),
@@ -49,6 +82,12 @@ export const fichaVista = z.object({
     .object({ nivel: dificultad, respondidas: z.number().int(), correctas: z.number().int() })
     .optional()
     .catch(undefined),
+  /**
+   * The CEFR rubric of the latest rated calls (ADR 0062). Undefined from
+   * a server that does not rate; null with no rated call yet. One that
+   * does not read is treated as missing, never as a broken file.
+   */
+  rubrica: rubricasDeLaFicha.nullable().optional().catch(undefined),
 });
 export type FichaVista = z.infer<typeof fichaVista>;
 

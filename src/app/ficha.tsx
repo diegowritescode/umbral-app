@@ -10,6 +10,7 @@ import { EsqueletoPanel } from '@/shared/ui/Esqueleto';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useFicha } from '@/features/ficha/hooks/useFicha';
 import { SelectorDeEscalon } from '@/features/ficha/components/SelectorDeEscalon';
+import { TarjetaRubrica } from '@/features/ficha/components/TarjetaRubrica';
 import type { FichaVista } from '@/features/ficha/api/ficha';
 import {
   cambiosDePerfil,
@@ -189,6 +190,14 @@ function Contenido({
           )}
         </Tarjeta>
       </View>
+
+      {/* Undefined from a server that does not rate yet: no section. */}
+      {ficha.rubrica !== undefined ? (
+        <View className="gap-3">
+          <Texto estilo="rotulo">Tu nivel MCER estimado</Texto>
+          <TarjetaRubrica rubrica={ficha.rubrica} />
+        </View>
+      ) : null}
 
       <View className="gap-3">
         <Texto estilo="rotulo">Escalón</Texto>
