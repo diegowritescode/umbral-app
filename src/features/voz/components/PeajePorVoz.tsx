@@ -137,10 +137,9 @@ function Llamada({
       alSalir={aprobada ? { texto: 'Abrir la app', alTocar: alAbrirLaApp } : null}
       alReintentar={{ texto: 'Intentar de nuevo', alTocar: alReintentar }}
       alternativa={{
-        texto:
-          voz.fase === 'fallo'
-            ? 'Resolver ejercicios en vez de hablar'
-            : 'No puedo hablar ahora: responder preguntas',
+        /* Short on purpose: «No puedo hablar ahora: responder
+           preguntas» was cut off on a 384dp phone. */
+        texto: 'Responder preguntas',
         alTocar: alCaerAPreguntas,
       }}
       emergencia={emergenciaEnPantalla}

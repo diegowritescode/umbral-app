@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { useLote } from '@/features/offline/hooks/useLote';
 import { useCola } from '@/features/offline/hooks/useCola';
@@ -18,6 +18,7 @@ import { useBloqueo } from '@/features/bloqueo/hooks/useBloqueo';
 import { alCambiarEstadoDeApp } from '@/features/bloqueo/model/respiro';
 import { PeajePorVoz } from '@/features/voz/components/PeajePorVoz';
 import { useModoDelPeaje } from '@/features/voz/hooks/useModoDelPeaje';
+import { PLAZO_PARA_SABER_MS, puertaPedida } from '@/features/voz/model/peaje-por-voz';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
 import type { IntentoDelPeaje } from '@/features/offline/model/peaje';
 import { NIVEL_POR_DEFECTO } from '@/shared/model/ingles';
@@ -57,7 +58,8 @@ export default function RutaPeaje() {
 function Bloque() {
   const router = useRouter();
   const nativo = useBloqueo();
-  const { modo, conexion, caerAPreguntas } = useModoDelPeaje();
+  const { puerta } = useLocalSearchParams<{ puerta?: string }>();
+  const { modo, conexion, caerAPreguntas } = useModoDelPeaje(PLAZO_PARA_SABER_MS, puertaPedida(puerta));
   /* One count for both doors: an emergency is an emergency whichever
      toll was open. Owned here and not inside each toll, or the two
      would hold stale copies of the same number. */

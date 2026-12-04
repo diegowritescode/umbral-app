@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caerAPreguntas, decidirModo, minutosAConceder, motivoLegible } from './peaje-por-voz';
+import { caerAPreguntas, decidirModo, minutosAConceder, motivoLegible, puertaPedida } from './peaje-por-voz';
 
 describe('decidirModo', () => {
   it('con red, la puerta es la voz', () => {
@@ -66,5 +66,12 @@ describe('minutosAConceder', () => {
   it('nada si no aprobó, aunque el número venga puesto', () => {
     expect(minutosAConceder({ ...base, aprobada: false, minutosLiberados: 15 })).toBe(0);
     expect(minutosAConceder(null)).toBe(0);
+  });
+});
+
+describe('puertaPedida', () => {
+  it('solo `preguntas` abre directo la puerta de preguntas', () => {
+    expect(puertaPedida('preguntas')).toBe('preguntas');
+    for (const otro of [undefined, '', 'voz', ['preguntas'], 1]) expect(puertaPedida(otro)).toBeNull();
   });
 });

@@ -95,7 +95,9 @@ export const TEXTOS_DEL_ESCUDO = {
   },
 
   primaryButton: {
-    text: 'Resolverlas',
+    /* What the toll asks first is to talk. «Resolverlas» was the
+       AICFES text for exercises, and it opened a voice call. */
+    text: 'Hablar en inglés',
     backgroundColor: color.acento,
     /* Pure white, not `capa`: this is text on a saturated fill, where
        the tinted white reads as grubby. */

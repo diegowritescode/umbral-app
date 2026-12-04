@@ -37,7 +37,7 @@ export const SEGUNDOS_DE_GRACIA = 120;
 /**
  * The press that opened this launch, if any.
  *
- * Only `primary` — that is "Resolverlas". `secondary` is "Ahora no",
+ * Only `primary` — that is "Hablar en inglés". `secondary` is "Ahora no",
  * which closes the shield and must not open anything; a learner who
  * declined and then found the exercises in front of them would have
  * been ignored.
@@ -49,7 +49,7 @@ export function pulsacionQueAbrio(
   const limite = ahora - SEGUNDOS_DE_GRACIA * 1000;
 
   /* Both buttons open the app now, to different screens: `primary`
-     is "Resolverlas" and `secondary` is "Ver opciones". Filtering to
+     is "Hablar en inglés" and `secondary` is "Ver opciones". Filtering to
      `primary` would send someone who asked for the choices straight
      into the exercises — which is the opposite of what they tapped.
 
