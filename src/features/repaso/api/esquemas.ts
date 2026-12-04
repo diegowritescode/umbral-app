@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { area, letra } from '@/shared/model/ingles';
+import { area, categoriaDeError, letra } from '@/shared/model/ingles';
 
 /**
  * A mistake still outstanding.
@@ -32,5 +32,34 @@ export const repaso = z.object({
   resumen: resumenRepaso,
 });
 
+/**
+ * A slip the learner made out loud, as the server's notebook keeps it:
+ * the quote, the fix, why, and how often it has come back (ADR 0052).
+ */
+export const errorDeHabla = z.object({
+  id: z.string(),
+  original: z.string(),
+  corregido: z.string(),
+  explicacion: z.string(),
+  categoria: categoriaDeError,
+  veces: z.number(),
+  repasos: z.number(),
+  proximaRevision: z.string(),
+  ultimaVezEn: z.string(),
+});
+
+export const cuaderno = z.object({
+  pendientes: z.array(errorDeHabla),
+  resumen: z.object({
+    pendientes: z.number(),
+    total: z.number(),
+    porCategoria: z.array(z.object({ categoria: categoriaDeError, pendientes: z.number() })),
+  }),
+});
+
+export const repasado = z.object({ id: z.string(), repasos: z.number(), proximaRevision: z.string() });
+
+export type ErrorDeHabla = z.infer<typeof errorDeHabla>;
+export type Cuaderno = z.infer<typeof cuaderno>;
 export type ErrorPendiente = z.infer<typeof errorPendiente>;
 export type Repaso = z.infer<typeof repaso>;
