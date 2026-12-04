@@ -20,6 +20,11 @@ export type ModoDelPeaje = 'esperando' | 'voz' | 'preguntas';
  */
 export const PLAZO_PARA_SABER_MS = 1500;
 
+/** The door asked for in the route, `/peaje?puerta=preguntas`; anything else is none. */
+export function puertaPedida(valor: unknown): 'preguntas' | null {
+  return valor === 'preguntas' ? 'preguntas' : null;
+}
+
 export function decidirModo(conexion: EstadoConexion, plazoVencido: boolean): ModoDelPeaje {
   if (conexion === 'con-red') return 'voz';
   if (conexion === 'sin-red') return 'preguntas';

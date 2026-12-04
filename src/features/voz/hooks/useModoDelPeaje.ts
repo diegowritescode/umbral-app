@@ -8,10 +8,12 @@ import { decidirModo, PLAZO_PARA_SABER_MS, type ModoDelPeaje } from '../model/pe
  * move is `caerAPreguntas`, for a voice attempt that could not even
  * start. Nothing goes the other way.
  */
-export function useModoDelPeaje(plazoMs: number = PLAZO_PARA_SABER_MS) {
+export function useModoDelPeaje(plazoMs: number = PLAZO_PARA_SABER_MS, pedido: 'preguntas' | null = null) {
   const conexion = useConexion();
   const [plazoVencido, setPlazoVencido] = useState(false);
-  const [modo, setModo] = useState<ModoDelPeaje>('esperando');
+  /* Asked for on the way in («Responder preguntas» in Ver opciones):
+     the questions from the start, never a call first. */
+  const [modo, setModo] = useState<ModoDelPeaje>(pedido ?? 'esperando');
 
   useEffect(() => {
     const t = setTimeout(() => setPlazoVencido(true), plazoMs);

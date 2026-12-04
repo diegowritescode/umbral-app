@@ -21,7 +21,13 @@ export const preguntaDelLote = z.object({
      attempt with no network, so the device has to know. */
   respuesta_correcta: letra,
   explicaciones: z.record(z.string(), z.string()).nullable(),
-  figura: z.unknown().nullable(),
+  /* Optional: Umbral's server does not send it (no figures in the
+     English bank). Under zod 4 a bare `z.unknown().nullable()` key is
+     required, and requiring it refused every question of every batch:
+     the toll's question door said «no pudimos traer más» with thirty
+     good questions in the response (reported from a real phone,
+     4 Dec 2026). */
+  figura: z.unknown().nullable().optional(),
 });
 
 export const lote = z.array(preguntaDelLote);

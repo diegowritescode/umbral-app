@@ -79,8 +79,14 @@ function Opciones() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const resolver = useCallback(() => {
+  const hablar = useCallback(() => {
     router.replace('/peaje');
+  }, [router]);
+
+  /* Straight to the questions: «Resolver las preguntas» used to open
+     the voice call, which is not what it said. */
+  const responder = useCallback(() => {
+    router.replace('/peaje?puerta=preguntas');
   }, [router]);
 
   const gastar = useCallback(async () => {
@@ -121,7 +127,12 @@ function Opciones() {
           </Texto>
         </View>
 
-        <Boton alTocar={resolver}>Resolver las preguntas</Boton>
+        <View className="gap-2">
+          <Boton alTocar={hablar}>Hablar tres minutos</Boton>
+          <Boton variante="contorno" alTocar={responder}>
+            Responder preguntas
+          </Boton>
+        </View>
 
         <View className="gap-2">
           {/* The count is named before the tap, because the count is

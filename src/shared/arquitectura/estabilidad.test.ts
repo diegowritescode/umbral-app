@@ -208,8 +208,8 @@ describe('una pregunta en pantalla no se recarga sola', () => {
        launch that resumed on another screen. */
     const layout = leer('app/_layout.tsx');
     expect(layout).toMatch(/useLlegadaDelEscudo\(\)/);
-    /* Each shield button to its own screen: Resolverlas to the
-       exercises, Ver opciones to the choices where the counted
+    /* Each shield button to its own screen: Hablar en inglés to the
+       toll, Ver opciones to the choices where the counted
        emergency lives. Sending the second one to the exercises is
        the opposite of what was tapped. */
     expect(layout).toMatch(/boton === 'secondary' \? '\/salida' : '\/peaje'/);
