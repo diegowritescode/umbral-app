@@ -1,7 +1,11 @@
 import '@/app/global.css';
 import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { useLlegadaDelEscudo } from '@/features/bloqueo/hooks/useLlegadaDelEscudo';
+import { leerHuecos } from '@/features/bloqueo/api/huecos';
+import { enviarHuecos, vaciarBuzon } from '@/features/proteccion/api/eventos';
+import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { almacenPeaje } from '@/core/almacenamiento/peaje';
 import { StatusBar } from 'expo-status-bar';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
@@ -88,6 +92,7 @@ export default function Layout() {
         <KeyboardProvider>
           <StatusBar style="dark" />
           <LlevarAlPeaje />
+          <ContarElEscudo />
           <Stack screenOptions={{ headerShown: false }} />
         </KeyboardProvider>
       </SafeAreaProvider>
@@ -129,6 +134,41 @@ function LlevarAlPeaje() {
        session left them wherever they were. */
     atendido();
   }, [llego, boton, appBloqueada, atendido, router]);
+
+  return null;
+}
+
+/* At most once every ten minutes: coming back to the app fires often,
+   and the gaps of eight days do not change that fast. */
+const CADA_MS = 10 * 60 * 1000;
+let ultimaVez = 0;
+
+/**
+ * Tells the server about the shield, for the weekly report (backend
+ * ADR 0061): the gaps the module recorded, and emergencies spent while
+ * offline. Times and reasons only.
+ *
+ * Here, where the two features meet: `bloqueo` reads the gaps and makes
+ * no requests (`el-uso-no-viaja`); `proteccion` sends them. Renders
+ * nothing. Signed out, it does nothing.
+ */
+function ContarElEscudo() {
+  const { autenticado } = useSesion();
+
+  useEffect(() => {
+    if (!autenticado) return;
+    const contar = async () => {
+      if (Date.now() - ultimaVez < CADA_MS) return;
+      ultimaVez = Date.now();
+      await enviarHuecos(await leerHuecos());
+      await vaciarBuzon();
+    };
+    void contar();
+    const suscripcion = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active') void contar();
+    });
+    return () => suscripcion.remove();
+  }, [autenticado]);
 
   return null;
 }

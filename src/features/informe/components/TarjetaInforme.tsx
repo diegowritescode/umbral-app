@@ -20,6 +20,7 @@ import {
   lineasDeEscalon,
   TENDENCIA,
 } from '../model/voz';
+import { hayAlgoDelEscudo, lineasDelEscudo } from '../model/escudo';
 
 /**
  * Where this learner stands, once a week.
@@ -69,6 +70,21 @@ export function TarjetaInforme() {
       {/* The calls first: speaking is what Umbral is for. Absent on
           reports written before the voice existed. */}
       {datos.voz ? <SeccionVoz voz={datos.voz} /> : null}
+
+      {/* The shield's week (backend ADR 0061): only when there is
+          something to say, after the calls. */}
+      {datos.escudo && hayAlgoDelEscudo(datos.escudo) ? (
+        <View className="gap-2">
+          <Texto estilo="rotulo">Tu escudo</Texto>
+          <Tarjeta variante="plana" className="gap-2">
+            {lineasDelEscudo(datos.escudo).map((linea) => (
+              <Texto key={linea} estilo="apoyo">
+                {linea}
+              </Texto>
+            ))}
+          </Tarjeta>
+        </View>
+      ) : null}
 
       {/* Last week's plan first: it is the only part that asks «did you
           do what we agreed», and burying it under new findings is how

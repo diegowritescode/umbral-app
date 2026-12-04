@@ -53,6 +53,22 @@ const tendencia = z.enum(['mejorando', 'estable', 'empeorando']);
  * The week's calls (backend ADR 0057). Every figure computed by the
  * server; the screen words them, it does not work them out.
  */
+/* The shield's week (backend ADR 0061). Every field has a default, so
+   a report written before a field existed still opens. */
+export const escudoDelInforme = z.object({
+  emergencias: z.number().catch(0),
+  desactivaciones: z.number().catch(0),
+  desactivacionesPorMotivo: z
+    .object({ quitarTodo: z.number().catch(0), horario: z.number().catch(0), apps: z.number().catch(0) })
+    .catch({ quitarTodo: 0, horario: 0, apps: 0 }),
+  huecos: z.number().catch(0),
+  minutosSinEscudo: z.number().catch(0),
+  tiempoSinEscudo: z.string().catch(''),
+  huecosPorElUsuario: z.number().catch(0),
+  minutosSoloOtrosPerfiles: z.number().catch(0),
+  tiempoSoloOtrosPerfiles: z.string().catch(''),
+});
+
 export const vozDelInforme = z.object({
   llamadas: z.number(),
   minutosHablados: z.number(),
@@ -144,6 +160,8 @@ export const datosDelInforme = z.object({
   /* Absent on reports stored before ADR 0057. A malformed one drops
      the voice section, not the whole report. */
   voz: vozDelInforme.optional().catch(undefined),
+  /* Absent before ADR 0061; a malformed one drops the section only. */
+  escudo: escudoDelInforme.optional().catch(undefined),
   temasDebiles: z.array(temaDebil),
   semana7dias: semanaDelInforme.nullable(),
   planAnterior: z.array(seguimientoDelPlan),
@@ -167,3 +185,4 @@ export type TemaDebil = z.infer<typeof temaDebil>;
 export type TemaDeLaSemana = z.infer<typeof temaDeLaSemana>;
 export type SeguimientoDelPlan = z.infer<typeof seguimientoDelPlan>;
 export type VozDelInforme = z.infer<typeof vozDelInforme>;
+export type EscudoDelInforme = z.infer<typeof escudoDelInforme>;

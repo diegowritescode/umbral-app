@@ -22,6 +22,7 @@ import { almacenPeaje } from '@/core/almacenamiento/peaje';
 import type { IntentoDelPeaje } from '@/features/offline/model/peaje';
 import { NIVEL_POR_DEFECTO } from '@/shared/model/ingles';
 import type { EstadoConexion } from '@/core/http/model/conexion';
+import { avisarEmergencia } from '@/features/proteccion/api/eventos';
 
 /**
  * The toll, as a route.
@@ -181,6 +182,9 @@ function Bloque() {
    */
   const usarEmergencia = useCallback((): boolean => {
     if (!emergencias.gastar()) return false;
+    /* Told to the server for the weekly report (backend ADR 0061): the
+       moment only, queued when there is no connection. */
+    void avisarEmergencia();
     void conceder(MINUTOS_DE_EMERGENCIA).then(() => salir());
     return true;
   }, [emergencias, conceder, salir]);
