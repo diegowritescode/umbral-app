@@ -119,16 +119,35 @@ describe('el manifest no trae el receptor', () => {
     ).toBeLessThan(libreria);
   });
 
-  it('el motor de accesibilidad sigue apagado', () => {
+  it('el motor de accesibilidad está prendido, a propósito (ADR 0058)', () => {
     const app = JSON.parse(
       readFileSync(join(__dirname, '..', '..', '..', '..', 'app.json'), 'utf8'),
     );
 
-    /* Turning it on changes the Play review: a permissions form, a
-       demo video with seven required points, a prominent-disclosure
-       screen, and "up to several weeks". Google also asks for "more
-       narrowly scoped APIs in lieu of the Accessibility API when
-       possible" — UsageStats + overlay IS that alternative. */
-    expect(app.expo.extra.expoScreenTime.android.accessibilityEngine).toBe(false);
+    /* Off in AICFES, which went to Play: turning it on costs a Play
+       declaration, a demo video and a slower review. Umbral is a
+       personal APK and never goes to Play, and the brief's F2 asks for
+       this level (backend ADR 0058). What it adds is the second
+       detector: an app opened from a clone (MIUI «Apps duales»), a
+       work profile or Private Space, which UsageStats alone never sees.
+       If Umbral ever heads to Play, this is the line to revisit. */
+    expect(app.expo.extra.expoScreenTime.android.accessibilityEngine).toBe(true);
+  });
+
+  it('los textos del servicio en Ajustes van en español y por un plugin', () => {
+    const app = JSON.parse(
+      readFileSync(join(__dirname, '..', '..', '..', '..', 'app.json'), 'utf8'),
+    );
+    const plugins = (app.expo.plugins as unknown[]).map((p) => (Array.isArray(p) ? p[0] : p));
+    expect(plugins).toContain('./plugins/textos-de-accesibilidad');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { TEXTOS } = require('../../../../plugins/textos-de-accesibilidad.js') as {
+      TEXTOS: Record<string, string>;
+    };
+    expect(TEXTOS.expo_st_accessibility_label).toMatch(/Umbral/);
+    /* What Android shows next to the toggle has to say it reads no
+       screen content and stays on the phone, as the disclosure does. */
+    expect(TEXTOS.expo_st_accessibility_description).toMatch(/no lee lo que hay en tu pantalla/);
+    expect(TEXTOS.expo_st_accessibility_description).toMatch(/no sale del teléfono/);
   });
 });

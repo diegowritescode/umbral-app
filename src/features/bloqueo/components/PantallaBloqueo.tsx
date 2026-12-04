@@ -1,7 +1,7 @@
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Boton, Chip, Encabezado, Tarjeta, Texto } from '@/shared/ui';
 import { ModalDivulgacion } from './ModalDivulgacion';
-import { DIVULGACION_USO_DE_APPS } from '../model/divulgacion';
+import { DIVULGACION_USO_DE_APPS, divulgacionPara } from '../model/divulgacion';
 import { Aviso } from '@/shared/ui/Aviso';
 import { EsqueletoLista } from '@/shared/ui/Esqueleto';
 import { ChipDePermiso } from './ChipDePermiso';
@@ -70,7 +70,7 @@ export function PantallaBloqueo({
           request. Rendered here rather than inside the button so the
           back gesture reaches `onRequestClose`. */}
       <ModalDivulgacion
-        texto={DIVULGACION_USO_DE_APPS}
+        texto={(bloqueo.divulgando && divulgacionPara(bloqueo.divulgando)) || DIVULGACION_USO_DE_APPS}
         visible={bloqueo.divulgando !== null}
         onAceptar={() => void bloqueo.aceptarDivulgacion()}
         onRechazar={bloqueo.rechazarDivulgacion}
