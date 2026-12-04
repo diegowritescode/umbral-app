@@ -16,7 +16,7 @@ bloqueo vuelve.
 [![Android](https://img.shields.io/badge/android-f4b--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
 [![Pruebas](https://img.shields.io/badge/pruebas-628-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
-[![Decisiones](https://img.shields.io/badge/decisiones-55-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
+[![Decisiones](https://img.shields.io/badge/decisiones-56-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
 [![Licencia](https://img.shields.io/badge/licencia-propietaria-555)](LICENSE)
 
 [**Descargar el APK**](https://github.com/diegowritescode/umbral-app/releases) ·
@@ -110,7 +110,7 @@ Medido en `main` en `b4198e5`, el 4 de diciembre de 2026.
   administrador del dispositivo.
 - **22 pantallas** y 17.598 líneas de TypeScript en `src/`, sin contar las pruebas.
 - **12 features**, separadas por capa en `api`, `model`, `hooks` y `components`.
-- **55 registros de decisión** en [la API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
+- **56 registros de decisión** en [la API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
   compartidos por los dos repositorios.
 - **9 APK** publicados, de `f0-2026-12-03` a `f4b-2026-12-04`.
 - **0 claves** en la app: el SDP de la llamada va a la API, que habla con el proveedor.

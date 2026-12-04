@@ -15,7 +15,7 @@ a live voice coach. Each paid toll opens fifteen minutes of use; when they run o
 [![Android](https://img.shields.io/badge/android-f4b--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
 [![Tests](https://img.shields.io/badge/tests-628-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
-[![Decision records](https://img.shields.io/badge/decision%20records-55-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
+[![Decision records](https://img.shields.io/badge/decision%20records-56-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
 [![License](https://img.shields.io/badge/license-proprietary-555)](LICENSE)
 
 [**Download the APK**](https://github.com/diegowritescode/umbral-app/releases) ·
@@ -109,7 +109,7 @@ Measured on `main` at `b4198e5`, 4 December 2026.
   one place grants minutes, what you open never leaves the phone, no device admin is requested.
 - **22 screens** and 17,598 lines of TypeScript in `src/`, outside the tests.
 - **12 features**, split by layer into `api`, `model`, `hooks` and `components`.
-- **55 decision records** in [the API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
+- **56 decision records** in [the API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
   shared by both repositories.
 - **9 APKs** published, from `f0-2026-12-03` to `f4b-2026-12-04`.
 - **0 keys** in the app: the call's SDP goes to the API, which talks to the provider.
