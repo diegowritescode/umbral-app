@@ -166,11 +166,14 @@ src/
   shared/ui/          design tokens, atoms, molecules
   shared/arquitectura/ tests that hold the structure in place
 brand/                the logo, the mark and the icon layers, as SVG
+landing/              the website, umbral.deviego.xyz: its own npm project (Vite, React, three.js)
 ```
 
 Code, file names and commits are in Spanish, like the app's text. Docs are bilingual.
 
 ## Documentation
+
+The API's repository is private: the links to it below open only for its collaborators.
 
 | I want to | Read |
 |---|---|
@@ -217,5 +220,5 @@ Dates are when the pull request was merged, in UTC, and the APK that carried it.
 
 ## License
 
-**All rights reserved.** See [LICENSE](LICENSE). The repository is private; where it is shown, it is
-shown to be read and reviewed, not reused.
+**All rights reserved.** See [LICENSE](LICENSE). The repository is public so it can be read and
+reviewed, and so anyone can install the APK from its releases. That does not license reusing the code.

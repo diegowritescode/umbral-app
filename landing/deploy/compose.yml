@@ -1,0 +1,32 @@
+name: umbral-web
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+services:
+  web:
+    image: ghcr.io/diegowritescode/umbral-landing:${SITE_IMAGE_TAG:?set SITE_IMAGE_TAG in deploy/.env}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    logging: *logging
+    networks: [edge]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=edge
+      - traefik.http.routers.umbral-web.rule=Host(`${SITE_HOST:-umbral.deviego.xyz}`)
+      - traefik.http.routers.umbral-web.entrypoints=websecure
+      - traefik.http.routers.umbral-web.tls.certresolver=le
+      - traefik.http.services.umbral-web.loadbalancer.server.port=8080
+
+networks:
+  edge:
+    external: true
+    name: edge

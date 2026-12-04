@@ -16,7 +16,8 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // landing/ is the website, a separate npm project with its own build.
+    ignores: ['dist/*', 'landing/**'],
   },
   {
     rules: {
