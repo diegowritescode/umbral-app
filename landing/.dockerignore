@@ -1,0 +1,9 @@
+node_modules
+dist
+scripts
+deploy/.env
+.env
+.env.*
+.git
+*.local
+.DS_Store

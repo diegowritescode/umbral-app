@@ -167,12 +167,15 @@ src/
   shared/ui/          tokens de diseño, átomos, moléculas
   shared/arquitectura/ pruebas que sostienen la estructura
 brand/                el logotipo, el símbolo y las capas del ícono, en SVG
+landing/              el sitio web, umbral.deviego.xyz: un proyecto npm aparte (Vite, React, three.js)
 ```
 
 El código, los nombres de archivo y los commits están en español, como el texto de la app. La
 documentación es bilingüe.
 
 ## Documentación
+
+El repositorio de la API es privado: sus enlaces de abajo solo abren para sus colaboradores.
 
 | Quiero | Leer |
 |---|---|
@@ -219,5 +222,6 @@ Las fechas son las del merge del pull request, en UTC, y el APK que lo llevó.
 
 ## Licencia
 
-**Todos los derechos reservados.** Ver [LICENSE](LICENSE). El repositorio es privado; donde se
-muestra, se muestra para leerlo y revisarlo, no para reutilizarlo.
+**Todos los derechos reservados.** Ver [LICENSE](LICENSE). El repositorio es público para que se
+pueda leer y revisar, y para que cualquiera instale el APK desde sus releases. Eso no da permiso
+de reutilizar el código.
