@@ -6,6 +6,7 @@ import type { Veredicto } from '../api/voz';
 import type { FaseDeLaSesion } from '../hooks/useSesionDeVoz';
 import type { EstadoDelMotor } from '../model/MotorDeVoz';
 import { motivoLegible } from '../model/peaje-por-voz';
+import { LISTO_SIGUE_HABLANDO } from '../model/progreso';
 import type { Turno } from '../model/transcripcion';
 
 /** A button offered once the call is over, named by what it does. */
@@ -49,6 +50,9 @@ export function PantallaVoz({
   emergencia,
   minutosDeEmergencia,
   detalle,
+  cumple = false,
+  falta = null,
+  alCompletar = null,
 }: {
   fase: FaseDeLaSesion;
   motor: EstadoDelMotor;
@@ -71,8 +75,17 @@ export function PantallaVoz({
   minutosDeEmergencia?: number;
   /** A small line under the header, for the lab: which voice, which model. */
   detalle?: string | null;
+  /** The server says closing now would pass. Shown; never acted on alone. */
+  cumple?: boolean;
+  /** What is still missing, in one line, while it is not met. */
+  falta?: string | null;
+  /** Ending the call on purpose once it is met. Null in the lab, where Colgar is enough. */
+  alCompletar?: SalidaDeLaPantalla | null;
 }) {
-  const cumplido = objetivo !== null && segundos >= objetivo;
+  /* The server's word, not `segundos >= objetivo`: the number on screen
+     is the server's too, but only the verdict's own rule knows about
+     words and turns. */
+  const cumplido = cumple;
   const cerrada = fase === 'terminada' || fase === 'fallo';
   const aprobada = veredicto?.aprobada === true;
 
@@ -102,6 +115,13 @@ export function PantallaVoz({
             dicho={`${segundos} de ${objetivo ?? '…'} segundos hablando`}
           />
           {detalle ? <Texto estilo="apoyo">{detalle}</Texto> : null}
+          {!cerrada && cumplido ? (
+            <Texto estilo="apoyo" className="text-ganado">
+              {LISTO_SIGUE_HABLANDO}
+            </Texto>
+          ) : !cerrada && falta ? (
+            <Texto estilo="apoyo">{falta}</Texto>
+          ) : null}
         </View>
 
         <Conversacion turnos={turnos} fase={fase} motor={motor} fallo={fallo} />
@@ -136,6 +156,15 @@ export function PantallaVoz({
                   {alternativa.texto}
                 </Boton>
               ) : null}
+            </>
+          ) : cumplido && alCompletar ? (
+            <>
+              {/* Met: the one move is to finish on purpose. Hanging up
+                  and the question door are gone; the call stays open
+                  for as long as the learner keeps talking. */}
+              <Boton variante="ganado" alTocar={alCompletar.alTocar} cargando={fase === 'cerrando'}>
+                {alCompletar.texto}
+              </Boton>
             </>
           ) : (
             <>
