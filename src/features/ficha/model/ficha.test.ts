@@ -5,6 +5,8 @@ import {
   comodasSeguidas,
   ESCALONES,
   lineaDeEleccion,
+  lineaDePreguntas,
+  nivelParaEntrenar,
   nombreDeEscalon,
   tasaEnTexto,
   tendenciasVisibles,
@@ -53,6 +55,18 @@ describe('lo que espera el escalón', () => {
     );
   });
 
+  it('frenado por las preguntas: dice la regla y cuánto lleva', () => {
+    const f = ficha({
+      progreso: { ultimas: ['comoda', 'comoda', 'comoda'], necesarias: 3, desde: '2026-12-01T17:00:00Z', diasMinimos: 7, espera: 'preguntas' },
+      preguntas: { nivel: 'B1', respondidas: 12, correctas: 7 },
+    });
+    expect(textoDeEspera(f, AHORA)).toBe(
+      'Tres llamadas cómodas. Para subir, también necesitas 7 de cada 10 bien en las preguntas de tu nivel. Llevas 7 bien de 12.',
+    );
+    const sinDatos = ficha({ progreso: { ...f.progreso }, preguntas: undefined });
+    expect(textoDeEspera(sinDatos, AHORA)).toMatch(/de tu nivel\.$/);
+  });
+
   it('el mismo día no basta, y el tope se dice', () => {
     expect(textoDeEspera(ficha({ progreso: { ...ficha().progreso, espera: 'variedad_de_dias' } }), AHORA)).toMatch(/otro día/);
     expect(textoDeEspera(ficha({ progreso: { ...ficha().progreso, espera: 'tope' } }), AHORA)).toBe('Estás en el escalón más alto.');
@@ -80,6 +94,39 @@ describe('lo que eligió el aprendiz', () => {
     expect(lineaDeEleccion(ficha({ perfil: p, proximaLlamada: 3 }))).toBe(
       'Hoy vas suave: escalón 3 y sin practicar errores, hasta la medianoche.',
     );
+  });
+});
+
+describe('preguntas de tu nivel', () => {
+  it('un servidor viejo no manda preguntas: no hay línea, no un cero', () => {
+    expect(lineaDePreguntas(ficha())).toBeNull();
+  });
+
+  it('cero respondidas se dice como cero, no como 0 %', () => {
+    expect(lineaDePreguntas(ficha({ preguntas: { nivel: 'B1', respondidas: 0, correctas: 0 } }))).toBe(
+      'Preguntas B1 de las últimas dos semanas: todavía ninguna. Empiezan a contar para subir de escalón cuando llevas 10.',
+    );
+  });
+
+  it('con menos de 10 todavía no frenan, y lo dice', () => {
+    expect(lineaDePreguntas(ficha({ preguntas: { nivel: 'A2', respondidas: 4, correctas: 1 } }))).toBe(
+      'Preguntas A2 de las últimas dos semanas: 1 de 4 bien. Empiezan a contar para subir de escalón cuando llevas 10.',
+    );
+  });
+
+  it('el 70 % justo alcanza; por debajo dice qué falta', () => {
+    expect(lineaDePreguntas(ficha({ preguntas: { nivel: 'B2', respondidas: 10, correctas: 7 } }))).toBe(
+      'Preguntas B2 de las últimas dos semanas: 7 de 10 bien. Suficiente para subir.',
+    );
+    expect(lineaDePreguntas(ficha({ preguntas: { nivel: 'B2', respondidas: 20, correctas: 13 } }))).toBe(
+      'Preguntas B2 de las últimas dos semanas: 13 de 20 bien. Para subir hacen falta 7 de cada 10.',
+    );
+  });
+
+  it('Entrenar arranca en el nivel del escalón hasta que el aprendiz toca otro', () => {
+    expect(nivelParaEntrenar(null, 'B1', 'B2')).toBe('B1');
+    expect(nivelParaEntrenar('C1', 'B1', 'B2')).toBe('C1');
+    expect(nivelParaEntrenar(null, undefined, 'B2')).toBe('B2');
   });
 });
 
@@ -149,5 +196,30 @@ describe('el contrato', () => {
       llamadasMedidas: 0,
     };
     expect(fichaVista.safeParse(delServidor).success).toBe(true);
+  });
+
+  it('acepta el nivel y las preguntas de ADR 0056', () => {
+    const r = fichaVista.safeParse({
+      ...ficha(),
+      progreso: { ...ficha().progreso, espera: 'preguntas' },
+      nivelDePreguntas: 'B1',
+      preguntas: { nivel: 'B1', respondidas: 3, correctas: 2 },
+    });
+    expect(r.success).toBe(true);
+    expect(r.data?.nivelDePreguntas).toBe('B1');
+    expect(r.data?.progreso.espera).toBe('preguntas');
+  });
+
+  it('un motivo de espera desconocido no tumba la ficha: se lee como ninguno', () => {
+    const r = fichaVista.safeParse({ ...ficha(), progreso: { ...ficha().progreso, espera: 'algo_nuevo' } });
+    expect(r.success).toBe(true);
+    expect(r.data?.progreso.espera).toBeNull();
+  });
+
+  it('un nivel raro no tumba la ficha: Entrenar cae al de siempre', () => {
+    const r = fichaVista.safeParse({ ...ficha(), nivelDePreguntas: 'Z9', preguntas: { nivel: 'Z9' } });
+    expect(r.success).toBe(true);
+    expect(r.data?.nivelDePreguntas).toBeUndefined();
+    expect(r.data?.preguntas).toBeUndefined();
   });
 });

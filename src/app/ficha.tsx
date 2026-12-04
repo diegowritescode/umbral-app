@@ -14,6 +14,7 @@ import type { FichaVista } from '@/features/ficha/api/ficha';
 import {
   cambiosDePerfil,
   lineaDeEleccion,
+  lineaDePreguntas,
   MAX_METAS,
   MAX_SOBRE_MI,
   SENSACION,
@@ -106,6 +107,7 @@ function Contenido({
   falloSuave: string | null;
 }) {
   const eleccion = lineaDeEleccion(ficha);
+  const preguntas = lineaDePreguntas(ficha);
   const tendencias = tendenciasVisibles(ficha);
 
   return (
@@ -128,6 +130,7 @@ function Contenido({
         ) : null}
 
         <Texto estilo="apoyo">{textoDeEspera(ficha, new Date())}</Texto>
+        {preguntas ? <Texto estilo="apoyo">{preguntas}</Texto> : null}
         {eleccion ? (
           <Texto estilo="apoyo" className="text-acento-texto">
             {eleccion}

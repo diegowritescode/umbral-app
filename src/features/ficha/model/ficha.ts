@@ -1,3 +1,4 @@
+import type { Dificultad } from '@/shared/model/ingles';
 import type { CambiosDePerfil, EstadoDeTendencia, FichaVista, Sensacion } from './contrato';
 
 /**
@@ -16,6 +17,10 @@ export const ESCALONES = [
   { numero: 4, nombre: 'Defender', descripcion: 'Defender decisiones e hipótesis.' },
   { numero: 5, nombre: 'Presión real', descripcion: 'Como una entrevista exigente.' },
 ] as const;
+
+/** Mirrors the server's question gate (src/ficha/model/preguntas.ts); the server decides. */
+export const PRECISION_PARA_SUBIR = 0.7;
+export const MINIMO_RESPUESTAS_PARA_FRENAR = 10;
 
 export const MAX_METAS = 600;
 export const MAX_SOBRE_MI = 600;
@@ -82,6 +87,11 @@ export function textoDeEspera(f: FichaVista, ahora: Date): string {
     }
     case 'variedad_de_dias':
       return 'Tres llamadas cómodas, pero el mismo día. Falta repetirlo otro día.';
+    case 'preguntas': {
+      const q = f.preguntas;
+      const llevas = q ? ` Llevas ${q.correctas} bien de ${q.respondidas}.` : '';
+      return `Tres llamadas cómodas. Para subir, también necesitas 7 de cada 10 bien en las preguntas de tu nivel.${llevas}`;
+    }
     default: {
       if (p.ultimas.length === 0) {
         return 'Todavía no hay llamadas medidas en este escalón. Cuenta una de 100 palabras o más.';
@@ -91,6 +101,39 @@ export function textoDeEspera(f: FichaVista, ahora: Date): string {
       return `Para subir: ${p.necesarias} llamadas cómodas seguidas, en días distintos.`;
     }
   }
+}
+
+/**
+ * How the questions at this rung's level are going, or null when the
+ * server did not say (an older server). Zero answers is said as zero,
+ * never as «0 %»: there is nothing to be bad at yet.
+ */
+export function lineaDePreguntas(f: FichaVista): string | null {
+  const q = f.preguntas;
+  if (!q) return null;
+  const titulo = `Preguntas ${q.nivel} de las últimas dos semanas`;
+  if (q.respondidas === 0) {
+    return `${titulo}: todavía ninguna. Empiezan a contar para subir de escalón cuando llevas ${MINIMO_RESPUESTAS_PARA_FRENAR}.`;
+  }
+  const bien = `${q.correctas} de ${q.respondidas} bien`;
+  if (q.respondidas < MINIMO_RESPUESTAS_PARA_FRENAR) {
+    return `${titulo}: ${bien}. Empiezan a contar para subir de escalón cuando llevas ${MINIMO_RESPUESTAS_PARA_FRENAR}.`;
+  }
+  return q.correctas / q.respondidas >= PRECISION_PARA_SUBIR
+    ? `${titulo}: ${bien}. Suficiente para subir.`
+    : `${titulo}: ${bien}. Para subir hacen falta 7 de cada 10.`;
+}
+
+/**
+ * The level «Entrenar» runs: the one the learner tapped, else the one
+ * their rung sets, else the old default while the file has not loaded.
+ */
+export function nivelParaEntrenar(
+  elegido: Dificultad | null,
+  delEscalon: Dificultad | undefined,
+  porDefecto: Dificultad,
+): Dificultad {
+  return elegido ?? delEscalon ?? porDefecto;
 }
 
 /** The learner's own choice, in one line, or null when Umbral is choosing. */
