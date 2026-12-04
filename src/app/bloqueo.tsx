@@ -7,6 +7,15 @@ import { useSesion } from '@/features/sesion/hooks/useSesion';
 import { PantallaBloqueo } from '@/features/bloqueo/components/PantallaBloqueo';
 import { SelectorDeApps } from '@/features/bloqueo/components/SelectorDeApps';
 import { useBloqueo } from '@/features/bloqueo/hooks/useBloqueo';
+import { BORRADOR, textoDelSelector } from '@/features/bloqueo/model/borrador';
+import {
+  leerAccionGuardada,
+  motivoDe,
+  textoDeAccion,
+  type AccionQueBaja,
+} from '@/features/bloqueo/model/acciones';
+import { useEspera } from '@/features/proteccion/hooks/useEspera';
+import { TarjetaDeEspera } from '@/features/proteccion/components/TarjetaDeEspera';
 
 /**
  * Setting up which apps the toll guards.
@@ -15,18 +24,51 @@ import { useBloqueo } from '@/features/bloqueo/hooks/useBloqueo';
  * picker was a 384-pixel box inside a scrolling page, showing four
  * apps on a phone that has sixty — and the learner is choosing what
  * to lock themselves out of.
+ *
+ * The hooks live here, once, and the setup screen receives them: the
+ * picker's changes and the pending wait have to be what the setup
+ * screen shows when it comes back. The wait is a different feature
+ * (`proteccion`, which talks to the server; `bloqueo` does not), so
+ * this route is where the two meet.
  */
 export default function RutaBloqueo() {
   const router = useRouter();
   const { cargando, autenticado } = useSesion();
   const [eligiendo, setEligiendo] = useState(false);
+  const [quitadas, setQuitadas] = useState(0);
   const bloqueo = useBloqueo();
+  const espera = useEspera<AccionQueBaja>({
+    ejecutar: bloqueo.bajarProteccion,
+    leerAccion: leerAccionGuardada,
+    motivoDe,
+  });
+  const pendiente = espera.solicitud?.accion ?? null;
 
   /* `fondo` on both screens: the permission steps and the app rows
      are `capa` cards, and a card separates from the page by being
      whiter than it — on white there was nothing to separate from. */
   if (cargando) return <SafeAreaView className="flex-1 bg-fondo" />;
   if (!autenticado) return <Redirect href="/entrar" />;
+
+  /* The picker edits a draft (backend ADR 0060). A draft whose
+     removals are still waiting is kept; any other starts over from
+     what is blocked now. */
+  const abrirSelector = async () => {
+    await bloqueo.prepararBorrador(pendiente?.tipo === 'apps');
+    setQuitadas(0);
+    setEligiendo(true);
+  };
+
+  /* Ticking blocks at once; unticking starts the wait. A change that
+     leaves nothing unticked drops a pending «apps» request: the
+     learner put back what they had removed. */
+  const alCambiar = async () => {
+    const r = await bloqueo.alCambiarBorrador();
+    if (!r) return;
+    setQuitadas(r.quitadas);
+    if (r.quitadas > 0) await espera.pedir({ tipo: 'apps' });
+    else if (pendiente?.tipo === 'apps') await espera.cancelar();
+  };
 
   if (eligiendo) {
     return (
@@ -45,14 +87,14 @@ export default function RutaBloqueo() {
               Listo
             </Texto>
           </Pressable>
-          <Texto estilo="apoyo">Lo que marques queda bloqueado</Texto>
+          <Texto estilo="apoyo" accessibilityLiveRegion="polite">
+            {textoDelSelector(quitadas)}
+          </Texto>
         </View>
 
-        {/* Every change applies the block at once. No Block button:
-            "what is selected is blocked" explains itself, while a
-            separate button leaves a state where something is picked
-            and nothing is blocked. */}
-        <SelectorDeApps alCambiar={() => void bloqueo.aplicar(true)} />
+        {/* No Block button: what is ticked is blocked at once. What is
+            unticked waits for the ten minutes and the sentence. */}
+        <SelectorDeApps seleccion={BORRADOR} alCambiar={() => void alCambiar()} />
       </SafeAreaView>
     );
   }
@@ -60,7 +102,15 @@ export default function RutaBloqueo() {
   return (
     <SafeAreaView className="flex-1 bg-fondo" edges={['top', 'bottom']}>
       <PantallaBloqueo
-        alElegirApps={() => setEligiendo(true)}
+        bloqueo={bloqueo}
+        espera={{ pendiente, solicitar: espera.pedir, cancelar: espera.cancelar }}
+        tarjetaDeEspera={
+          <TarjetaDeEspera
+            espera={espera}
+            titulo={pendiente ? textoDeAccion(pendiente) : ''}
+          />
+        }
+        alElegirApps={() => void abrirSelector()}
         alVolver={() => router.back()}
       />
     </SafeAreaView>

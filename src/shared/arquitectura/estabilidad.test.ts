@@ -280,8 +280,14 @@ describe('una pregunta en pantalla no se recarga sola', () => {
     /* The picker's block is a side effect of `blockSelection`, which
        cancels active unlocks, so it alone repairs them. Every other
        caller means it. */
+    /* Since the draft (backend ADR 0060) the picker goes through
+       `alCambiarBorrador`, which blocks the additions with
+       `aplicar(true)`. */
     const ruta = leer('app/bloqueo.tsx');
-    expect(ruta).toMatch(/alCambiar=\{\(\) => void bloqueo\.aplicar\(true\)\}/);
+    expect(ruta).toContain('bloqueo.alCambiarBorrador()');
+    const hook = leer('features/bloqueo/hooks/useBloqueo.ts');
+    const delSelector = hook.slice(hook.indexOf('const alCambiarBorrador'), hook.indexOf('const aplicarBorrador'));
+    expect(delSelector).toContain('await aplicar(true)');
 
     const pantalla = leer('features/bloqueo/components/PantallaBloqueo.tsx');
     expect(pantalla).toContain('bloqueo.aplicar()');
@@ -296,8 +302,11 @@ describe('una pregunta en pantalla no se recarga sola', () => {
     /* The argument says whether to hand earned time back, not
        whether to block. Pinned in «solo el selector devuelve el
        tiempo ganado» below; what matters here is that a change in
-       the picker blocks at all, with no button in between. */
-    expect(ruta).toMatch(/alCambiar=\{\(\) => void bloqueo\.aplicar\(/);
+       the picker blocks at all, with no button in between. Since the
+       draft (ADR 0060) only additions block at once; removals wait. */
+    expect(ruta).toMatch(/alCambiar=\{\(\) => void alCambiar\(\)\}/);
+    const hook = leer('features/bloqueo/hooks/useBloqueo.ts');
+    expect(hook).toMatch(/if \(nuevas > 0\) \{[\s\S]{0,300}await aplicar\(true\)/);
   });
 
   it('el selector nativo recibe una altura', () => {

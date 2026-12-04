@@ -31,6 +31,8 @@ import {
   necesitaSincronizar,
   type FranjaLibre,
 } from '../model/franja';
+import { BORRADOR, NUEVAS, QUITADAS, cuentaDe } from '../model/borrador';
+import type { AccionQueBaja } from '../model/acciones';
 
 /**
  * Blocking, from the app's side.
@@ -435,6 +437,76 @@ export function useBloqueo() {
     if (hace) await aplicarCon(franja, true);
   }, [franjaLeida, franja, horarioActivo, bloqueado, appsSeleccionadas, pasos, aplicarCon]);
 
+  /**
+   * Copies the blocked selection into the draft the picker edits.
+   *
+   * `conservar` keeps a draft whose removals are still waiting: wiping
+   * it on reopening the picker would silently cancel the request.
+   */
+  const prepararBorrador = useCallback(async (conservar: boolean) => {
+    if (conservar) {
+      const hay = await nativo.existeSeleccion(BORRADOR);
+      if (hay.ok && hay.valor) return;
+    }
+    await nativo.borrarSeleccion(BORRADOR);
+    await nativo.unir(BORRADOR, [SELECCION]);
+  }, []);
+
+  /**
+   * After a change in the picker: what was added is blocked at once,
+   * and what was removed is counted for the wait (backend ADR 0060).
+   * Null when the selections could not be read.
+   */
+  const alCambiarBorrador = useCallback(async (): Promise<{ quitadas: number } | null> => {
+    const [hayBorrador, hayBloqueada] = await Promise.all([
+      nativo.existeSeleccion(BORRADOR),
+      nativo.existeSeleccion(SELECCION),
+    ]);
+    if (!hayBorrador.ok || !hayBloqueada.ok) {
+      setFallo('No pudimos leer tus apps escogidas. Intenta de nuevo.');
+      return null;
+    }
+
+    let nuevas: number;
+    let quitadas: number;
+    if (!hayBloqueada.valor) {
+      /* Nothing blocked yet: the first pick. Everything is an addition. */
+      const meta = hayBorrador.valor ? await nativo.cuantasApps(BORRADOR) : null;
+      nuevas = meta?.ok ? cuentaDe(meta.valor) : 0;
+      quitadas = 0;
+    } else if (!hayBorrador.valor) {
+      /* The picker dropped the draft: everything was unticked. */
+      nuevas = 0;
+      const meta = await nativo.cuantasApps(SELECCION);
+      quitadas = meta.ok ? cuentaDe(meta.valor) : 0;
+    } else {
+      /* `restar` writes nothing when a source is missing, so a stale
+         result from the last change would be read as this one's. */
+      await nativo.borrarSeleccion(NUEVAS);
+      await nativo.borrarSeleccion(QUITADAS);
+      await nativo.restar(NUEVAS, BORRADOR, SELECCION);
+      await nativo.restar(QUITADAS, SELECCION, BORRADOR);
+      const [n, q] = await Promise.all([nativo.cuantasApps(NUEVAS), nativo.cuantasApps(QUITADAS)]);
+      nuevas = n.ok ? cuentaDe(n.valor) : 0;
+      quitadas = q.ok ? cuentaDe(q.valor) : 0;
+    }
+
+    if (nuevas > 0) {
+      /* The union of both: the additions go in, the removals stay. */
+      await nativo.unir(SELECCION, [SELECCION, BORRADOR]);
+      /* `true`: a side effect of the picker, so earned time is handed
+         back as before (see `aplicarCon`). */
+      await aplicar(true);
+    }
+    return { quitadas };
+  }, [aplicar]);
+
+  /** The draft becomes the blocked selection. Only after the wait and the sentence. */
+  const aplicarBorrador = useCallback(async () => {
+    await nativo.unir(SELECCION, [BORRADOR]);
+    await aplicar(true);
+  }, [aplicar]);
+
   /* The schedule too. «Quitar el bloqueo de todas» used to mean off
      until the learner put it back; `unblockAll` alone would only lift
      today's interval, and the shield would return at the next one
@@ -446,6 +518,16 @@ export function useBloqueo() {
     if (!r.ok) setFallo(r.motivo);
     setBloqueado(false);
   }, []);
+
+  /**
+   * Runs what the learner waited and spoke for (backend ADR 0060).
+   * Only `useEspera` calls this, after the server heard the sentence.
+   */
+  const bajarProteccion = useCallback(async (accion: AccionQueBaja) => {
+    if (accion.tipo === 'quitar-todo') await quitarTodo();
+    else if (accion.tipo === 'franja') await cambiarFranja(accion.nueva);
+    else await aplicarBorrador();
+  }, [quitarTodo, cambiarFranja, aplicarBorrador]);
 
   /**
    * Gives every blocked app its own budget of use.
@@ -569,6 +651,10 @@ export function useBloqueo() {
     sePuedeOmitirSiguiente: siguiente ? sePuedeOmitir(siguiente) : false,
     aplicar,
     quitarTodo,
+    prepararBorrador,
+    alCambiarBorrador,
+    aplicarBorrador,
+    bajarProteccion,
     /** The free hours, or null when off. Meaningful once `franjaLeida`. */
     franja,
     franjaLeida,
@@ -583,3 +669,5 @@ export function useBloqueo() {
     abrirApp,
   };
 }
+
+export type Bloqueo = ReturnType<typeof useBloqueo>;

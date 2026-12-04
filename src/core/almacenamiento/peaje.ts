@@ -35,6 +35,10 @@ const CLAVE_CONSENTIDOS = 'aicfes.bloqueo.permisosConsentidos';
 /* The free hours (backend ADR 0059): the window, or an explicit «off».
    Absent means never chosen, which the feature reads as its default. */
 const CLAVE_FRANJA = 'aicfes.bloqueo.franjaLibre';
+/* A pending request to lower protection and when it was made (backend
+   ADR 0060). Stored because the wait must survive closing the app:
+   a wait that restarts on every launch is a wall, not a wait. */
+const CLAVE_SOLICITUD = 'aicfes.bloqueo.solicitud';
 
 async function leerJson<T>(clave: string): Promise<T | null> {
   try {
@@ -75,6 +79,18 @@ export const almacenPeaje = {
   leerFranja: <T>() => leerJson<T>(CLAVE_FRANJA),
 
   guardarFranja: (franja: unknown) => escribirJson(CLAVE_FRANJA, franja),
+
+  leerSolicitud: <T>() => leerJson<T>(CLAVE_SOLICITUD),
+
+  guardarSolicitud: (solicitud: unknown) => escribirJson(CLAVE_SOLICITUD, solicitud),
+
+  async borrarSolicitud(): Promise<void> {
+    try {
+      await AsyncStorage.removeItem(CLAVE_SOLICITUD);
+    } catch {
+      // Left behind, it expires on its own (VIGENCIA_MS).
+    }
+  },
 
   guardarSesion: (sesion: unknown) => escribirJson(CLAVE_SESION, sesion),
 
