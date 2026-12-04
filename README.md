@@ -13,7 +13,7 @@ An Android app that keeps the apps you chose closed until you speak English for 
 a live voice coach. Each paid toll opens fifteen minutes of use; when they run out, the lock comes back.
 
 [![Android](https://img.shields.io/badge/android-f4d--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
-[![Tests](https://img.shields.io/badge/tests-649-2f4bd6)](src/)
+[![Tests](https://img.shields.io/badge/tests-713-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
 [![Decision records](https://img.shields.io/badge/decision%20records-57-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
 [![License](https://img.shields.io/badge/license-proprietary-555)](LICENSE)
@@ -103,15 +103,15 @@ other twelve.
 
 ## In numbers
 
-Measured on `main` at `9241ff3`, 4 December 2026.
+Measured on `main` at `e66b3af`, 4 December 2026.
 
-- **649 tests passing and 5 skipped**, in 68 files, with Vitest. They include architecture tests:
+- **713 tests passing and 5 skipped**, in 76 files, with Vitest. They include architecture tests:
   one place grants minutes, what you open never leaves the phone, no device admin is requested.
-- **22 screens** and 17,897 lines of TypeScript in `src/`, outside the tests.
-- **12 features**, split by layer into `api`, `model`, `hooks` and `components`.
-- **57 decision records** in [the API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
+- **22 screens** and 19,634 lines of TypeScript in `src/`, outside the tests.
+- **13 features**, split by layer into `api`, `model`, `hooks` and `components`.
+- **62 decision records** in [the API](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions),
   shared by both repositories.
-- **11 APKs** published, from `f0-2026-12-03` to `f4d-2026-12-04`.
+- **12 APKs** published, from `f0-2026-12-03` to `f2-2026-12-04`.
 - **0 keys** in the app: the call's SDP goes to the API, which talks to the provider.
 
 ## Tech
@@ -141,7 +141,7 @@ The gate, run on the developer's machine before every merge (GitHub Actions is s
 this account):
 
 ```sh
-npx vitest run            # 649 tests, including the architecture tests
+npx vitest run            # 713 tests, including the architecture tests
 npx tsc --noEmit          # types
 npx expo lint             # lint
 ```
