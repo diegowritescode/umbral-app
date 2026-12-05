@@ -2,7 +2,7 @@
 // close, where the mark draws itself. Sources in copy.ts.
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { AUTHOR_URL, NOTEBOOK } from "../copy";
+import { RELEASES_URL, T } from "../copy";
 import { scrollToId } from "../story";
 import { Reveal, Words } from "../ui/Words";
 
@@ -10,20 +10,18 @@ const RETURNS = [1, 3, 7, 14, 30];
 
 export function Cuaderno() {
   return (
-    <section id="cuaderno" className="rs-band" data-tone="light" aria-label="El cuaderno de errores">
+    <section id="cuaderno" className="rs-band" data-tone="light" aria-label={T.cuaderno.label}>
       <div className="wrap">
         <Reveal className="band-head">
-          <p className="eyebrow">Lo que queda</p>
-          <Words text="Lo que dijiste, *y cómo se dice.*" />
-          <p className="rs-lede">
-            Después de colgar, los errores de la llamada van a un cuaderno, con la frase exacta que dijiste. Otros bloqueadores te devuelven tiempo. Este te deja algo.
-          </p>
+          <p className="eyebrow">{T.cuaderno.eyebrow}</p>
+          <Words text={T.cuaderno.title} />
+          <p className="rs-lede">{T.cuaderno.lede}</p>
         </Reveal>
         <div className="notebook">
-          {NOTEBOOK.map((n) => (
+          {T.cuaderno.entries.map((n) => (
             <Reveal key={n.said} className="note-card">
               <span className="nc-said">
-                Dijiste: <q>{n.said}</q>
+                {T.cuaderno.said} <q>{n.said}</q>
               </span>
               <b className="nc-right">{n.right}</b>
               <span className="nc-why">{n.why}</span>
@@ -32,41 +30,32 @@ export function Cuaderno() {
           ))}
         </div>
         <Reveal className="returns">
-          <span className="returns-t">Cada error vuelve a repaso a los</span>
+          <span className="returns-t">{T.cuaderno.returns}</span>
           <ol>
             {RETURNS.map((d) => (
               <li key={d}>
                 <b>{d}</b>
-                <span>{d === 1 ? "día" : "días"}</span>
+                <span>{d === 1 ? T.cuaderno.day : T.cuaderno.days}</span>
               </li>
             ))}
           </ol>
-          <span className="returns-note">Frases reales del cuaderno de quien hizo Umbral. Si un error se repite en las llamadas, el coach te da ocasiones de practicarlo.</span>
+          <span className="returns-note">{T.cuaderno.note}</span>
         </Reveal>
       </div>
     </section>
   );
 }
 
-const RULES = [
-  { t: "Nunca un castigo", d: "Nada en pantalla dice «bloqueado» ni «fallaste». Lo que cierra el paso siempre dice cómo se pasa." },
-  { t: "Dos emergencias al día", d: "Cinco minutos sin hablar, para lo que no puede esperar. Quedan registradas y nunca cuentan como peaje pagado." },
-  { t: "Hoy más suave", d: "Para un día malo: un escalón menos y sin insistir en tus errores de siempre hasta la medianoche. El peaje no cambia." },
-  { t: "Tú escoges las apps", d: "El peaje lo pones tú, sobre ti mismo, en las apps que tú escojas. Es autocontrol, no vigilancia." },
-  { t: "Tu uso no sale del teléfono", d: "Qué apps abres y cuánto rato se queda en el celular. Una prueba automática revisa que nunca viaje al servidor." },
-  { t: "Las claves viven en el servidor", d: "El teléfono nunca tiene la llave de la IA: la llamada se arma en el servidor, que también la mide." },
-];
-
 export function Reglas() {
   return (
-    <section id="reglas" className="rs-band" data-tone="light" aria-label="Las reglas de la casa">
+    <section id="reglas" className="rs-band" data-tone="light" aria-label={T.reglas.label}>
       <div className="wrap">
         <Reveal className="band-head">
-          <p className="eyebrow">Las reglas de la casa</p>
-          <Words text="Siempre hay *cómo pasar.*" />
+          <p className="eyebrow">{T.reglas.eyebrow}</p>
+          <Words text={T.reglas.title} />
         </Reveal>
         <ul className="features">
-          {RULES.map((r) => (
+          {T.reglas.rules.map((r) => (
             <li key={r.t}>
               <b>{r.t}</b>
               <span>{r.d}</span>
@@ -78,27 +67,19 @@ export function Reglas() {
   );
 }
 
-const STATE = [
-  { ok: true, t: "Funciona todos los días en el teléfono de quien la hizo, con llamadas reales al coach." },
-  { ok: true, t: "Android, instalada desde un APK propio." },
-  { ok: true, t: "717 pruebas automáticas en la app y 485 en el servidor (4 de diciembre de 2026)." },
-  { ok: false, t: "No está en Google Play ni en iPhone." },
-  { ok: false, t: "El registro está cerrado: hoy es para una persona. Cada llamada cuesta dinero de verdad en IA." },
-];
-
 export function Estado() {
   return (
-    <section id="estado" className="rs-band" data-tone="light" aria-label="En qué estado está">
+    <section id="estado" className="rs-band" data-tone="light" aria-label={T.estado.label}>
       <div className="wrap estado-grid">
         <Reveal className="band-head">
-          <p className="eyebrow">Estado</p>
-          <Words text="Hecha para una persona. *Y la usa.*" />
-          <p className="rs-lede">Umbral nació para resolver un problema propio. Esto es lo que hay hoy, sin adornos.</p>
+          <p className="eyebrow">{T.estado.eyebrow}</p>
+          <Words text={T.estado.title} />
+          <p className="rs-lede">{T.estado.lede}</p>
         </Reveal>
         <ul className="state">
-          {STATE.map((s) => (
-            <li key={s.t} className={s.ok ? "ok" : "no"}>
-              <i aria-hidden="true">{s.ok ? "✓" : "–"}</i>
+          {T.estado.items.map((s) => (
+            <li key={s.t} className={s.kind}>
+              <i aria-hidden="true">{s.kind === "ok" ? "✓" : "–"}</i>
               <span>{s.t}</span>
             </li>
           ))}
@@ -118,17 +99,18 @@ export function Cierre() {
   const b1 = bar(1);
   const b2 = bar(2);
   return (
-    <section ref={ref} className="rs-band cierre" data-tone="dark" aria-label="Cierre">
+    <section ref={ref} className="rs-band cierre" data-tone="dark" aria-label={T.cierre.label}>
       <div className="wrap cierre-grid">
         <Reveal>
-          <p className="eyebrow">Umbral</p>
-          <Words text="Otros te devuelven tiempo. *Umbral te deja inglés.*" />
-          <p className="cierre-text">
-            Tres minutos de inglés cada vez que ibas a abrir una app. Tu nivel y tus errores, guardados. La puerta sigue ahí, y se abre hablando.
-          </p>
+          <p className="eyebrow">{T.cierre.eyebrow}</p>
+          <Words text={T.cierre.title} />
+          <p className="cierre-text">{T.cierre.text}</p>
           <div className="actions">
-            <a className="btn primary" href={AUTHOR_URL} rel="noopener">
-              Conoce a quien la hizo
+            <a className="btn primary" href={RELEASES_URL} rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="btn-icon">
+                <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {T.cierre.download}
             </a>
             <a
               className="btn ghost"
@@ -138,10 +120,10 @@ export function Cierre() {
                 scrollToId("inicio");
               }}
             >
-              Volver a la puerta
+              {T.cierre.back}
             </a>
           </div>
-          <p className="cierre-fine">Hoy no se puede descargar: el registro está cerrado.</p>
+          <p className="cierre-fine">{T.cierre.fine}</p>
         </Reveal>
         <div className="cierre-art" aria-hidden="true">
           <svg viewBox="0 0 64 64" className="closing-mark">

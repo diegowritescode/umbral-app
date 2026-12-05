@@ -2,9 +2,11 @@
 // changes. The shield's words and the call screen copy the app (escudo.ts, PeajePorVoz); the
 // conversation is an example. Every box is measured from its own text, so nothing overlaps.
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { CALL } from "../copy";
+import { T } from "../copy";
 import { APPS, C } from "./palette";
 import type { Screen } from "./timeline";
+
+const S = T.screen;
 
 export const SW = 540;
 export const SH = 1140;
@@ -82,14 +84,14 @@ export function makeScreen() {
     ctx.textAlign = "center";
     ctx.fillStyle = C.ink;
     ctx.font = display(800, 120);
-    ctx.fillText("7:42", SW / 2, 250);
+    ctx.fillText(S.clock, SW / 2, 250);
     ctx.font = body(500, 26);
     ctx.fillStyle = C.muted;
-    ctx.fillText("jueves, por la noche", SW / 2, 296);
+    ctx.fillText(S.day, SW / 2, 296);
     // Four columns of apps; LinkedIn is the one with the badge and the tap.
     const size = 96;
     const gap = (SW - 4 * size) / 5;
-    const names = [APPS[0], APPS[1], APPS[2], APPS[3], { name: "Correo", color: "#8a8fa3" }, { name: "Mapas", color: "#5aa36a" }, { name: "Notas", color: "#e2b44a" }, APPS[4]];
+    const names = [APPS[0], APPS[1], APPS[2], APPS[3], { name: S.apps[0], color: "#8a8fa3" }, { name: S.apps[1], color: "#5aa36a" }, { name: S.apps[2], color: "#e2b44a" }, APPS[4]];
     names.forEach((app, i) => {
       const col = i % 4;
       const row = Math.floor(i / 4);
@@ -138,20 +140,20 @@ export function makeScreen() {
     ctx.textAlign = "center";
     ctx.fillStyle = C.ink;
     ctx.font = display(800, 44);
-    ctx.fillText("Esta app está en pausa", SW / 2, 600);
+    ctx.fillText(S.shieldTitle, SW / 2, 600);
     ctx.font = body(400, 27);
     ctx.fillStyle = C.muted;
-    ctx.fillText("Tres minutos de inglés y entras.", SW / 2, 650);
+    ctx.fillText(S.shieldSub, SW / 2, 650);
     const press = Math.sin(s.press * Math.PI);
     rr(ctx, 30, 720, SW - 60, 96, 48);
     ctx.fillStyle = press > 0.05 ? C.acentoDark : C.acento;
     ctx.fill();
     ctx.fillStyle = "#fff";
     ctx.font = body(650, 30);
-    ctx.fillText("Hablar en inglés", SW / 2, 779);
+    ctx.fillText(S.shieldCta, SW / 2, 779);
     ctx.fillStyle = C.acento;
     ctx.font = body(550, 27);
-    ctx.fillText("Ver opciones", SW / 2, 885);
+    ctx.fillText(S.shieldMore, SW / 2, 885);
     rr(ctx, SW / 2 - 70, SH - 34, 140, 8, 4);
     ctx.fillStyle = "rgba(28,26,31,0.35)";
     ctx.fill();
@@ -176,14 +178,14 @@ export function makeScreen() {
     ctx.textAlign = "left";
     ctx.font = mono(600, 18);
     ctx.fillStyle = C.muted;
-    ctx.fillText("CONVERSACIÓN", 30, 120);
+    ctx.fillText(S.conversation, 30, 120);
     ctx.font = display(900, 86);
     ctx.fillStyle = C.ink;
     const n = String(seconds);
     ctx.fillText(n, 30, 214);
     const nw = ctx.measureText(n).width;
     ctx.font = body(700, 20);
-    ctx.fillText("DE 180 S HABLANDO", 30 + nw + 14, 206);
+    ctx.fillText(S.ofSpeaking, 30 + nw + 14, 206);
     rr(ctx, 30, 240, SW - 60, 12, 6);
     ctx.fillStyle = "#e6e0d4";
     ctx.fill();
@@ -192,7 +194,7 @@ export function makeScreen() {
     ctx.fill();
     ctx.font = body(500, 21);
     ctx.fillStyle = C.muted;
-    ctx.fillText(done ? "Peaje cumplido. Sigue hablando si quieres, o termina." : `Te faltan ${180 - seconds} s hablando`, 30, 290);
+    ctx.fillText(done ? S.paidLine : S.left(180 - seconds), 30, 290);
     // The conversation card.
     rr(ctx, 30, 320, SW - 60, 560, 30);
     ctx.fillStyle = "#ffffff";
@@ -202,14 +204,14 @@ export function makeScreen() {
   function call(s: Extract<Screen, { kind: "call" }>) {
     callFrame(s.seconds, false);
     let y = 372;
-    y = bubble(y, "COACH", CALL.coach, true, 2);
-    if (s.lines >= 1) y = bubble(y, "TÚ", CALL.you, false, 4);
-    if (s.lines >= 2) bubble(y, "COACH", CALL.coach2, true, 3);
+    y = bubble(y, S.coach, T.call.coach, true, 2);
+    if (s.lines >= 1) y = bubble(y, S.you, T.call.you, false, 4);
+    if (s.lines >= 2) bubble(y, S.coach, T.call.coach2, true, 3);
     if (s.lines < 1) {
       ctx.textAlign = "center";
       ctx.font = body(500, 22);
       ctx.fillStyle = C.muted;
-      ctx.fillText("Te escucho…", SW / 2, 720);
+      ctx.fillText(S.listening, SW / 2, 720);
     }
     rr(ctx, 30, 912, SW - 60, 90, 45);
     ctx.lineWidth = 3;
@@ -218,17 +220,17 @@ export function makeScreen() {
     ctx.textAlign = "center";
     ctx.font = body(650, 27);
     ctx.fillStyle = C.acentoDark;
-    ctx.fillText("Colgar", SW / 2, 967);
+    ctx.fillText(S.hangUp, SW / 2, 967);
     ctx.font = body(600, 24);
     ctx.fillStyle = C.muted;
-    ctx.fillText("Responder preguntas", SW / 2, 1062);
+    ctx.fillText(S.answer, SW / 2, 1062);
   }
 
   function paid(s: Extract<Screen, { kind: "paid" }>) {
     callFrame(180, true);
     let y = 372;
-    y = bubble(y, "COACH", CALL.coach2, true, 2);
-    bubble(y, "TÚ", "The camera has to cross the doorway without hitting the bars.", false, 4);
+    y = bubble(y, S.coach, T.call.coach2, true, 2);
+    bubble(y, S.you, T.call.you2, false, 4);
     const press = Math.sin(s.press * Math.PI);
     rr(ctx, 30, 912, SW - 60, 90, 45);
     ctx.fillStyle = press > 0.05 ? "#17603d" : C.ganado;
@@ -236,7 +238,7 @@ export function makeScreen() {
     ctx.textAlign = "center";
     ctx.font = body(650, 27);
     ctx.fillStyle = "#fff";
-    ctx.fillText("Terminar y abrir la app", SW / 2, 967);
+    ctx.fillText(S.finish, SW / 2, 967);
   }
 
   function open(s: Extract<Screen, { kind: "open" }>) {
@@ -265,7 +267,7 @@ export function makeScreen() {
       ctx.fill();
     }
     // The time left, as the app shows it: use, not clock.
-    const label = `${mmss(s.seconds)} de uso`;
+    const label = S.use(mmss(s.seconds));
     ctx.font = body(700, 26);
     const w = ctx.measureText(label).width + 56;
     rr(ctx, SW / 2 - w / 2, 108, w, 52, 26);

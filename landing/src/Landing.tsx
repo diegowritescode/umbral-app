@@ -1,8 +1,9 @@
 // The Umbral landing: a 3D story of one evening (the phone, the doorway, the three bars of the
 // voice, the crossing) that moves with the scroll, then scenes that explain the verdict, the
-// question door, the level and the notebook, and the honest state. Every word is in copy.ts.
+// question door, the level and the notebook, and the honest state. Every word is in copy.ts, in
+// Spanish and English.
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { DISCLAIMER, HERO, MOMENTS, NAV } from "./copy";
+import { RELEASES_URL, REPO_URL, T } from "./copy";
 import { ease, onStory, startStory, story } from "./story";
 import { Sections } from "./sections/Sections";
 import { Mark } from "./ui/Mark";
@@ -20,10 +21,10 @@ function hasWebGL() {
   }
 }
 
-const SECTIONS = NAV.map((n) => n.href.slice(1));
+const SECTIONS = T.nav.links.map((n) => n.href.slice(1));
 
 function HeroTitle() {
-  const [a, b] = HERO.title;
+  const [a, b] = T.hero.title;
   return (
     <h1 className="hero-title" aria-label={`${a} ${b.replace(/\*/g, "")}`}>
       <span className="line" style={{ "--i": 0 } as CSSProperties} aria-hidden="true">
@@ -104,58 +105,69 @@ export default function Landing() {
 
       <header className="nav">
         <div className="nav-pill">
-          <a className="brand" href="#inicio" aria-label="Umbral, inicio">
+          <a className="brand" href="#inicio" aria-label={T.nav.home}>
             <Mark />
             <span className="brand-word">Umbral</span>
           </a>
-          <nav aria-label="Secciones">
-            {NAV.map((n) => (
+          <nav aria-label={T.nav.sections}>
+            {T.nav.links.map((n) => (
               <a key={n.href} href={n.href} data-nav={n.href.slice(1)}>
                 {n.label}
               </a>
             ))}
           </nav>
-          <a className="nav-cta" href="#momento-3">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 10v4M12 7v10M16 10v4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-            </svg>
-            <span className="long">Ver la llamada</span>
-            <span className="short">La llamada</span>
-          </a>
+          <div className="nav-actions">
+            <a className="nav-lang" href={T.other.href} hrefLang={T.other.lang} lang={T.other.lang} aria-label={T.other.label} title={T.other.label}>
+              {T.other.short}
+            </a>
+            <a className="nav-call" href="#momento-3">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 10v4M12 7v10M16 10v4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+              {T.nav.call}
+            </a>
+            <a className="nav-cta" href={RELEASES_URL} rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="long">{T.nav.download}</span>
+              <span className="short">{T.nav.downloadShort}</span>
+            </a>
+          </div>
           <span className="nav-progress" aria-hidden="true" />
         </div>
       </header>
 
       <main>
-        <section className="story" ref={storyRef} aria-label="La historia de Umbral">
+        <section className="story" ref={storyRef} aria-label={T.story}>
           <div className="block hero" data-block id="inicio">
             <div className="wrap">
               <div className="hero-copy">
-                <p className="eyebrow">{HERO.eyebrow}</p>
+                <p className="eyebrow">{T.hero.eyebrow}</p>
                 <HeroTitle />
-                <p className="hero-sub">{HERO.body}</p>
+                <p className="hero-sub">{T.hero.body}</p>
                 <div className="actions">
                   <a className="btn primary" href="#momento-1">
-                    {HERO.primary}
+                    {T.hero.primary}
                   </a>
                   <a className="btn ghost" href="#veredicto">
-                    {HERO.secondary}
+                    {T.hero.secondary}
                   </a>
                 </div>
                 <ul className="hero-meta">
-                  {HERO.chips.map((c) => (
+                  {T.hero.chips.map((c) => (
                     <li key={c}>{c}</li>
                   ))}
                 </ul>
               </div>
             </div>
             <div className="cue" aria-hidden="true">
-              <span>Baja para cruzar</span>
+              <span>{T.hero.cue}</span>
               <i />
             </div>
           </div>
 
-          {MOMENTS.map((m, i) => (
+          {T.moments.map((m, i) => (
             <div key={m.n} className={`block step step-${i + 1}`} data-block id={`momento-${i + 1}`}>
               <div className="wrap">
                 <article className="caption" data-caption={i + 1}>
@@ -163,7 +175,7 @@ export default function Landing() {
                     <span className="cap-num">{m.n}</span>
                     <span className="kicker">{m.kicker}</span>
                     <span className="cap-dots" aria-hidden="true">
-                      {MOMENTS.map((_, d) => (
+                      {T.moments.map((_, d) => (
                         <i key={d} className={d === i ? "on" : d < i ? "done" : undefined} />
                       ))}
                     </span>
@@ -179,43 +191,34 @@ export default function Landing() {
 
         {/* Labels that ride on the 3D scene, placed by it */}
         <div className="labels" aria-hidden="true">
-          <div className="label note" data-label="n1">
-            <i className="app" style={{ background: "#2f6fb5" }} />
-            <span>
-              <b>LinkedIn</b> Tienes notificaciones nuevas
-            </span>
-          </div>
-          <div className="label note" data-label="n2">
-            <i className="app" style={{ background: "#d9497a" }} />
-            <span>
-              <b>Instagram</b> 3 historias nuevas
-            </span>
-          </div>
-          <div className="label note" data-label="n3">
-            <i className="app" style={{ background: "#d6453d" }} />
-            <span>
-              <b>YouTube</b> Un video nuevo para ti
-            </span>
-          </div>
+          {T.labels.notes.map(([app, text], i) => (
+            <div key={app} className="label note" data-label={`n${i + 1}`}>
+              <i className="app" style={{ background: ["#2f6fb5", "#d9497a", "#d6453d"][i] }} />
+              <span>
+                <b>{app}</b> {text}
+              </span>
+            </div>
+          ))}
           <div className="label count" data-label="count">
             <span className="count-n">
               <b className="num" data-count>
                 0
               </b>
-              <em>/ 180 s</em>
+              <em>{T.labels.countOf}</em>
             </span>
-            <span>de tu voz, contados por el servidor</span>
+            <span>{T.labels.countSub}</span>
           </div>
           <ul className="label checks" data-label="checks">
-            <li data-check>180 s de tu voz</li>
-            <li data-check>40 palabras distintas</li>
-            <li data-check>3 turnos</li>
-            <li data-check>No más de 30 % de español</li>
-            <li className="ex">Llamada de ejemplo</li>
+            {T.labels.checks.map((c) => (
+              <li key={c} data-check>
+                {c}
+              </li>
+            ))}
+            <li className="ex">{T.labels.example}</li>
           </ul>
           <div className="label free" data-label="free">
             <b>15:00</b>
-            <span>de uso en cada app con peaje</span>
+            <span>{T.labels.freeSub}</span>
           </div>
         </div>
 
@@ -226,8 +229,14 @@ export default function Landing() {
               <span className="brand-sm">
                 <Mark /> Umbral
               </span>
-              <span>Colombia · 2026</span>
-              <span className="foot-note">{DISCLAIMER}</span>
+              <span>{T.foot.place}</span>
+              <a className="foot-link" href={REPO_URL} rel="noopener">
+                {T.foot.code}
+              </a>
+              <a className="foot-link" href={T.other.href} hrefLang={T.other.lang} lang={T.other.lang}>
+                {T.other.label}
+              </a>
+              <span className="foot-note">{T.foot.disclaimer}</span>
             </div>
           </footer>
         </div>

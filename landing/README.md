@@ -29,14 +29,36 @@ npm run dev        # http://localhost:4330
 npm run build      # type check and production build into dist/
 ```
 
+## Two languages
+
+`index.html` is the Spanish page and `en/index.html` the English one (`/en/`). Both load the same
+bundle; `src/copy.ts` picks `copy.es.ts` or `copy.en.ts` from the page's `<html lang>`, so each
+file carries its own title, description and preview image for crawlers. Every word on the page,
+including the phone's screen in the 3D scene, lives in those two files.
+
 ## Checks
 
 The scripts in `scripts/` use Playwright from another local project and the system Chrome:
 
+- `layout-check.cjs <url> [out]` measures the layout at 13 screen sizes (phones, a phone held
+  sideways, tablets, desktops) in both languages: nothing may collide (the bar, the titles, the
+  drawings, the steps, the captions, the labels), leave the screen or scroll sideways. It prints
+  the smallest scale the drawings needed and exits with 1 on any collision.
 - `story-shots.cjs <out> <url> [d|m]` captures the story at fixed values of `t` and every pinned
   section, on desktop (1440×900) and phone (390×844), and prints console errors.
 - `csp-serve.cjs dist <port>` serves the build with the production Content Security Policy.
 - `perf.cjs` measures frame times with the CPU throttled.
+- `preview-images.cjs <url>` makes the link previews (`public/og.jpg`, `public/og-en.jpg`) from a
+  clean frame of the 3D scene, and the repository's social preview
+  (`../docs/assets/social-preview.png`, uploaded by hand in GitHub's settings).
+
+## Small screens
+
+A pinned scene stacks its title, its drawing and its steps in a column, and the drawing is scaled
+to the room left between them (`Fit` in `src/sections/kit.tsx`). Every part of a drawing that
+changes during the scene has a fixed slot, so its height, and therefore its scale, never changes
+while scrolling. A phone held sideways has too little height for that, so the scenes lie flat
+there, as with reduced motion.
 
 ## Deploy
 

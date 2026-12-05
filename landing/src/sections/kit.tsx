@@ -2,9 +2,9 @@
 // while its section scrolls past and hands its children one progress value, 0 to 1. The ring, its
 // arcs and the numbers read that value, so the drawing moves only when the visitor scrolls and runs
 // backwards when they scroll back up. With reduced motion every scene shows its finished state.
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { Fragment, useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
-import { Ctx, DONE, useScene, useSeg, type SceneCtx, type Tone } from "./hooks";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { Ctx, DONE, useScene, useSeg, useShortScreen, type SceneCtx, type Tone } from "./hooks";
 
 /** A section `length` screens tall whose stage stays on screen while it scrolls past. */
 export function Scene({
@@ -23,7 +23,8 @@ export function Scene({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
-  const reduced = !!useReducedMotion();
+  const short = useShortScreen();
+  const reduced = !!useReducedMotion() || short;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const { scrollYProgress: approach } = useScroll({ target: ref, offset: ["start end", "start start"] });
   // Through a function, so Framer computes these in JavaScript: it would otherwise hand opacity and
@@ -57,6 +58,42 @@ export function ProvideScene({ progress, enter, reduced, children }: SceneCtx & 
     [progress, enter, reduced],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+/**
+ * The drawing of a pinned scene, scaled down to fit the room it is given. On a phone that room
+ * is what is left between the title and the steps, and it changes with every screen height, so
+ * the drawing is measured, not guessed. Its contents keep one height through the whole scene
+ * (every changing part has a fixed slot), so the scale is set once and never breathes.
+ */
+export function Fit({ className, children }: { className?: string; children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i) return;
+    const fit = () => {
+      const h = i.offsetHeight;
+      const w = i.offsetWidth;
+      if (!h || !w) return;
+      const k = Math.min(1, o.clientHeight / h, o.clientWidth / w);
+      i.style.transform = k < 0.999 ? `scale(${k.toFixed(4)})` : "";
+      i.dataset.scale = k.toFixed(3);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(o);
+    ro.observe(i);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={outer} className={`rs-art${className ? ` ${className}` : ""}`}>
+      <div ref={inner} className="fit-inner">
+        {children}
+      </div>
+    </div>
+  );
 }
 
 /** A number that follows a motion value without re-rendering React. */
@@ -177,18 +214,24 @@ export function Steps({ steps, step, className }: { steps: Step[]; step: number;
           <span key={i} className={i === step ? "on" : i < step ? "past" : undefined} />
         ))}
       </div>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={step}
-          className="rs-step"
-          aria-hidden="true"
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } }}
-          exit={{ opacity: 0, y: -16, transition: { duration: 0.18, ease: "easeIn" } }}
-        >
-          <StepBody s={steps[step]} i={step} n={steps.length} />
-        </motion.div>
-      </AnimatePresence>
+      {/* Every step sits in the same cell, so the block is as tall as its longest step and the
+          layout around it never moves when the step changes. */}
+      <div className="rs-step-stack" aria-hidden="true">
+        {steps.map((s, i) => (
+          <motion.div
+            key={i}
+            className={`rs-step${i === step ? " on" : ""}`}
+            initial={false}
+            animate={
+              i === step
+                ? { opacity: 1, y: 0, transition: { duration: 0.38, delay: 0.1, ease: [0.22, 1, 0.36, 1] } }
+                : { opacity: 0, y: i < step ? -14 : 14, transition: { duration: 0.18, ease: "easeIn" } }
+            }
+          >
+            <StepBody s={s} i={i} n={steps.length} />
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }

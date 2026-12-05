@@ -23,7 +23,10 @@
 .landing .rs-title, .landing .rs-band .words { font-size: clamp(2.2rem, 1.1rem + 3.2vw, 3.9rem); line-height: 1; letter-spacing: -0.035em; font-weight: 900; }
 .landing .rs-title .w { display: inline-block; }
 .landing .rs-lede { margin-top: 1rem; font-size: 1.08rem; line-height: 1.5; color: var(--ink-soft); max-width: 30em; }
-.landing .rs-steps { margin-top: auto; position: relative; min-height: 15rem; }
+.landing .rs-steps { margin-top: auto; position: relative; }
+.landing .rs-step-stack { display: grid; }
+.landing .rs-step-stack > .rs-step { grid-area: 1 / 1; }
+.landing .rs-step-stack > .rs-step:not(.on) { pointer-events: none; }
 .landing .rs-dots { display: flex; gap: 6px; margin-bottom: 14px; }
 .landing .rs-dots span { width: 18px; height: 3px; border-radius: 3px; background: var(--line); transition: width 0.35s ease, background 0.35s ease; }
 .landing .rs-dots span.past { background: #aab8f0; }
@@ -32,7 +35,7 @@
 .landing .rs-step h3 { font-size: clamp(1.45rem, 1rem + 1vw, 1.9rem); line-height: 1.08; letter-spacing: -0.02em; font-weight: 850; }
 .landing .rs-tag { display: inline-block; margin: 10px 0 12px; padding: 5px 12px; border-radius: 999px; font-family: var(--font-mono); font-size: 0.8rem; background: var(--acento-suave); color: var(--acento-texto); }
 .landing .rs-body { font-size: 1.04rem; line-height: 1.58; color: var(--ink-soft); max-width: 31em; }
-.landing .rs-steps.all { min-height: 0; display: grid; gap: 1.6rem; margin-top: 2rem; }
+.landing .rs-steps.all { min-height: 0; display: grid; gap: 1.6rem; margin-top: 2rem; padding: 0; list-style: none; }
 
 /* Soft light behind every light scene, so the page is never a white sheet. */
 .landing [data-tone="light"] .rs-pin::before,
@@ -47,20 +50,27 @@
 }
 .landing .rs-band > .wrap { position: relative; z-index: 1; }
 
-/* The art column of a pinned scene, on a lit stage */
-.landing .veredicto-art, .landing .preguntas-art, .landing .nivel-art {
+/* The art column of a pinned scene, on a lit stage. Fit (kit.tsx) scales its contents to this box. */
+.landing .rs-art {
   position: absolute;
   z-index: 1;
-  top: 50%;
+  top: 96px;
+  bottom: 36px;
   left: calc(max(var(--gutter-l), (100vw - 1180px) / 2 + 20px) + min(40vw, 460px) + 5vw);
   right: max(var(--gutter-r), calc((100vw - 1180px) / 2 + 20px));
-  transform: translateY(-50%);
-  display: grid;
-  justify-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.landing .fit-inner { width: 100%; transform-origin: center center; }
+.landing .veredicto-art, .landing .preguntas-art, .landing .nivel-art { display: grid; justify-items: center; }
+/* Reduced motion: no pinning; the text and the finished drawing side by side, every step listed. */
+.landing .rs.still .rs-stage { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 5vw; align-items: center; max-width: 1180px; min-height: 0; margin: 0 auto; padding: 104px var(--gutter-r) 64px var(--gutter-l); }
+.landing .rs.still .rs-copy { position: relative; inset: auto; top: auto; bottom: auto; left: auto; width: auto; }
+.landing .rs.still .rs-art { position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; }
 .landing .stage {
   padding: clamp(24px, 3vw, 40px);
-  min-height: min(70vh, 620px);
+  min-height: min(62vh, 580px);
   align-content: center;
   border-radius: 36px;
   background: var(--stage);
@@ -97,11 +107,13 @@
 .landing .q-area { font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--acento-texto); }
 .landing .q-n { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); }
 .landing .q-context { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #f3efe7; font-size: 0.92rem; line-height: 1.45; color: var(--ink-soft); }
-.landing .q-text { margin-top: 12px; font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; line-height: 1.25; }
+.landing .q-slot { display: grid; margin-top: 10px; min-height: 6.6rem; }
+.landing .q-slot > * { grid-area: 1 / 1; }
+.landing .q-text { align-self: center; padding: 0 4px; font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; line-height: 1.3; color: var(--ink-soft); }
 .landing .q-options { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .landing .q-opt { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); font-size: 0.95rem; }
 .landing .q-letter { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #f3efe7; font-family: var(--font-display); font-weight: 900; font-size: 0.85rem; color: var(--ink-soft); }
-.landing .q-why { overflow: hidden; margin-top: 10px; padding: 0 14px; border-radius: 14px; background: var(--fallo-suave); display: grid; align-content: center; gap: 2px; font-size: 0.88rem; }
+.landing .q-why { padding: 10px 14px; border-radius: 14px; background: var(--fallo-suave); display: grid; align-content: center; gap: 2px; font-size: 0.88rem; line-height: 1.45; }
 .landing .q-why b { color: var(--fallo); }
 .landing .q-hold { font-style: normal; font-family: var(--font-mono); font-size: 0.74rem; color: var(--fallo); }
 .landing .slots { display: flex; gap: 7px; align-items: flex-end; }
@@ -110,6 +122,9 @@
 .landing .slot.wrongslot i { background: var(--fallo); }
 .landing .slot.extra { height: 34px; box-shadow: 0 0 0 2px var(--fallo); }
 .landing .slot.ghost { background: transparent; box-shadow: inset 0 0 0 1.5px #c9bfae; }
+.landing .q-foot { display: grid; justify-items: center; align-items: center; min-height: 3.4rem; }
+.landing .q-foot > * { grid-area: 1 / 1; }
+.landing .q-count { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
 .landing .q-done { display: grid; justify-items: center; color: var(--ganado); }
 .landing .q-done b { font-family: var(--font-display); font-weight: 900; font-size: 2.2rem; line-height: 1; }
 .landing .q-done span { font-size: 0.86rem; }
@@ -122,21 +137,36 @@
 .landing .t-coach { font-weight: 650; color: var(--ink); }
 .landing .t-you { color: var(--ink-soft); }
 .landing .transcript mark { color: inherit; border-radius: 4px; padding: 0 2px; }
-.landing .rubric { position: relative; padding: 20px 20px 108px; border-radius: 22px; background: rgba(255, 255, 255, 0.86); box-shadow: 0 0 0 1px var(--line), 0 24px 48px -36px rgba(52, 40, 20, 0.45); display: grid; gap: 12px; }
+.landing .rubric { position: relative; padding: 20px; border-radius: 22px; background: rgba(255, 255, 255, 0.86); box-shadow: 0 0 0 1px var(--line), 0 24px 48px -36px rgba(52, 40, 20, 0.45); display: grid; gap: 12px; }
 .landing .r-head { display: grid; gap: 4px; }
 .landing .r-level { font-family: var(--font-display); font-weight: 900; font-size: 2.6rem; line-height: 1; letter-spacing: -0.02em; }
 .landing .r-level small { font-family: var(--font-body); font-weight: 500; font-size: 0.95rem; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
-.landing .r-agree { font-size: 0.84rem; color: var(--ganado); }
+.landing .r-slot { display: grid; min-height: 4.6rem; }
+.landing .r-slot > * { grid-area: 1 / 1; align-self: stretch; }
+.landing .r-quote { display: grid; align-content: center; gap: 4px; padding: 10px 14px; border-radius: 14px; background: var(--luz-suave); font-size: 0.84rem; }
+.landing .r-quote span { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--fallo); }
+.landing .r-quote q { color: var(--ink); quotes: "“" "”"; }
+.landing .r-agree { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--ganado-suave); font-size: 0.86rem; line-height: 1.4; color: var(--ganado); }
+.landing .r-judges { display: inline-flex; flex: none; }
+.landing .r-judges i { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--ganado); font-style: normal; font-family: var(--font-mono); font-weight: 600; font-size: 0.74rem; color: var(--ganado); }
+.landing .r-judges i + i { margin-left: -8px; }
 .landing .r-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .landing .r-rows li { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: #f6f2ea; font-size: 0.9rem; }
 .landing .r-rows em { font-style: normal; font-family: var(--font-mono); font-weight: 600; color: var(--acento-texto); }
-.landing .r-fake { position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 12px 14px; border-radius: 14px; background: var(--alerta-suave, #fbe9ec); display: grid; gap: 2px; font-size: 0.86rem; }
+.landing .r-fake { padding: 10px 14px; border-radius: 14px; background: var(--alerta-suave, #fbe9ec); display: grid; align-content: center; gap: 2px; font-size: 0.84rem; line-height: 1.4; }
 .landing .r-fake s { color: var(--ink-soft); }
 .landing .r-fake span { color: #b3263a; font-weight: 600; }
-.landing .r-eval { position: absolute; left: 14px; right: 14px; bottom: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.landing .r-eval { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .landing .r-eval div { padding: 10px 10px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px var(--line), 0 12px 24px -18px rgba(52, 40, 20, 0.5); display: grid; }
 .landing .r-eval b { font-family: var(--font-display); font-weight: 900; font-size: 1.2rem; line-height: 1.05; white-space: nowrap; }
-.landing .r-eval span { font-size: 0.74rem; color: var(--muted); }
+.landing .r-eval span { font-size: 0.74rem; line-height: 1.3; color: var(--muted); }
+
+/* Narrow desktops and tablets on their side: one column, the rubric alone, so it never runs out of room. */
+@media (max-width: 1100px) {
+  .landing .nivel-art { grid-template-columns: minmax(0, 1fr); }
+  .landing .nivel-art .transcript { display: none; }
+  .landing .rubric { width: min(100%, 380px); justify-self: center; }
+}
 
 /* Bands that are not pinned */
 .landing .rs-band { position: relative; padding-block: clamp(4.5rem, 3rem + 6vw, 8rem); }
@@ -185,17 +215,23 @@
 
 /* Phones: the text above and below, the drawing between */
 @media (max-width: 859px) {
-  .landing .rs-copy { left: var(--gutter-l); right: var(--gutter-r); width: auto; top: 78px; bottom: 18px; }
-  .landing .rs-title { font-size: clamp(1.85rem, 7vw, 2.5rem); }
-  .landing .rs-copy .eyebrow { margin-bottom: 0.6rem; }
+  /* A column: the title on top, the drawing in whatever room is left, the steps at the bottom.
+     The drawing is scaled to that room (Fit), so nothing can run into the text around it. */
+  .landing .rs-stage { display: flex; flex-direction: column; padding: calc(78px + env(safe-area-inset-top, 0px)) var(--gutter-r) max(16px, env(safe-area-inset-bottom, 0px)) var(--gutter-l); }
+  .landing .rs-copy { display: contents; }
+  .landing .rs-copy .eyebrow { order: 0; margin-bottom: 0.55rem; }
+  .landing .rs-title { order: 1; font-size: clamp(1.75rem, 7vw, 2.4rem); }
   .landing .rs-copy .rs-lede { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .landing .rs-steps { min-height: 0; }
+  .landing .rs-art { order: 2; position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; flex: 1 1 0; min-height: 0; margin: 14px 0; }
+  .landing .rs-steps { order: 3; margin-top: 0; }
   .landing .rs-dots { margin-bottom: 8px; }
-  .landing .rs-step h3 { font-size: 1.3rem; }
+  .landing .rs-step h3 { font-size: 1.25rem; }
   .landing .rs-tag { margin: 6px 0 8px; font-size: 0.74rem; }
-  .landing .rs-body { font-size: 0.95rem; line-height: 1.5; }
+  .landing .rs-body { font-size: 0.93rem; line-height: 1.5; }
   .landing .rs-count { display: none; }
-  .landing .veredicto-art, .landing .preguntas-art, .landing .nivel-art { left: var(--gutter-l); right: var(--gutter-r); top: 46%; }
+  .landing .rs.still .rs-stage { display: flex; flex-direction: column; padding: 96px var(--gutter-r) 3rem var(--gutter-l); gap: 0; }
+  .landing .rs.still .rs-art { flex: none; margin: 16px 0; }
+  .landing .rs.still .rs-steps { order: 3; }
   .landing .stage { min-height: 0; padding: 18px; border-radius: 26px; }
   .landing .big-mark { width: 150px; }
   .landing .meters { margin-top: 10px; gap: 6px; }
@@ -203,11 +239,14 @@
   .landing .art-note { display: none; }
   .landing .qcard { padding: 14px; }
   .landing .q-context { font-size: 0.82rem; padding: 9px 11px; }
-  .landing .q-text { display: none; }
-  .landing .preguntas-art { top: 52%; gap: 12px; }
+  .landing .preguntas-art { gap: 10px; }
   .landing .q-opt { padding: 7px 11px; font-size: 0.84rem; }
   .landing .q-opt:nth-child(2), .landing .q-opt:nth-child(4) { display: none; }
+  .landing .q-slot { min-height: 6.2rem; }
+  .landing .q-text { font-size: 0.95rem; }
+  .landing .q-why { font-size: 0.84rem; }
   .landing .slot { width: 9px; height: 24px; }
+  .landing .q-foot { min-height: 2.9rem; }
   .landing .q-done b { font-size: 1.6rem; }
   .landing .nivel-art { grid-template-columns: minmax(0, 1fr); }
   .landing .transcript { display: none; }
@@ -219,6 +258,31 @@
   .landing .cierre-art { order: -1; }
   .landing .closing-mark { width: 180px; }
   .landing .cierre .actions { flex-direction: column; align-items: stretch; }
+}
+/* Short phones (an SE, a small Android): the steps keep their title and text but lose the tag,
+   and the type steps down, so the drawing keeps a readable size. */
+@media (max-width: 859px) and (max-height: 760px) {
+  .landing .rs-stage { padding-top: calc(70px + env(safe-area-inset-top, 0px)); }
+  .landing .rs-copy .eyebrow { margin-bottom: 0.35rem; font-size: 0.68rem; }
+  .landing .rs-title { font-size: clamp(1.5rem, 6.4vw, 1.9rem); }
+  .landing .rs-art { margin: 10px 0; }
+  .landing .rs-dots { margin-bottom: 6px; }
+  .landing .rs-tag { display: none; }
+  .landing .rs-step h3 { font-size: 1.1rem; margin-bottom: 4px; }
+  .landing .rs-body { font-size: 0.86rem; line-height: 1.45; }
+  .landing .stage { padding: 12px; border-radius: 22px; }
+  .landing .qcard { padding: 12px; }
+  .landing .q-top { display: none; }
+  .landing .q-context { margin-top: 0; }
+  .landing .q-slot { min-height: 5.6rem; }
+  .landing .q-foot { min-height: 2.5rem; }
+  .landing .q-done b { font-size: 1.35rem; }
+  .landing .q-done span, .landing .q-count { font-size: 0.74rem; }
+  .landing .r-head { gap: 0; }
+  .landing .r-level { font-size: 1.7rem; }
+  .landing .r-rows { gap: 4px; }
+  .landing .r-rows li { padding: 5px 10px; }
+  .landing .big-mark { width: 120px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .landing .reveal { opacity: 1; transform: none; }

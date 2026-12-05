@@ -54,3 +54,20 @@ export function useSeg(p: MotionValue<number>, a: number, b: number) {
 export function useNarrow(w: number) {
   return w > 0 && w < 860;
 }
+
+/**
+ * A screen too short to pin a scene on (a phone held sideways): the scene then lies flat, like
+ * with reduced motion, instead of shrinking its drawing to a stamp.
+ */
+export function useShortScreen() {
+  const q = "(max-height: 520px) and (orientation: landscape)";
+  const [short, setShort] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useLayoutEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setShort(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return short;
+}

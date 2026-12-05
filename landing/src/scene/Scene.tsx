@@ -20,6 +20,7 @@ function World({ small }: { small: boolean }) {
   const labels = useRef<Label[]>([]);
   const count = useRef<HTMLElement | null>(null);
   const checks = useRef<HTMLElement[]>([]);
+  const captions = useRef<HTMLElement[]>([]);
   const { camera, size, invalidate } = useThree();
 
   useEffect(() => {
@@ -39,6 +40,7 @@ function World({ small }: { small: boolean }) {
     labels.current = list;
     count.current = document.querySelector<HTMLElement>("[data-count]");
     checks.current = Array.from(document.querySelectorAll<HTMLElement>("[data-check]"));
+    captions.current = Array.from(document.querySelectorAll<HTMLElement>("[data-caption]"));
     invalidate();
     return () => {
       story.invalidate = () => {};
@@ -117,6 +119,14 @@ function World({ small }: { small: boolean }) {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
 
+    // Labels already placed this frame: on a small screen two notifications can land on the same
+    // spot, so a later one moves down below the earlier ones.
+    const placed: { l: number; t: number; r: number; b: number }[] = [];
+    // The caption at rest is in the way too: a label never sits on the text it illustrates.
+    for (const c of captions.current) {
+      const r = c.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < H && r.width > 0) placed.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    }
     for (const lb of labels.current) {
       const o = lb.show(t);
       if (o <= 0.001) {
@@ -128,7 +138,18 @@ function World({ small }: { small: boolean }) {
       const hw = Math.min(W / 2, lb.el.offsetWidth / 2 + 12);
       const hh = lb.el.offsetHeight / 2 + 12;
       const x = Math.min(W - hw, Math.max(hw, (tmp.x * 0.5 + 0.5) * W));
-      const y = Math.min(H - hh, Math.max(Math.max(96 + hh, 120), (-tmp.y * 0.5 + 0.5) * H));
+      let y = Math.min(H - hh, Math.max(Math.max(96 + hh, 120), (-tmp.y * 0.5 + 0.5) * H));
+      const w2 = hw - 12;
+      const h2 = hh - 12;
+      for (let pass = 0; pass < 3; pass++) {
+        for (const q of placed) {
+          if (!(x - w2 < q.r && q.l < x + w2 && y - h2 < q.b + 6 && q.t - 6 < y + h2)) continue;
+          // Below the obstacle if there is room, otherwise above it.
+          const below = q.b + 8 + h2;
+          y = below + h2 <= H - 12 ? below : Math.max(96 + hh, q.t - 8 - h2);
+        }
+      }
+      placed.push({ l: x - w2, t: y - h2, r: x + w2, b: y + h2 });
       lb.el.style.opacity = String(o);
       lb.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${(0.9 + 0.1 * o).toFixed(3)})`;
     }

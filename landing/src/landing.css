@@ -103,17 +103,23 @@ html.lenis, html.lenis body { height: auto; }
 }
 .landing .brand { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; text-decoration: none; }
 .landing .brand-word { font-family: var(--font-display); font-weight: 900; font-size: 1.25rem; letter-spacing: -0.01em; }
-.landing .nav nav { display: flex; gap: 4px; margin-left: auto; }
+.landing .nav nav { display: flex; gap: 2px; margin-left: auto; margin-right: auto; }
 /* 44px of touch height, not 39. The pill is 58px tall (52 on phones) so the
    taller target is invisible: the rounded background only paints on hover or
    when the link is the current section. Measured in a browser, not guessed. */
 .landing .nav nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; text-decoration: none; color: var(--ink-soft); font-size: 0.9rem; font-weight: 550; transition: background 0.2s ease, color 0.2s ease; }
 .landing .nav nav a:hover { background: rgba(47, 75, 214, 0.08); color: var(--ink); }
 .landing .nav nav a.on { background: var(--acento-suave); color: var(--acento-texto); }
-.landing .nav-unused { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; text-decoration: none; font-weight: 650; font-size: 0.9rem; color: var(--ink); }
-.landing .nav-unused:hover { background: rgba(47, 75, 214, 0.08); }
-.landing .nav[data-over="dark"] .nav-enter { color: #f7f4ee; }
-.landing .nav-cta { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--acento); color: #fff; text-decoration: none; font-weight: 650; font-size: 0.9rem; box-shadow: 0 8px 20px -10px rgba(47, 75, 214, 0.8); transition: background 0.2s ease, transform 0.2s ease; }
+/* Right side of the bar: the other language, the call (wide screens only) and the download. */
+.landing .nav-actions { flex: none; display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.landing .nav nav + .nav-actions { margin-left: 0; }
+.landing .nav-lang, .landing .nav-call { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 999px; text-decoration: none; color: var(--ink-soft); font-weight: 650; font-size: 0.86rem; transition: background 0.2s ease, color 0.2s ease; }
+.landing .nav-lang { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; }
+.landing .nav-lang:hover, .landing .nav-call:hover { background: rgba(47, 75, 214, 0.08); color: var(--ink); }
+.landing .nav-call svg { width: 18px; height: 18px; color: var(--acento); }
+.landing .nav[data-over="dark"] .nav-lang, .landing .nav[data-over="dark"] .nav-call { color: #f7f4ee; }
+.landing .nav[data-over="dark"] .nav-call svg { color: #f5bf4f; }
+.landing .nav-cta { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--acento); color: #fff; text-decoration: none; font-weight: 650; font-size: 0.9rem; white-space: nowrap; box-shadow: 0 8px 20px -10px rgba(47, 75, 214, 0.8); transition: background 0.2s ease, transform 0.2s ease; }
 .landing .nav-cta:hover { background: var(--acento-texto); transform: translateY(-1px); }
 .landing .nav-cta svg { width: 18px; height: 18px; }
 .landing .nav-cta .short { display: none; }
@@ -210,11 +216,17 @@ html.lenis, html.lenis body { height: auto; }
 .landing .foot-row { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; }
 .landing .brand-sm { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 900; color: var(--ink); }
 .landing .brand-sm .mark { width: 24px; height: 24px; }
+.landing .foot-link { color: var(--ink-soft); text-underline-offset: 3px; }
+.landing .foot-link:hover { color: var(--acento-texto); }
 .landing .foot-note { margin-left: auto; max-width: 42em; }
+.landing .btn-icon { width: 20px; height: 20px; margin: 0 8px 0 -4px; }
 
+@media (max-width: 1279px) {
+  .landing .nav-call { display: none; }
+}
 @media (max-width: 1040px) {
   .landing .nav nav { display: none; }
-  .landing .nav-unused { margin-left: auto; }
+  .landing .nav nav + .nav-actions { margin-left: auto; }
 }
 @media (max-width: 760px) {
   .landing .hero { align-items: flex-start; padding-top: 108px; }
@@ -224,7 +236,9 @@ html.lenis, html.lenis body { height: auto; }
   .landing .hero .btn { flex: 1 1 auto; }
   .landing .nav { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
   .landing .nav-pill { height: 52px; padding: 0 6px 0 12px; }
-  .landing .nav-cta { height: 44px; padding: 0 14px 0 12px; }
+  .landing .nav-pill { gap: 10px; }
+  .landing .nav-cta { height: 42px; padding: 0 14px 0 11px; }
+  .landing .nav-lang { min-width: 40px; padding: 0 8px; }
   .landing .nav-cta .long { display: none; }
   .landing .nav-cta .short { display: inline; }
   .landing .step .wrap { align-items: flex-end; padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
@@ -261,4 +275,36 @@ html.lenis, html.lenis body { height: auto; }
   .landing .label.checks { font-size: 0.76rem; padding: 10px 12px; }
   .landing .label.checks { display: none; }
   .landing .label.free b { font-size: 2rem; }
+}
+@media (max-width: 480px) and (max-height: 700px) {
+  /* Room for two notifications, not three. */
+  .landing .label.note[data-label="n3"] { display: none; }
+}
+@media (max-width: 370px) {
+  .landing .brand { gap: 7px; }
+  .landing .brand-word { font-size: 1.12rem; }
+  .landing .nav-cta svg { display: none; }
+  .landing .nav-cta { padding: 0 14px; }
+}
+/* A phone held sideways: little height, so a lower bar, compact captions at the bottom, and only
+   the labels that matter (the count and the minutes). The pinned scenes lie flat (kit.tsx). */
+@media (max-height: 520px) and (orientation: landscape) {
+  .landing .nav { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .landing .nav-pill { height: 48px; }
+  .landing .nav-cta, .landing .nav-lang, .landing .nav-call { height: 38px; }
+  .landing .nav nav a { min-height: 38px; }
+  .landing .hero { align-items: flex-start; padding-top: 76px; padding-bottom: 40px; }
+  .landing .hero-title { font-size: 2.4rem; }
+  .landing .hero-sub { margin-top: 0.8rem; font-size: 0.95rem; }
+  .landing .hero .actions { margin-top: 1rem; }
+  .landing .hero-meta, .landing .cue { display: none; }
+  .landing .step .wrap { align-items: flex-end; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  .landing .caption { max-width: 360px; padding: 12px 16px; }
+  .landing .cap-top { margin-bottom: 0.4rem; }
+  .landing .caption h2 { font-size: 1.2rem; }
+  .landing .caption p { margin-top: 0.4rem; font-size: 0.84rem; line-height: 1.42; }
+  .landing .caption .fine { display: none; }
+  .landing .label.note, .landing .label.checks { display: none; }
+  .landing .count-n b { font-size: 1.8rem; }
+  .landing .label.free b { font-size: 1.8rem; }
 }
