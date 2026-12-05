@@ -1,8 +1,10 @@
-// node scripts/preview-images.cjs <base url>
+// node scripts/preview-images.cjs <base url> [social]
 // Makes the link previews from the real page: a clean frame of the 3D scene (the doorway with the
 // three bars lit) composed with the mark and the title, for the Spanish and the English page
 // (public/og.jpg, public/og-en.jpg), and the repository's social preview from real app screens
-// (../docs/assets/social-preview.png, uploaded by hand in GitHub: Settings, Social preview).
+// (../docs/assets/social-preview.png, uploaded by hand in GitHub: Settings, Social preview). The same
+// image is the README's banner, with a Spanish twin for README.es.md (social-preview-es.png).
+// With "social", it makes only the two repository images.
 const { chromium } = require(process.env.PW || "/Users/diegoandresramirezmejia/Dev/portfolio-site/node_modules/playwright");
 const fs = require("fs");
 const path = require("path");
@@ -53,13 +55,26 @@ const og = (scene, t) => `
   <p style="margin-top:auto;font:500 21px M;letter-spacing:.02em;color:#2440c4">${t.url}</p>
 </div>`;
 
-const social = (shots) => `
+const SOCIAL = {
+  en: {
+    h1: `Three minutes<br>of English <span style="font:italic 400 72px/1 S;color:#2f4bd6">and<br>you're in.</span>`,
+    sub: "An Android app that keeps the apps you choose closed until you speak English for three minutes with an AI voice coach.",
+    chips: ["Expo + React Native", "WebRTC voice", "CEFR rubric with quotes"],
+  },
+  es: {
+    h1: `Tres minutos<br>de inglés <span style="font:italic 400 72px/1 S;color:#2f4bd6">y<br>entras.</span>`,
+    sub: "Una app de Android que deja cerradas las apps que escoges hasta que hablas inglés tres minutos con un coach de voz con IA.",
+    chips: ["Expo + React Native", "Voz por WebRTC", "Rúbrica MCER con citas"],
+  },
+};
+
+const social = (shots, t) => `
 <div style="position:absolute;inset:0;background:radial-gradient(46% 70% at 80% 40%,rgba(47,75,214,.13),transparent 70%),radial-gradient(30% 50% at 96% 96%,rgba(245,191,79,.25),transparent 70%)"></div>
 <div style="position:absolute;left:72px;top:64px;bottom:60px;width:610px;display:flex;flex-direction:column">
   <div style="display:flex;align-items:center;gap:14px">${MARK}<span style="font:900 38px N">Umbral</span></div>
-  <h1 style="margin-top:36px;font:900 64px/0.98 N;letter-spacing:-.035em">Three minutes<br>of English <span style="font:italic 400 72px/1 S;color:#2f4bd6">and<br>you're in.</span></h1>
-  <p style="margin-top:22px;font:450 23px/1.45 I;color:#3b3731;max-width:560px">An Android app that keeps the apps you choose closed until you speak English for three minutes with an AI voice coach.</p>
-  <div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:10px">${["Expo + React Native", "WebRTC voice", "CEFR rubric with quotes"].map((c) => `<span style="font:500 15px M;padding:7px 12px;border-radius:999px;background:#e9edfb;color:#2440c4">${c}</span>`).join("")}</div>
+  <h1 style="margin-top:36px;font:900 64px/0.98 N;letter-spacing:-.035em">${t.h1}</h1>
+  <p style="margin-top:22px;font:450 23px/1.45 I;color:#3b3731;max-width:560px">${t.sub}</p>
+  <div style="margin-top:22px;display:flex;flex-wrap:wrap;gap:10px">${t.chips.map((c) => `<span style="font:500 15px M;padding:7px 12px;border-radius:999px;background:#e9edfb;color:#2440c4">${c}</span>`).join("")}</div>
   <p style="margin-top:auto;font:500 20px M;color:#625d55">github.com/diegowritescode/umbral-app</p>
 </div>
 ${shots
@@ -71,13 +86,17 @@ ${shots
 (async () => {
   const b = await chromium.launch({ channel: "chrome" });
   const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "umbral-og-"));
+  const onlySocial = process.argv[3] === "social";
+  if (!onlySocial) {
   await sceneFrame(b, base.replace(/\/$/, "") + "/", path.join(tmp, "es.png"));
   await sceneFrame(b, base.replace(/\/$/, "") + "/en/", path.join(tmp, "en.png"));
   await compose(b, og(img(path.join(tmp, "es.png")), { a: "Tres minutos<br>de inglés", b: "y entras.", sub: "Un bloqueador de apps que se abre hablando inglés con un coach de voz.", url: "umbral.deviego.xyz · Android" }), 1200, 630, path.join(root, "public/og.jpg"));
   await compose(b, og(img(path.join(tmp, "en.png")), { a: "Three minutes<br>of English", b: "and you're in.", sub: "An app blocker that opens when you speak English with a voice coach.", url: "umbral.deviego.xyz/en · Android" }), 1200, 630, path.join(root, "public/og-en.jpg"));
+  }
   const shots = ["peaje-llamada.jpg", "peaje-cumplido.jpg", "repaso.jpg"].map((f) => img(path.join(root, "../docs/assets/readme", f)));
-  await compose(b, social(shots), 1280, 640, path.join(root, "../docs/assets/social-preview.png"));
+  await compose(b, social(shots, SOCIAL.en), 1280, 640, path.join(root, "../docs/assets/social-preview.png"));
+  await compose(b, social(shots, SOCIAL.es), 1280, 640, path.join(root, "../docs/assets/social-preview-es.png"));
   await b.close();
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log("listo: public/og.jpg, public/og-en.jpg, ../docs/assets/social-preview.png");
+  console.log(onlySocial ? "listo: ../docs/assets/social-preview.png, social-preview-es.png" : "listo: public/og.jpg, public/og-en.jpg, ../docs/assets/social-preview.png, social-preview-es.png");
 })();
