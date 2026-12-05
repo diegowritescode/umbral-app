@@ -48,13 +48,11 @@ The scripts in `scripts/` use Playwright from another local project and the syst
   section, on desktop (1440×900) and phone (390×844), and prints console errors.
 - `csp-serve.cjs dist <port>` serves the build with the production Content Security Policy.
 - `perf.cjs` measures frame times with the CPU throttled.
-- `preview-images.cjs <url>` makes the link previews (`public/og.jpg`, `public/og-en.jpg`) from a
-  clean frame of the 3D scene, and the repository's social preview
-  (`../docs/assets/social-preview.png`, uploaded by hand in GitHub's settings).
-- `readme-hero.cjs <dev url>` makes the README's top image (`../docs/assets/readme/hero.jpg`, and
-  `hero-es.jpg` for the Spanish README): the doorway with its bars lit, next to three real app
-  screens. It needs the dev server, because it imports the page's modules to draw the lit bars
-  from a wide camera.
+- `preview-images.cjs <url> [social]` makes the link previews (`public/og.jpg`, `public/og-en.jpg`)
+  from a clean frame of the 3D scene, and the repository's social preview
+  (`../docs/assets/social-preview.png`, uploaded by hand in GitHub's settings). That image is also
+  the README's banner, with a Spanish twin (`social-preview-es.png`) for the Spanish README. With
+  `social`, it makes only those two.
 
 ## Small screens
 

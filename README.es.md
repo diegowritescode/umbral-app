@@ -26,7 +26,7 @@ bloqueo vuelve.
 [Sistema de diseño](docs/SISTEMA.md) ·
 [Read in English](README.md)
 
-<img src="docs/assets/readme/hero-es.jpg" alt="La puerta de la escena 3D de la página, con sus tres barras de luz llenas tras pagar el peaje, junto a tres pantallas reales de Umbral: el escudo sobre una app bloqueada, la llamada con el coach y su transcripción en vivo, y el peaje cumplido con el botón que abre la app" width="100%" />
+<img src="docs/assets/social-preview-es.png" alt="Umbral: tres minutos de inglés y entras. Una app de Android que deja cerradas las apps que escoges hasta que hablas inglés tres minutos con un coach de voz con IA. Al lado, tres pantallas reales: la llamada, el peaje cumplido y el cuaderno de errores" width="100%" />
 
 </div>
 
