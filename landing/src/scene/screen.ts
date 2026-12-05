@@ -30,6 +30,17 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
   return lines;
 }
 
+/** Sets the font, a little smaller when needed, so one line of text fits in maxW. The Spanish lines
+ * are longer than the English ones, and a canvas does not wrap or clip by itself. */
+function fit(ctx: CanvasRenderingContext2D, font: (w: number, s: number) => string, w: number, size: number, text: string, maxW: number) {
+  let s = size;
+  ctx.font = font(w, s);
+  while (s > Math.ceil(size * 0.7) && ctx.measureText(text).width > maxW) {
+    s -= 1;
+    ctx.font = font(w, s);
+  }
+}
+
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -85,7 +96,7 @@ export function makeScreen() {
     ctx.fillStyle = C.ink;
     ctx.font = display(800, 120);
     ctx.fillText(S.clock, SW / 2, 250);
-    ctx.font = body(500, 26);
+    fit(ctx, body, 500, 26, S.day, SW - 60);
     ctx.fillStyle = C.muted;
     ctx.fillText(S.day, SW / 2, 296);
     // Four columns of apps; LinkedIn is the one with the badge and the tap.
@@ -106,7 +117,7 @@ export function makeScreen() {
       tile(x, y, size, app.color);
       ctx.restore();
       ctx.fillStyle = C.ink;
-      ctx.font = body(500, 21);
+      fit(ctx, body, 500, 21, app.name, size + gap - 8);
       ctx.textAlign = "center";
       ctx.fillText(app.name, x + size / 2, y + size + 32);
       if (i === 0 && s.badge > 0) {
@@ -139,9 +150,9 @@ export function makeScreen() {
     tile(SW / 2 - size / 2, 360, size, APPS[0].color);
     ctx.textAlign = "center";
     ctx.fillStyle = C.ink;
-    ctx.font = display(800, 44);
+    fit(ctx, display, 800, 44, S.shieldTitle, SW - 60);
     ctx.fillText(S.shieldTitle, SW / 2, 600);
-    ctx.font = body(400, 27);
+    fit(ctx, body, 400, 27, S.shieldSub, SW - 60);
     ctx.fillStyle = C.muted;
     ctx.fillText(S.shieldSub, SW / 2, 650);
     const press = Math.sin(s.press * Math.PI);
@@ -149,10 +160,10 @@ export function makeScreen() {
     ctx.fillStyle = press > 0.05 ? C.acentoDark : C.acento;
     ctx.fill();
     ctx.fillStyle = "#fff";
-    ctx.font = body(650, 30);
+    fit(ctx, body, 650, 30, S.shieldCta, SW - 120);
     ctx.fillText(S.shieldCta, SW / 2, 779);
     ctx.fillStyle = C.acento;
-    ctx.font = body(550, 27);
+    fit(ctx, body, 550, 27, S.shieldMore, SW - 60);
     ctx.fillText(S.shieldMore, SW / 2, 885);
     rr(ctx, SW / 2 - 70, SH - 34, 140, 8, 4);
     ctx.fillStyle = "rgba(28,26,31,0.35)";
@@ -184,7 +195,7 @@ export function makeScreen() {
     const n = String(seconds);
     ctx.fillText(n, 30, 214);
     const nw = ctx.measureText(n).width;
-    ctx.font = body(700, 20);
+    fit(ctx, body, 700, 20, S.ofSpeaking, SW - 60 - nw - 14);
     ctx.fillText(S.ofSpeaking, 30 + nw + 14, 206);
     rr(ctx, 30, 240, SW - 60, 12, 6);
     ctx.fillStyle = "#e6e0d4";
@@ -192,9 +203,10 @@ export function makeScreen() {
     rr(ctx, 30, 240, Math.max(12, (SW - 60) * Math.min(1, seconds / 180)), 12, 6);
     ctx.fillStyle = C.acento;
     ctx.fill();
-    ctx.font = body(500, 21);
+    const status = done ? S.paidLine : S.left(180 - seconds);
+    fit(ctx, body, 500, 21, status, SW - 60);
     ctx.fillStyle = C.muted;
-    ctx.fillText(done ? S.paidLine : S.left(180 - seconds), 30, 290);
+    ctx.fillText(status, 30, 290);
     // The conversation card.
     rr(ctx, 30, 320, SW - 60, 560, 30);
     ctx.fillStyle = "#ffffff";
@@ -209,7 +221,7 @@ export function makeScreen() {
     if (s.lines >= 2) bubble(y, S.coach, T.call.coach2, true, 3);
     if (s.lines < 1) {
       ctx.textAlign = "center";
-      ctx.font = body(500, 22);
+      fit(ctx, body, 500, 22, S.listening, SW - 104);
       ctx.fillStyle = C.muted;
       ctx.fillText(S.listening, SW / 2, 720);
     }
@@ -218,10 +230,10 @@ export function makeScreen() {
     ctx.strokeStyle = "#cfc7b8";
     ctx.stroke();
     ctx.textAlign = "center";
-    ctx.font = body(650, 27);
+    fit(ctx, body, 650, 27, S.hangUp, SW - 120);
     ctx.fillStyle = C.acentoDark;
     ctx.fillText(S.hangUp, SW / 2, 967);
-    ctx.font = body(600, 24);
+    fit(ctx, body, 600, 24, S.answer, SW - 60);
     ctx.fillStyle = C.muted;
     ctx.fillText(S.answer, SW / 2, 1062);
   }
@@ -236,7 +248,7 @@ export function makeScreen() {
     ctx.fillStyle = press > 0.05 ? "#17603d" : C.ganado;
     ctx.fill();
     ctx.textAlign = "center";
-    ctx.font = body(650, 27);
+    fit(ctx, body, 650, 27, S.finish, SW - 120);
     ctx.fillStyle = "#fff";
     ctx.fillText(S.finish, SW / 2, 967);
   }
@@ -268,7 +280,7 @@ export function makeScreen() {
     }
     // The time left, as the app shows it: use, not clock.
     const label = S.use(mmss(s.seconds));
-    ctx.font = body(700, 26);
+    fit(ctx, body, 700, 26, label, SW - 140);
     const w = ctx.measureText(label).width + 56;
     rr(ctx, SW / 2 - w / 2, 108, w, 52, 26);
     ctx.fillStyle = "rgba(28,26,31,0.86)";
