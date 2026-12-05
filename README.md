@@ -25,7 +25,7 @@ a live voice coach. Each paid toll opens fifteen minutes of use; when they run o
 [Design system](docs/SISTEMA.md) ·
 [Leer en español](README.es.md)
 
-<img src="docs/assets/readme/hero.jpg" alt="Three Umbral screens side by side: the shield over a blocked app, the call with the coach and its live transcript, and «Peaje cumplido» with the button that opens the app" width="100%" />
+<img src="docs/assets/readme/hero.jpg" alt="The doorway from the website's 3D scene, its three bars of light full after a paid toll, next to three real Umbral screens: the shield over a blocked app, the call with the coach and its live transcript, and the paid toll with the button that opens the app" width="100%" />
 
 </div>
 

@@ -26,7 +26,7 @@ bloqueo vuelve.
 [Sistema de diseño](docs/SISTEMA.md) ·
 [Read in English](README.md)
 
-<img src="docs/assets/readme/hero.jpg" alt="Tres pantallas de Umbral lado a lado: el escudo sobre una app bloqueada, la llamada con el coach y su transcripción en vivo, y «Peaje cumplido» con el botón que abre la app" width="100%" />
+<img src="docs/assets/readme/hero-es.jpg" alt="La puerta de la escena 3D de la página, con sus tres barras de luz llenas tras pagar el peaje, junto a tres pantallas reales de Umbral: el escudo sobre una app bloqueada, la llamada con el coach y su transcripción en vivo, y el peaje cumplido con el botón que abre la app" width="100%" />
 
 </div>
 
