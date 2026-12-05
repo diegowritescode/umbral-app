@@ -51,6 +51,10 @@ The scripts in `scripts/` use Playwright from another local project and the syst
 - `preview-images.cjs <url>` makes the link previews (`public/og.jpg`, `public/og-en.jpg`) from a
   clean frame of the 3D scene, and the repository's social preview
   (`../docs/assets/social-preview.png`, uploaded by hand in GitHub's settings).
+- `readme-hero.cjs <dev url>` makes the README's top image (`../docs/assets/readme/hero.jpg`, and
+  `hero-es.jpg` for the Spanish README): the doorway with its bars lit, next to three real app
+  screens. It needs the dev server, because it imports the page's modules to draw the lit bars
+  from a wide camera.
 
 ## Small screens
 
