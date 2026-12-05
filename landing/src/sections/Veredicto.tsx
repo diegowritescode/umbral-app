@@ -1,31 +1,11 @@
 // The verdict: the doorway's three bars fill with the seconds of voice, and four meters show the
 // four conditions the server checks. Rules from umbral-backend .env.example and metricas.ts.
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { Count, Grow, Scene, Steps, Title, type Step } from "./kit";
+import { T } from "../copy";
+import { Count, Fit, Grow, Scene, Steps, Title } from "./kit";
 import { useScene, useSeg, useStep } from "./hooks";
 
-const STEPS: Step[] = [
-  {
-    title: "180 segundos de tu voz",
-    tag: "una barra por minuto",
-    body: "Cuenta solo cuando hablas tú. Lo que dice el coach no suma, y el silencio tampoco.",
-  },
-  {
-    title: "40 palabras distintas",
-    tag: "no vale repetir «yes»",
-    body: "Tres minutos diciendo lo mismo no pagan. Hace falta decir cosas.",
-  },
-  {
-    title: "Tres turnos",
-    tag: "es una conversación",
-    body: "Hablas, el coach responde, vuelves a hablar. Un monólogo de tres minutos no es practicar a conversar.",
-  },
-  {
-    title: "No más de 30 % de español",
-    tag: "se vale trabarse",
-    body: "Si te falta una palabra, puedes decirla en español. Pero la llamada tiene que ser en inglés.",
-  },
-];
+const V = T.veredicto;
 
 function Meter({ p, a, b, label, max, unit, zone }: { p: MotionValue<number>; a: number; b: number; label: string; max: number; unit: string; zone?: boolean }) {
   const v = useSeg(p, a, b);
@@ -39,7 +19,7 @@ function Meter({ p, a, b, label, max, unit, zone }: { p: MotionValue<number>; a:
         {zone ? <motion.span className="meter-zone-on" style={{ opacity: v }} /> : null}
       </span>
       <span className="meter-v">
-        {zone ? "≤ 30 %" : <Count value={n} format={(x) => `${Math.round(x)} ${unit}`} />}
+        {zone ? V.zone : <Count value={n} format={(x) => `${Math.round(x)} ${unit}`} />}
         <motion.i className="meter-ok" style={{ opacity: lit }} aria-hidden="true" />
       </span>
     </li>
@@ -55,7 +35,8 @@ function Art() {
   const b2 = useTransform(s, [2 / 3, 1], [0, 1], { clamp: true });
   const glow = useTransform(p, [0.24, 0.3], [0, 1], { clamp: true });
   return (
-    <div className="veredicto-art stage stage-veredicto">
+    <Fit>
+      <div className="veredicto-art stage stage-veredicto">
       <div className="big-mark">
         <svg viewBox="0 0 64 64" aria-hidden="true">
           <path className="mark-arch" d="M13 56V32a19 19 0 0 1 38 0v24" fill="none" strokeWidth="9" strokeLinecap="round" />
@@ -67,13 +48,14 @@ function Art() {
         <motion.span className="big-mark-glow" style={{ opacity: glow }} />
       </div>
       <ul className="meters">
-        <Meter p={p} a={0.03} b={0.24} label="Tu voz" max={180} unit="s" />
-        <Meter p={p} a={0.28} b={0.47} label="Palabras distintas" max={40} unit="" />
-        <Meter p={p} a={0.53} b={0.72} label="Turnos" max={3} unit="" />
-        <Meter p={p} a={0.78} b={0.95} label="Español" max={30} unit="%" zone />
+        <Meter p={p} a={0.03} b={0.24} label={V.meters[0]} max={180} unit="s" />
+        <Meter p={p} a={0.28} b={0.47} label={V.meters[1]} max={40} unit="" />
+        <Meter p={p} a={0.53} b={0.72} label={V.meters[2]} max={3} unit="" />
+        <Meter p={p} a={0.78} b={0.95} label={V.meters[3]} max={30} unit="%" zone />
       </ul>
-      <p className="art-note">El teléfono muestra un contador. Los minutos los da el veredicto del servidor, con los eventos de la propia llamada.</p>
-    </div>
+      <p className="art-note">{V.note}</p>
+      </div>
+    </Fit>
   );
 }
 
@@ -86,17 +68,17 @@ function Copy() {
   const step = useStep(progress, [0.26, 0.5, 0.75]);
   return (
     <div className="rs-copy">
-      <p className="eyebrow">El peaje</p>
-      <Title text="El teléfono muestra. *El servidor decide.*" />
-      <p className="rs-lede">Cuatro condiciones, las mismas para todos los días. Si cuelgas antes, la app vuelve a bloquear y la llamada no cuenta.</p>
-      <Steps steps={STEPS} step={step} />
+      <p className="eyebrow">{V.eyebrow}</p>
+      <Title text={V.title} />
+      <p className="rs-lede">{V.lede}</p>
+      <Steps steps={V.steps} step={step} />
     </div>
   );
 }
 
 export function Veredicto() {
   return (
-    <Scene id="veredicto" length={3.4} tone="light" label="Cómo se paga el peaje">
+    <Scene id="veredicto" length={3.4} tone="light" label={V.label}>
       <div className="rs-stage">
         <Copy />
         <Art />

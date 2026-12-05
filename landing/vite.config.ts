@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 
@@ -7,5 +8,12 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 1000,
     assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+    // Two pages, one bundle: the language comes from each page's <html lang>.
+    rollupOptions: {
+      input: {
+        es: fileURLToPath(new URL("./index.html", import.meta.url)),
+        en: fileURLToPath(new URL("./en/index.html", import.meta.url)),
+      },
+    },
   },
 });
