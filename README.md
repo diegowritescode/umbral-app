@@ -12,7 +12,7 @@
 An Android app that keeps the apps you chose closed until you speak English for three minutes with
 a live voice coach. Each paid toll opens fifteen minutes of use; when they run out, the lock comes back.
 
-[![Android](https://img.shields.io/badge/android-f4d--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
+[![Android](https://img.shields.io/badge/android-f2c--2026--12--08-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
 [![Tests](https://img.shields.io/badge/tests-713-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
 [![Decision records](https://img.shields.io/badge/decision%20records-57-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)

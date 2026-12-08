@@ -13,7 +13,7 @@ Una app de Android que mantiene cerradas las apps que escogiste hasta que hables
 con un coach de voz en vivo. Cada peaje pagado abre quince minutos de uso; cuando se acaban, el
 bloqueo vuelve.
 
-[![Android](https://img.shields.io/badge/android-f4d--2026--12--04-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
+[![Android](https://img.shields.io/badge/android-f2c--2026--12--08-1f7a4e)](https://github.com/diegowritescode/umbral-app/releases)
 [![Pruebas](https://img.shields.io/badge/pruebas-649-2f4bd6)](src/)
 [![Expo](https://img.shields.io/badge/Expo_SDK-58-000020)](package.json)
 [![Decisiones](https://img.shields.io/badge/decisiones-57-935508)](https://github.com/diegowritescode/umbral-backend/blob/main/docs/README.md#decisions)
